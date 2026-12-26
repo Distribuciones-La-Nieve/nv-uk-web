@@ -1,43 +1,67 @@
-.clearance {
+/* El contenedor no se mueve: marca el sitio del botón entero y con él se mide
+   si la esquina está libre. Lo que se desliza es el enlace. */
+.float {
+  --size: 3.75rem;
+  --edge: calc(0.75rem + env(safe-area-inset-right));
+  /* Apartado, asoma lo que mide el margen de la página: ahí no hay contenido. */
+  --peek: min(var(--gutter), 2.5rem);
+  --face: linear-gradient(145deg, #43e477 0%, #20c75a 58%, #119447 100%);
+
   position: fixed;
-  right: calc(0.75rem + env(safe-area-inset-right));
+  right: var(--edge);
   bottom: calc(0.75rem + env(safe-area-inset-bottom));
   z-index: 40;
-  width: 68px;
-  height: 68px;
+  width: var(--size);
 }
 
 .button {
   position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  border: 2px solid white;
-  border-radius: 50%;
-  background: linear-gradient(145deg, #43e477 0%, #20c75a 58%, #119447 100%);
+  display: grid;
+  justify-items: center;
   color: #fff;
+  text-decoration: none;
+  cursor: pointer;
+  border-radius: 999px;
+  transition: transform 340ms var(--ease-drawer);
+}
+
+/* Lleva la zona de toque hasta el borde: al salir bajo el puntero no lo pierde. */
+.button::after {
+  position: absolute;
+  inset: 0 calc(-1 * var(--edge)) 0 50%;
+  content: "";
+}
+
+.float[data-state="aside"] .button:not(:focus-visible) {
+  transform: translateX(calc(100% + var(--edge) - var(--peek)));
+  transition: transform 240ms var(--ease-out-strong);
+}
+
+.disc {
+  position: relative;
+  width: var(--size);
+  height: var(--size);
+  background: var(--face);
+  border: 2px solid #fff;
+  border-radius: 50%;
   box-shadow:
     0 12px 28px rgb(15 23 42 / 24%),
     inset 0 1px 1px rgb(255 255 255 / 55%),
     inset 0 -5px 12px rgb(7 94 84 / 18%);
   perspective: 600px;
-  text-decoration: none;
-  cursor: pointer;
   transition:
     transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1),
     box-shadow 240ms ease,
     filter 240ms ease;
 }
 
-.button::before {
+.disc::before {
   position: absolute;
   inset: -7px;
   z-index: -1;
+  content: "";
   border: 1px solid rgb(37 211 102 / 40%);
   border-radius: inherit;
-  content: "";
   opacity: 0;
   transform: scale(0.88);
   transition:
@@ -45,23 +69,8 @@
     transform 240ms ease;
 }
 
-.button:hover {
-  filter: saturate(1.08);
-  transform: translateY(-6px) scale(1.06) rotate(-2deg);
-  box-shadow:
-    0 20px 38px rgb(15 23 42 / 30%),
-    0 0 0 6px rgb(37 211 102 / 12%),
-    inset 0 1px 1px rgb(255 255 255 / 65%);
-}
-
-.button:hover::before,
-.button:focus-visible::before {
-  opacity: 1;
-  transform: scale(1);
-}
-
-.button:active {
-  transform: translateY(-1px) scale(0.97);
+.button:active .disc {
+  transform: scale(0.97);
 }
 
 .button:focus-visible {
@@ -69,13 +78,19 @@
   outline-offset: 4px;
 }
 
+.button:focus-visible .disc::before {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* --- El icono y el personaje, uno en cada cara --- */
 .rotator {
   position: absolute;
   inset: 0;
   border-radius: inherit;
+  transform: rotateY(calc(var(--turns, 0) * 180deg));
   transform-style: preserve-3d;
-  animation: turn 10s ease-in-out infinite;
-  pointer-events: none;
+  transition: transform 1s ease-in-out;
 }
 
 .iconFace,
@@ -92,7 +107,7 @@
 }
 
 .iconFace {
-  background: linear-gradient(145deg, #43e477 0%, #20c75a 58%, #119447 100%);
+  background: var(--face);
 }
 
 .characterFace {
@@ -101,8 +116,8 @@
 }
 
 .icon {
-  width: 38px;
-  height: 38px;
+  width: 56%;
+  height: 56%;
   object-fit: contain;
   transform: translateY(2px);
 }
@@ -113,148 +128,162 @@
   object-fit: contain;
 }
 
-.label {
-  display: none;
+/* --- Apartado: el mismo botón, con el símbolo en la parte que asoma --- */
+.tab {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  background: var(--face);
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 160ms ease;
 }
 
-.characterPrompt {
+.glyph {
+  --glyph: calc(var(--peek) * 0.66);
+
+  width: var(--glyph);
+  height: var(--glyph);
+  /* Centrado en lo que asoma, sin contar el borde blanco. */
+  margin-left: calc((var(--peek) - var(--glyph)) / 2 - 1px);
+}
+
+.float[data-state="aside"] .button:not(:focus-visible) .tab {
+  opacity: 1;
+}
+
+.float[data-state="aside"] .button:not(:focus-visible) .disc {
+  box-shadow: 0 4px 12px rgb(15 23 42 / 22%);
+}
+
+/* --- El globo del personaje --- */
+.prompt {
   position: absolute;
-  top: 50%;
+  top: calc(var(--size) / 2);
   right: calc(100% + 0.7rem);
-  z-index: 4;
   padding: 0.38rem 0.65rem;
-  border: 1px solid rgb(255 255 255 / 35%);
-  border-radius: 999px;
-  background: rgb(7 94 84 / 94%);
   color: #fff;
-  box-shadow: 0 10px 24px rgb(15 23 42 / 24%);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 700;
   line-height: 1.1;
   white-space: nowrap;
+  pointer-events: none;
+  background: #075e54;
+  border-radius: 999px;
+  box-shadow: 0 10px 24px rgb(15 23 42 / 24%);
   opacity: 0;
   transform: translate(8px, -50%) scale(0.96);
-  animation: character-prompt 10s ease-in-out infinite;
-  pointer-events: none;
+  transform-origin: 100% 50%;
+  transition:
+    opacity 160ms ease,
+    transform 160ms ease;
 }
 
-.characterPrompt::after {
+.prompt::after {
   position: absolute;
   top: 50%;
   right: -5px;
   width: 10px;
   height: 10px;
-  background: rgb(7 94 84 / 94%);
   content: "";
+  background: inherit;
   transform: translateY(-50%) rotate(45deg);
 }
 
-.button:hover .rotator,
-.button:focus-visible .rotator,
-.button:hover .characterPrompt,
-.button:focus-visible .characterPrompt {
-  animation-play-state: paused;
+.float[data-speaks] .prompt {
+  opacity: 1;
+  transform: translate(0, -50%) scale(1);
+  transition:
+    opacity 240ms ease,
+    transform 240ms var(--ease-out-strong);
 }
 
-@keyframes turn {
-  0%,
-  40% {
-    transform: rotateY(0deg);
-  }
-  50%,
-  90% {
-    transform: rotateY(180deg);
-  }
-  100% {
-    transform: rotateY(360deg);
-  }
+.label {
+  display: none;
 }
 
-@keyframes character-prompt {
-  0%,
-  47% {
-    opacity: 0;
-    transform: translate(8px, -50%) scale(0.96);
-  }
-  54%,
-  88% {
-    opacity: 1;
-    transform: translate(0, -50%) scale(1);
-  }
-  96%,
-  100% {
-    opacity: 0;
-    transform: translate(8px, -50%) scale(0.96);
+/* Tableta: hay más sitio. */
+@media (min-width: 48rem) and (min-height: 40rem) {
+  .float {
+    --size: 4.25rem;
+    --edge: calc(1.25rem + env(safe-area-inset-right));
+
+    bottom: calc(1.25rem + env(safe-area-inset-bottom));
   }
 }
 
-@media (min-width: 640px) {
-  .clearance {
-    right: calc(1.5rem + env(safe-area-inset-right));
-    bottom: calc(2.75rem + env(safe-area-inset-bottom));
-    width: 88px;
-    height: 88px;
-  }
+/* Computador: más grande y con su nombre debajo. */
+@media (min-width: 64rem) and (min-height: 40rem) {
+  .float {
+    --size: 5rem;
+    --edge: calc(1.5rem + env(safe-area-inset-right));
 
-  .button {
-    width: 100%;
-    height: 100%;
-  }
-
-  .icon {
-    width: 46px;
-    height: 46px;
+    bottom: calc(1rem + env(safe-area-inset-bottom));
   }
 
   .label {
-    position: absolute;
-    top: calc(100% + 5px);
     display: block;
     padding: 2px 9px;
-    border-radius: 999px;
-    background: #075e54;
-    font-size: 12px;
+    margin-top: 5px;
+    font-size: 0.75rem;
     font-weight: 700;
-    line-height: 20px;
+    line-height: 1.25rem;
+    background: #075e54;
+    border-radius: 999px;
     box-shadow: 0 8px 18px rgb(15 23 42 / 24%);
-    opacity: 0.86;
-    transform: translateY(0);
     transition:
-      opacity 200ms ease,
+      opacity 160ms ease,
       transform 200ms ease;
   }
 
-  .button:hover .label,
-  .button:focus-visible .label {
+  .float[data-state="aside"] .button:not(:focus-visible) .label {
+    opacity: 0;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .button:hover .disc {
+    filter: saturate(1.08);
+    box-shadow:
+      0 20px 38px rgb(15 23 42 / 30%),
+      0 0 0 6px rgb(37 211 102 / 12%),
+      inset 0 1px 1px rgb(255 255 255 / 65%);
+    transform: translateY(-6px) scale(1.06) rotate(-2deg);
+  }
+
+  .button:hover .disc::before {
     opacity: 1;
-    transform: translateY(3px);
+    transform: scale(1);
+  }
+
+  .button:hover:active .disc {
+    transform: translateY(-1px) scale(0.97);
+  }
+
+  /* Al acercar el ratón a la pestaña, el botón sale completo. */
+  .float[data-state="aside"] .button:hover {
+    transform: none;
+    transition: transform 240ms var(--ease-out-strong);
+  }
+
+  .float[data-state="aside"] .button:hover .tab {
+    opacity: 0;
+  }
+
+  .float[data-state="aside"] .button:hover .label {
+    opacity: 1;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rotator {
-    animation: none;
+  .button:hover .disc,
+  .button:active .disc {
     transform: none;
   }
 
-  .button,
-  .button::before,
-  .label,
-  .characterPrompt {
-    transition: none;
-  }
-
-  .button:hover,
-  .button:active {
-    transform: none;
-  }
-
-  .characterFace {
+  .characterFace,
+  .prompt {
     display: none;
-  }
-
-  .characterPrompt {
-    display: none;
-    animation: none;
   }
 }

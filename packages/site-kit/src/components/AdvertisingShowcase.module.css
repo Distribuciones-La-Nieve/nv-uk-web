@@ -1,0 +1,229 @@
+.showcase {
+  position: relative;
+  isolation: isolate;
+  max-width: 100%;
+  overflow: hidden;
+  background: #0a0a0a;
+  color: #fff;
+}
+
+.ambient {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.ambientImage {
+  object-fit: cover;
+  opacity: 0;
+  filter: blur(64px) brightness(0.72) saturate(0.75);
+  transform: scale(1.25);
+  transition: opacity 700ms ease;
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: grid;
+  place-items: center;
+  container-type: size;
+  opacity: 0;
+  transition: opacity 500ms ease;
+}
+
+.ambientImage[data-active],
+.slide[data-active] {
+  z-index: 1;
+  opacity: 1;
+}
+
+/* La primera pieza viene puesta con la página; las demás aparecen de a poco. */
+@starting-style {
+  .showcase[data-changed] .ambientImage[data-active],
+  .showcase[data-changed] .slide[data-active] {
+    opacity: 0;
+  }
+}
+
+.content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 100rem;
+  padding: 1.5rem var(--gutter) 0.75rem;
+  margin-inline: auto;
+}
+
+/* El dedo pasa las piezas de lado; hacia arriba y abajo sigue siendo el scroll. */
+.stage {
+  position: relative;
+  flex: none;
+  height: min((100vw - 2 * var(--gutter)) / var(--tallest), 24rem);
+  touch-action: pan-y pinch-zoom;
+}
+
+/* El marco toma el tamaño final antes de que cargue la imagen: nada salta. */
+.frame {
+  position: relative;
+  width: min(100cqw, 100cqh * var(--ratio), var(--natural-width));
+  aspect-ratio: var(--ratio);
+  overflow: hidden;
+  background: rgb(255 255 255 / 0.08);
+  border-radius: 1rem;
+  box-shadow: 0 1.25rem 3.5rem -2.25rem rgb(0 0 0 / 0.65);
+  transform: translateX(var(--drag, 0));
+  transition: transform 200ms var(--ease-out-strong);
+}
+
+.stage[style*="--drag"] .frame {
+  transition: none;
+}
+
+/* En teléfonos las flechas van juntas debajo de la pieza, que usa todo el
+   ancho; con más espacio pasan a los costados. */
+.controls {
+  display: flex;
+  flex: none;
+  gap: 1rem;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  margin-top: 0.5rem;
+}
+
+.previous,
+.next {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  cursor: pointer;
+  background: rgb(0 0 0 / 0.42);
+  border-radius: 50%;
+  place-items: center;
+  transition:
+    background-color 160ms ease,
+    transform 160ms var(--ease-out-strong);
+}
+
+.previous:active,
+.next:active {
+  transform: scale(0.95);
+}
+
+.dots {
+  display: none;
+}
+
+@media (min-width: 40rem) {
+  /* Lo que pide la pieza más alta a todo el ancho, sin pasar de la pantalla.
+     `--around` es lo que ocupan los márgenes y los puntos. */
+  .showcase {
+    --slide: calc(min(100vw, 100rem) - 2 * var(--gutter) - 7rem);
+    --around: 6.5rem;
+
+    height: min(100svh, 70rem, var(--slide) / var(--tallest) + var(--around));
+  }
+
+  .content {
+    height: 100%;
+    padding: 2rem var(--gutter) 1rem;
+  }
+
+  .stage {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+  }
+
+  .slide {
+    padding-inline: 3.5rem;
+  }
+
+  .previous,
+  .next {
+    position: absolute;
+    top: calc(50% - 2.5rem);
+    z-index: 2;
+  }
+
+  .previous {
+    left: var(--gutter);
+  }
+
+  .next {
+    right: var(--gutter);
+  }
+
+  /* Cada punto es una franja de 44 px de alto con su raya al centro. */
+  .dots {
+    display: flex;
+  }
+
+  .dots > button {
+    display: grid;
+    width: 1.75rem;
+    height: 2.75rem;
+    cursor: pointer;
+    place-items: center;
+  }
+
+  .dots > button::before {
+    width: 1.25rem;
+    height: 0.3rem;
+    content: "";
+    background: rgb(255 255 255 / 0.5);
+    border-radius: 999px;
+    transition: background-color 200ms ease;
+  }
+
+  .dots > button[aria-current]::before {
+    background: #fff;
+    box-shadow: 0 0 0 1.5px #fff;
+  }
+}
+
+@media (min-width: 64rem) {
+  .showcase {
+    --around: 7rem;
+  }
+
+  .content {
+    padding-top: 2.5rem;
+  }
+}
+
+/* Teléfono acostado: la pieza entera cabe en la pantalla, debajo de la barra. */
+@media (min-width: 40rem) and (max-height: 47.99rem) {
+  .showcase {
+    --around: 4rem;
+
+    height: clamp(
+      17rem,
+      100svh - var(--header-height),
+      var(--slide) / var(--tallest) + var(--around)
+    );
+  }
+
+  .content {
+    padding-top: 1rem;
+    padding-bottom: 0.25rem;
+  }
+
+  .controls {
+    min-height: 2.75rem;
+    margin-top: 0;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .previous:hover,
+  .next:hover {
+    background: rgb(0 0 0 / 0.65);
+  }
+
+  .dots > button:hover::before {
+    background: #fff;
+  }
+}

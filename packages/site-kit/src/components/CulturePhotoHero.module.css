@@ -1,129 +1,165 @@
 .hero {
   position: relative;
   width: 100%;
-  height: clamp(32rem, 72svh, 46rem);
+  height: clamp(min(32rem, 100svh), 72svh, 46rem);
   overflow: hidden;
   background: #fff;
   isolation: isolate;
+  --seam-one-top: 34%;
+  --seam-one-bottom: 29.5%;
+  --seam-two-top: 69.1%;
+  --seam-two-bottom: 74.5%;
 }
 
 .panel {
   position: absolute;
-  inset-block: 0;
+  inset: 0;
   overflow: hidden;
   background: #0b2744;
 }
 
 .panelOne {
-  left: 0;
-  width: 34%;
-  clip-path: polygon(0 0, 100% 0, 86.75% 100%, 0 100%);
+  clip-path: polygon(
+    0 0,
+    var(--seam-one-top) 0,
+    var(--seam-one-bottom) 100%,
+    0 100%
+  );
 }
 
 .panelTwo {
-  left: 29.5%;
-  width: 45%;
-  clip-path: polygon(10% 0, 88% 0, 100% 100%, 0 100%);
+  clip-path: polygon(
+    var(--seam-one-top) 0,
+    var(--seam-two-top) 0,
+    var(--seam-two-bottom) 100%,
+    var(--seam-one-bottom) 100%
+  );
 }
 
 .panelThree {
+  clip-path: polygon(
+    var(--seam-two-top) 0,
+    100% 0,
+    100% 100%,
+    var(--seam-two-bottom) 100%
+  );
+}
+
+.imageFrame {
+  position: absolute;
+  inset-block: 0;
+}
+
+.panelOne .imageFrame {
+  left: 0;
+  width: 34%;
+}
+
+.panelTwo .imageFrame {
+  left: 29.5%;
+  width: 45%;
+}
+
+.panelThree .imageFrame {
   left: 69.1%;
   width: 30.9%;
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 17.48% 100%);
 }
 
 .image {
   object-fit: cover;
 }
 
+/* Oscurece hacia abajo, donde va el texto, y deja ver las fotos arriba. */
 .overlay {
+  /* Hasta qué altura llega el texto, contando desde abajo. */
+  --text-reach: 40%;
+
   position: absolute;
   inset: 0;
   z-index: 10;
   pointer-events: none;
-  background: rgba(5, 35, 70, 0.34);
+  background: linear-gradient(
+    to top,
+    rgb(5 35 70 / 0.88),
+    rgb(5 35 70 / 0.68) var(--text-reach),
+    rgb(5 35 70 / 0.2) calc(var(--text-reach) + 40%)
+  );
 }
 
+/* Va debajo del velo: las franjas blancas no cruzan el título. */
 .separator {
   position: absolute;
-  top: -5%;
-  z-index: 20;
-  width: clamp(6px, 0.6vw, 10px);
-  height: 110%;
+  inset: 0;
+  z-index: 5;
   background: #fff;
-  transform-origin: center;
   pointer-events: none;
 }
 
 .separatorOne {
-  left: 31.75%;
-  transform: skewX(-4deg);
+  clip-path: polygon(
+    calc(var(--seam-one-top) - 4px) 0,
+    calc(var(--seam-one-top) + 4px) 0,
+    calc(var(--seam-one-bottom) + 4px) 100%,
+    calc(var(--seam-one-bottom) - 4px) 100%
+  );
 }
 
 .separatorTwo {
-  left: 71.8%;
-  transform: skewX(4deg);
+  clip-path: polygon(
+    calc(var(--seam-two-top) - 4px) 0,
+    calc(var(--seam-two-top) + 4px) 0,
+    calc(var(--seam-two-bottom) + 4px) 100%,
+    calc(var(--seam-two-bottom) - 4px) 100%
+  );
 }
 
 @media (max-width: 1023px) {
-  .panelOne {
-    width: 34%;
-    clip-path: polygon(0 0, 100% 0, 91.18% 100%, 0 100%);
+  .hero {
+    --seam-one-top: 34%;
+    --seam-one-bottom: 31%;
+    --seam-two-top: 70%;
+    --seam-two-bottom: 73%;
   }
 
-  .panelTwo {
+  .panelOne .imageFrame {
+    width: 34%;
+  }
+  .panelTwo .imageFrame {
     left: 31%;
     width: 42%;
-    clip-path: polygon(7.14% 0, 92.86% 0, 100% 100%, 0 100%);
   }
-
-  .panelThree {
+  .panelThree .imageFrame {
     left: 70%;
     width: 30%;
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 10% 100%);
-  }
-
-  .separatorOne {
-    left: 32.5%;
-    transform: skewX(-2deg);
-  }
-
-  .separatorTwo {
-    left: 71.5%;
-    transform: skewX(2deg);
   }
 }
 
 @media (max-width: 767px) {
   .hero {
-    height: clamp(30rem, 68svh, 38rem);
+    height: clamp(min(30rem, 100svh), 68svh, 38rem);
+    --seam-one-top: 33%;
+    --seam-one-bottom: 31.5%;
+    --seam-two-top: 70%;
+    --seam-two-bottom: 71.5%;
   }
 
-  .panelOne {
+  .panelOne .imageFrame {
     width: 33%;
-    clip-path: polygon(0 0, 100% 0, 95.45% 100%, 0 100%);
   }
-
-  .panelTwo {
+  .panelTwo .imageFrame {
     left: 31.5%;
     width: 40%;
-    clip-path: polygon(3.75% 0, 96.25% 0, 100% 100%, 0 100%);
   }
-
-  .panelThree {
+  .panelThree .imageFrame {
     left: 70%;
     width: 30%;
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 5% 100%);
   }
+}
 
-  .separatorOne {
-    left: 32.25%;
-    transform: skewX(-0.75deg);
-  }
-
-  .separatorTwo {
-    left: 70.75%;
-    transform: skewX(0.75deg);
+/* Teléfono acostado: el texto ocupa casi toda la foto y el velo sube con él. */
+@media (orientation: landscape) and (max-height: 30rem) {
+  .overlay {
+    --text-reach: 72%;
   }
 }
 

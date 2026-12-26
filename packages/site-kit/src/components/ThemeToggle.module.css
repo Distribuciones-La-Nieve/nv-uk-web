@@ -1,0 +1,74 @@
+/* Interruptor de modo oscuro. No tiene caja ni color propio: hereda el de los
+   enlaces y solo descubre su zona al pasar el cursor. */
+.toggle {
+  display: grid;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  cursor: pointer;
+  border-radius: var(--shape-switch);
+  place-items: center;
+  transition:
+    transform 160ms var(--ease-out-strong),
+    background-color 160ms ease,
+    color 45ms linear var(--ink-delay, 0ms);
+}
+
+.toggle:active {
+  transform: scale(0.94);
+}
+
+.icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: currentColor;
+}
+
+/* La luna es el disco con un mordisco; el sol, el mismo disco más pequeño y sin
+   mordisco, con sus rayos alrededor. */
+.disc {
+  transition: r 260ms var(--ease-in-out-strong);
+}
+
+.bite {
+  fill: #000;
+  transition:
+    cx 260ms var(--ease-in-out-strong),
+    cy 260ms var(--ease-in-out-strong);
+}
+
+.rays {
+  opacity: 0;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 2.4;
+  transform: rotate(-30deg) scale(0.7);
+  transform-origin: center;
+  transition:
+    opacity 100ms ease,
+    transform 200ms var(--ease-out-strong);
+}
+
+:global(.dark) .disc {
+  r: 5px;
+}
+
+:global(.dark) .bite {
+  cx: 27px;
+  cy: -3px;
+}
+
+:global(.dark) .rays {
+  opacity: 1;
+  transform: none;
+  transition-delay: 80ms;
+}
+
+/* Durante el cambio de tema el navegador suspende `:hover`: el segundo selector
+   evita que el velo parpadee al pulsar con el ratón. */
+@media (hover: hover) and (pointer: fine) {
+  .toggle:hover,
+  :global(html[data-theme-change]) .toggle:focus:not(:focus-visible) {
+    background: color-mix(in srgb, currentColor 10%, transparent);
+  }
+}

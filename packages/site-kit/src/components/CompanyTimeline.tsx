@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { SiteTimelineMilestone } from "../config/types";
 import { cn } from "../lib/cn";
+import { CurrentYear } from "./CurrentYear";
 
 /**
  * Accessible two-point company history. Hover activates a milestone instantly
@@ -17,7 +18,6 @@ export function CompanyTimeline({
   readonly siteName: string;
 }) {
   const [activeIndex, setActiveIndex] = useState(0);
-  const currentYear = new Date().getFullYear();
   const slug = siteName
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")
@@ -53,8 +53,7 @@ export function CompanyTimeline({
               "left-6 top-8 bottom-8 w-px md:inset-y-auto md:left-[12.5%] md:top-6 md:h-px md:w-auto md:origin-left md:right-[12.5%]"
             )}
             style={{
-              transform:
-                activeIndex === 0 ? "scaleY(0) scaleX(0)" : undefined,
+              transform: activeIndex === 0 ? "scaleY(0) scaleX(0)" : undefined,
             }}
             aria-hidden="true"
           />
@@ -65,13 +64,9 @@ export function CompanyTimeline({
           >
             {milestones.map((milestone, index) => {
               const selected = activeIndex === index;
-              const period = milestone.isCurrent
-                ? String(currentYear)
-                : milestone.period;
-              const isoDate = milestone.isCurrent
-                ? String(currentYear)
-                : milestone.isoDate;
               const label = index === 0 ? "Fundación" : "Actualidad";
+              const periodClass =
+                "mt-1 block text-2xl font-black tracking-tight";
 
               return (
                 <button
@@ -101,15 +96,19 @@ export function CompanyTimeline({
                     aria-hidden="true"
                   />
                   <span>
-                    <span className="block text-xs font-bold uppercase tracking-[0.16em] opacity-75">
+                    <span className="block text-xs font-bold uppercase tracking-[0.16em] opacity-90">
                       {label}
                     </span>
-                    <time
-                      dateTime={isoDate}
-                      className="mt-1 block text-2xl font-black tracking-tight"
-                    >
-                      {period}
-                    </time>
+                    {milestone.isCurrent ? (
+                      <CurrentYear className={periodClass} />
+                    ) : (
+                      <time
+                        dateTime={milestone.isoDate}
+                        className={periodClass}
+                      >
+                        {milestone.period}
+                      </time>
+                    )}
                   </span>
                 </button>
               );
@@ -121,7 +120,7 @@ export function CompanyTimeline({
             className="mt-6 border-l-2 border-primary px-6 py-3 transition-opacity duration-300 md:mx-auto md:max-w-4xl"
             aria-live="polite"
           >
-            <p className="text-sm font-bold uppercase tracking-[0.14em] text-primary">
+            <p className="section-lead">
               {activeIndex === 0 ? "Fundación" : "Actualidad"}
             </p>
             <p className="mt-3 text-pretty leading-relaxed text-muted-foreground">

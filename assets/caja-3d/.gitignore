@@ -1,0 +1,6 @@
+# Se regeneran con los guiones de esta carpeta
+/out/
+/tex/
+/web/node_modules/
+/.venv/
+__pycache__/

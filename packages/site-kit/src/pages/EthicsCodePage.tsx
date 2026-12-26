@@ -112,11 +112,11 @@ export function EthicsCodePage({ site }: { site: SiteConfig }) {
     <>
       <PageIntro copy={site.ethics} />
 
-      <section className="mx-auto max-w-7xl px-4 pb-8 pt-10 sm:px-6 sm:pb-10 sm:pt-14 lg:px-8">
+      <section className="mx-auto max-w-page px-gutter pt-8 sm:pt-12">
         <div
           role="note"
           aria-labelledby="ethics-draft-notice"
-          className="rounded-3xl border-2 border-amber-500/60 bg-amber-50 p-6 text-amber-950 shadow-sm dark:bg-amber-950/30 dark:text-amber-100 sm:p-8"
+          className="rounded-3xl border-2 border-amber-500/60 bg-amber-50 p-5 text-amber-950 shadow-sm dark:bg-amber-950/30 dark:text-amber-100 sm:p-8"
         >
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-amber-500/15">
@@ -144,13 +144,11 @@ export function EthicsCodePage({ site }: { site: SiteConfig }) {
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+      <section className="mx-auto max-w-page px-gutter py-10 sm:py-16">
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(18rem,0.8fr)] lg:items-start lg:gap-14">
           <div>
-            <span className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">
-              Alcance propuesto
-            </span>
-            <h2 className="mt-3 text-balance text-3xl font-bold tracking-tight sm:text-4xl">
+            <span className="section-lead">Alcance propuesto</span>
+            <h2 className="section-title mt-2">
               Una referencia para conversar y decidir con criterio
             </h2>
             <p className="mt-5 max-w-3xl text-lg leading-relaxed text-muted-foreground">
@@ -161,7 +159,7 @@ export function EthicsCodePage({ site }: { site: SiteConfig }) {
             </p>
           </div>
 
-          <div className="rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-8">
+          <div className="rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-8">
             <h3 className="text-xl font-bold tracking-tight">
               Cómo usar este borrador
             </h3>
@@ -186,24 +184,22 @@ export function EthicsCodePage({ site }: { site: SiteConfig }) {
         </div>
       </section>
 
-      <section className="border-y border-border bg-muted/30 py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <section className="border-y border-border bg-muted/30 py-12 sm:py-20">
+        <div className="mx-auto max-w-page px-gutter">
           <div className="max-w-3xl">
-            <span className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">
-              Principios orientativos
-            </span>
-            <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
+            <span className="section-lead">Principios orientativos</span>
+            <h2 className="section-title mt-2">
               Criterios propuestos para actuar
             </h2>
           </div>
           <RevealGroup
-            className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4"
+            className="mt-7 grid gap-3 sm:mt-10 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4"
             stagger={0.08}
           >
             {principles.map((principle) => (
               <article
                 key={principle.title}
-                className="h-full rounded-2xl border border-border bg-card p-6 shadow-sm"
+                className="h-full rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6"
               >
                 <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
                   <principle.icon className="h-5 w-5" aria-hidden="true" />
@@ -220,12 +216,10 @@ export function EthicsCodePage({ site }: { site: SiteConfig }) {
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+      <section className="mx-auto max-w-page px-gutter py-12 sm:py-20">
         <div className="max-w-3xl">
-          <span className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">
-            Orientaciones de muestra
-          </span>
-          <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
+          <span className="section-lead">Orientaciones de muestra</span>
+          <h2 className="section-title mt-2">
             Situaciones frecuentes en el entorno empresarial
           </h2>
           <p className="mt-4 leading-relaxed text-muted-foreground">
@@ -234,12 +228,15 @@ export function EthicsCodePage({ site }: { site: SiteConfig }) {
           </p>
         </div>
 
-        <RevealGroup className="mt-10 grid gap-6 lg:grid-cols-2" stagger={0.08}>
+        <RevealGroup
+          className="mt-7 grid gap-4 sm:mt-10 sm:gap-6 lg:grid-cols-2"
+          stagger={0.08}
+        >
           {guidance.map((item) => (
             <article
               key={item.id}
               id={item.id}
-              className="scroll-mt-28 rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-8"
+              className="scroll-mt-28 rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-8"
             >
               <div className="flex items-start gap-4">
                 <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
@@ -273,15 +270,13 @@ export function EthicsCodePage({ site }: { site: SiteConfig }) {
         </RevealGroup>
       </section>
 
-      <section className="border-y border-border bg-muted/30 py-16 sm:py-20">
-        <div className="mx-auto grid max-w-7xl gap-8 px-4 sm:px-6 lg:grid-cols-2 lg:gap-12 lg:px-8">
-          <div className="rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-8">
+      <section className="border-y border-border bg-muted/30 py-12 sm:py-20">
+        <div className="mx-auto grid max-w-page gap-5 px-gutter lg:grid-cols-2 lg:gap-8">
+          <div className="rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-8">
             <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
               <MessageSquareWarning className="h-6 w-6" aria-hidden="true" />
             </span>
-            <p className="mt-5 text-sm font-semibold uppercase tracking-[0.14em] text-primary">
-              Reporte y orientación
-            </p>
+            <p className="section-lead mt-5">Reporte y orientación</p>
             <h2 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
               Esta página no crea un canal ético
             </h2>
@@ -306,11 +301,11 @@ export function EthicsCodePage({ site }: { site: SiteConfig }) {
             </p>
           </div>
 
-          <div className="rounded-3xl bg-primary p-6 text-primary-foreground shadow-sm sm:p-8">
+          <div className="rounded-3xl bg-primary p-5 text-primary-foreground shadow-sm sm:p-8">
             <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-foreground/15">
               <ShieldCheck className="h-6 w-6" aria-hidden="true" />
             </span>
-            <p className="mt-5 text-sm font-semibold uppercase tracking-[0.14em] text-primary-foreground/75">
+            <p className="section-lead mt-5 text-primary-foreground/90">
               Pausa antes de actuar
             </p>
             <h2 className="mt-2 text-2xl font-bold tracking-tight text-primary-foreground sm:text-3xl">
@@ -326,7 +321,7 @@ export function EthicsCodePage({ site }: { site: SiteConfig }) {
                 </li>
               ))}
             </ul>
-            <p className="mt-6 border-t border-primary-foreground/20 pt-5 text-sm leading-relaxed text-primary-foreground/80">
+            <p className="mt-6 border-t border-primary-foreground/20 pt-5 text-sm leading-relaxed text-primary-foreground/90">
               Si una respuesta genera dudas, la orientación provisional es
               detenerse, no ocultar la situación y consultar antes de continuar.
             </p>
@@ -334,7 +329,7 @@ export function EthicsCodePage({ site }: { site: SiteConfig }) {
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
+      <section className="mx-auto max-w-page px-gutter py-8 sm:py-12">
         <p className="flex max-w-4xl gap-3 text-sm leading-relaxed text-muted-foreground">
           <TriangleAlert
             className="mt-0.5 h-5 w-5 shrink-0 text-primary"

@@ -5,7 +5,10 @@ import Link from "next/link";
 import { Mail, Phone } from "lucide-react";
 import type { SiteConfig } from "../config/types";
 import { useRevealAnimation } from "../hooks/useRevealAnimation";
+import { getWhatsAppContactUrl } from "../lib/whatsapp";
 import { BrandLogo } from "./BrandLogo";
+import { CurrentYear } from "./CurrentYear";
+import { WhatsAppGlyph } from "./WhatsAppGlyph";
 
 const SOCIAL_NETWORKS = [
   { key: "linkedin", label: "LinkedIn" },
@@ -74,161 +77,178 @@ function SocialIcon({ network }: { network: SocialNetwork }) {
   );
 }
 
+/** Enlace del pie con el tamaño que necesita un dedo. */
+const LINK_CLASS =
+  "inline-flex min-h-11 min-w-11 items-center gap-2.5 py-1 text-[0.9375rem] leading-snug text-footer-muted transition-colors hover:text-footer-accent";
+const HEADING_CLASS = "font-semibold text-footer-foreground";
+
+function FooterLinks({ items }: { items: SiteConfig["navigation"] }) {
+  return items.map((item) => (
+    <li key={item.href}>
+      <Link href={item.href} className={LINK_CLASS}>
+        {item.label}
+      </Link>
+    </li>
+  ));
+}
+
 /**
  * Shared footer populated only with app-owned brand information and mirrored
  * corporate routes.
  */
 export function Footer({ site }: { site: SiteConfig }) {
-  const footerRef = useRevealAnimation<HTMLElement>({
+  // Solo entra el contenido: el fondo está pintado desde antes, para que no se
+  // vea una franja vacía debajo de la última sección.
+  const contentRef = useRevealAnimation<HTMLDivElement>({
     type: "fadeUp",
     duration: 0.7,
   });
   const legalRoutes =
     site.navigation.find((item) => item.page === "legal")?.children ?? [];
+  const whatsAppUrl = getWhatsAppContactUrl(site);
 
   return (
-    <footer
-      ref={footerRef}
-      className="border-t border-footer-border bg-footer text-footer-foreground"
-    >
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
-        <div className="grid gap-12 lg:grid-cols-[1.25fr_1fr_0.9fr]">
-          <div>
+    <footer className="overflow-clip border-t border-footer-border bg-footer text-footer-foreground">
+      <div
+        ref={contentRef}
+        className="mx-auto max-w-page px-gutter pb-6 pt-10 sm:pb-8 sm:pt-14"
+      >
+        <div className="grid gap-x-12 gap-y-7 sm:grid-cols-2 sm:gap-y-10 lg:grid-cols-[1.1fr_1.35fr_1fr] xl:grid-cols-[1.25fr_1.1fr_0.7fr_1fr]">
+          <div className="sm:col-span-2 lg:col-span-1">
             <BrandLogo logo={site.chromeLogo} size="footer" />
-            <p className="mt-5 max-w-md leading-relaxed text-footer-muted">
+            <p className="mt-4 max-w-md leading-relaxed text-footer-muted">
               {site.footerDescription}
             </p>
-            <p className="mt-3 text-sm font-semibold text-footer-accent">
+            <p className="mt-2 text-sm font-semibold text-footer-accent">
               {site.slogan}
             </p>
 
-            <div className="mt-6">
-              <h2 className="text-sm font-semibold text-footer-foreground">
-                Redes sociales
-              </h2>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {SOCIAL_NETWORKS.filter(({ key }) =>
-                  site.socialNetworks.includes(key)
-                ).map(({ key, label }) => {
-                  const href = site.socialLinks[key];
-                  const className =
-                    "inline-flex h-11 w-11 items-center justify-center rounded-full border border-footer-border text-footer-foreground transition-[background-color,border-color,color,transform] duration-200 hover:-translate-y-0.5 hover:border-footer-accent hover:bg-footer-accent hover:text-footer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-footer-accent motion-reduce:transform-none";
+            <h2 className="sr-only">Redes sociales</h2>
+            <div className="mt-5 flex flex-wrap gap-2">
+              {SOCIAL_NETWORKS.filter(({ key }) =>
+                site.socialNetworks.includes(key)
+              ).map(({ key, label }) => {
+                const href = site.socialLinks[key];
+                const className =
+                  "inline-flex h-11 w-11 items-center justify-center rounded-full border border-footer-border text-footer-foreground transition-[background-color,border-color,color,transform] duration-200 hover:-translate-y-0.5 hover:border-footer-accent hover:bg-footer-accent hover:text-footer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-footer-accent motion-reduce:transform-none";
 
-                  return href ? (
-                    <a
-                      key={key}
-                      href={href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`${label} de ${site.name}`}
-                      className={className}
-                    >
-                      <SocialIcon network={key} />
-                    </a>
-                  ) : (
-                    <button
-                      key={key}
-                      type="button"
-                      aria-disabled="true"
-                      aria-label={`${label} de ${site.name}: enlace oficial pendiente`}
-                      title="Enlace oficial pendiente de confirmación"
-                      className={`${className} cursor-not-allowed opacity-45 hover:translate-y-0 hover:border-footer-border hover:bg-transparent hover:text-footer-foreground`}
-                    >
-                      <SocialIcon network={key} />
-                    </button>
-                  );
-                })}
-              </div>
+                return href ? (
+                  <a
+                    key={key}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${label} de ${site.name}`}
+                    className={className}
+                  >
+                    <SocialIcon network={key} />
+                  </a>
+                ) : (
+                  <button
+                    key={key}
+                    type="button"
+                    aria-disabled="true"
+                    aria-label={`${label} de ${site.name}: enlace oficial pendiente`}
+                    title="Enlace oficial pendiente de confirmación"
+                    className={`${className} cursor-not-allowed opacity-45 hover:translate-y-0 hover:border-footer-border hover:bg-transparent hover:text-footer-foreground`}
+                  >
+                    <SocialIcon network={key} />
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          <div>
-            <h2 className="font-semibold text-footer-foreground">Explorar</h2>
-            <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3">
-              {site.navigation.map((item) => (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    className="text-sm text-footer-muted transition-colors hover:text-footer-accent"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+          {/* En las pantallas más anchas cada lista es una columna. */}
+          <div className="grid content-start gap-y-5 xl:contents">
+            <div>
+              <h2 className={HEADING_CLASS}>Explorar</h2>
+              <ul className="mt-1 grid grid-cols-2 gap-x-4">
+                <FooterLinks items={site.navigation} />
+              </ul>
+            </div>
 
             {legalRoutes.length > 0 && (
-              <div className="mt-6 border-t border-footer-border pt-5">
-                <h3 className="text-sm font-semibold text-footer-foreground">
-                  Legal y atención
-                </h3>
-                <ul className="mt-3 space-y-2">
-                  {legalRoutes.map((item) => (
-                    <li key={item.href}>
-                      <Link
-                        href={item.href}
-                        className="text-sm text-footer-muted transition-colors hover:text-footer-accent"
-                      >
-                        {item.label}
-                      </Link>
-                    </li>
-                  ))}
+              <div>
+                <h2 className={HEADING_CLASS}>Legal y atención</h2>
+                <ul className="mt-1 grid grid-cols-2 gap-x-4 xl:grid-cols-1">
+                  <FooterLinks items={legalRoutes} />
                 </ul>
               </div>
             )}
           </div>
 
           <div>
-            <h2 className="font-semibold text-footer-foreground">
-              Información corporativa
-            </h2>
-            <div className="mt-4 space-y-3 text-sm text-footer-muted">
+            <h2 className={HEADING_CLASS}>Información corporativa</h2>
+            <ul className="mt-1">
               {site.footerContact.email && (
-                <a
-                  href={`mailto:${site.footerContact.email}`}
-                  className="flex items-center gap-2 transition-colors hover:text-footer-accent"
-                >
-                  <Mail
-                    className="h-4 w-4 shrink-0 text-footer-accent"
-                    aria-hidden="true"
-                  />
-                  {site.footerContact.email}
-                </a>
+                <li>
+                  <a
+                    href={`mailto:${site.footerContact.email}`}
+                    className={LINK_CLASS}
+                  >
+                    <Mail
+                      className="h-4 w-4 shrink-0 text-footer-accent"
+                      aria-hidden="true"
+                    />
+                    <span className="[overflow-wrap:anywhere]">
+                      {site.footerContact.email}
+                    </span>
+                  </a>
+                </li>
               )}
               {site.contact.phone && (
-                <a
-                  href={`tel:${site.contact.phone.replace(/\s/g, "")}`}
-                  className="flex items-center gap-2 transition-colors hover:text-footer-accent"
-                >
-                  <Phone
-                    className="h-4 w-4 shrink-0 text-footer-accent"
-                    aria-hidden="true"
-                  />
-                  {site.contact.phone}
-                </a>
+                <li>
+                  <a
+                    href={`tel:${site.contact.phone.replace(/\s/g, "")}`}
+                    className={LINK_CLASS}
+                  >
+                    <Phone
+                      className="h-4 w-4 shrink-0 text-footer-accent"
+                      aria-hidden="true"
+                    />
+                    {site.contact.phone}
+                  </a>
+                </li>
               )}
-              {!site.footerContact.location &&
-                !site.footerContact.email &&
-                !site.contact.phone && (
-                  <p>Canales oficiales en proceso de validación.</p>
-                )}
-            </div>
+              {whatsAppUrl && (
+                <li>
+                  <a
+                    href={whatsAppUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={LINK_CLASS}
+                  >
+                    <WhatsAppGlyph className="h-4 w-4 shrink-0 text-footer-accent" />
+                    WhatsApp
+                    <span className="sr-only">, se abre en otra pestaña</span>
+                  </a>
+                </li>
+              )}
+            </ul>
+            {!site.footerContact.location &&
+              !site.footerContact.email &&
+              !site.contact.phone && (
+                <p className="mt-3 text-sm text-footer-muted">
+                  Canales oficiales en proceso de validación.
+                </p>
+              )}
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-center gap-3 border-t border-footer-border pt-8 text-sm text-footer-muted sm:flex-row sm:items-center sm:justify-between">
+        {/* La derecha queda libre: ahí descansa el botón de WhatsApp. */}
+        <div className="mt-6 flex flex-col gap-1 border-t border-footer-border pr-20 pt-5 text-sm text-footer-muted sm:mt-10 sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © {new Date().getFullYear()} {site.legalName}. Todos los derechos
-            reservados.
+            © <CurrentYear /> {site.legalName}. Todos los derechos reservados.
           </p>
-          <div className="flex items-center gap-2 text-xs text-footer-muted/80">
+          <div className="flex items-center text-xs text-footer-muted">
             <span>{site.developmentTeam}</span>
             <a
               href="https://github.com/starfront"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Visitar perfil de desarrollo en GitHub"
-              className="inline-flex shrink-0 opacity-70 transition-[opacity,filter,transform] duration-200 hover:-translate-y-px hover:opacity-100 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-footer-accent motion-reduce:transform-none"
+              className="-my-3 inline-flex h-11 w-11 shrink-0 items-center justify-center opacity-70 transition-[opacity,filter,transform] duration-200 hover:-translate-y-px hover:opacity-100 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-footer-accent motion-reduce:transform-none"
             >
               <Image
                 src="/dev.png"

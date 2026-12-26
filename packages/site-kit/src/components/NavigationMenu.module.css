@@ -1,0 +1,485 @@
+/* Menú a pantalla completa. La Nieve: hoja azul que entra desde la derecha con
+   el perfil del cuerno. Unimarka: burbuja que crece desde el botón. */
+.menu {
+  --menu-surface: var(--la-nieve-blue, var(--brand-primary));
+  --menu-ink: #fff;
+  --header-mark: var(--la-nieve-sky, var(--secondary));
+  --ring: #fff;
+
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: none;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: 0;
+  margin: 0;
+  overflow: visible;
+  color: var(--menu-ink);
+  font-family: var(--font-display);
+  background: transparent;
+  border: 0;
+  transform: translateX(calc(100% + 9rem));
+  transition:
+    transform 260ms var(--ease-out-strong),
+    display 260ms,
+    overlay 260ms;
+  transition-behavior: allow-discrete;
+}
+
+.menu[open] {
+  display: block;
+  transform: none;
+  transition-duration: 440ms;
+  transition-timing-function: var(--ease-drawer);
+}
+
+@starting-style {
+  .menu[open] {
+    transform: translateX(calc(100% + 9rem));
+  }
+}
+
+.menu::backdrop {
+  background: transparent;
+}
+
+:global(html):has(.menu[open]) {
+  overflow: hidden;
+}
+
+:global(.brand-unimarka) .menu {
+  --menu-surface: var(--background);
+  --menu-ink: var(--foreground);
+  --menu-origin: calc(100% - 4.4rem) 2rem;
+  --header-mark: var(--unimarka-red);
+  --ring: var(--primary);
+
+  background: var(--unimarka-blue);
+  opacity: 0;
+  transform: none;
+  clip-path: circle(0 at var(--menu-origin));
+  transition:
+    clip-path 260ms var(--ease-out-strong),
+    opacity 60ms linear 120ms,
+    display 260ms,
+    overlay 260ms;
+  transition-behavior: allow-discrete;
+}
+
+:global(.brand-unimarka) .menu[open] {
+  opacity: 1;
+  clip-path: circle(142% at var(--menu-origin));
+  transition:
+    clip-path 440ms var(--ease-in-out-strong),
+    display 440ms,
+    overlay 440ms;
+  transition-behavior: allow-discrete;
+}
+
+@starting-style {
+  :global(.brand-unimarka) .menu[open] {
+    clip-path: circle(0 at var(--menu-origin));
+  }
+}
+
+.edge {
+  position: absolute;
+  top: 0;
+  right: calc(100% - 1px);
+  width: 9rem;
+  max-width: none;
+  height: 100%;
+  fill: var(--menu-surface);
+}
+
+.sheet {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  background: var(--menu-surface);
+}
+
+/* La hoja blanca sigue a la burbuja azul y deja ver su borde. Al cerrar se
+   recoge primero, para que sus rótulos no se mezclen con los de la página. */
+:global(.brand-unimarka) .sheet {
+  clip-path: circle(0 at var(--menu-origin));
+  transition: clip-path 150ms var(--ease-out-strong);
+}
+
+:global(.brand-unimarka) .menu[open] .sheet {
+  clip-path: circle(142% at var(--menu-origin));
+  transition: clip-path 440ms var(--ease-in-out-strong) 50ms;
+}
+
+@starting-style {
+  :global(.brand-unimarka) .menu[open] .sheet {
+    clip-path: circle(0 at var(--menu-origin));
+  }
+}
+
+/* Recorta el cuerno para que no agrande la zona que se desplaza. */
+.livery {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Ocupa la esquina que los enlaces dejan libre. En pantallas bajas se hunde y en
+   las acostadas angostas se corre a la derecha: nunca pasa detrás de un texto. */
+.liveryArt {
+  position: absolute;
+  right: -11.75rem;
+  bottom: calc(-17rem - max(0px, (38rem - 100svh) * 0.8));
+  width: auto;
+  max-width: none;
+  height: 46rem;
+}
+
+.top {
+  display: flex;
+  flex: none;
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--header-height);
+  padding-inline: var(--gutter);
+}
+
+.logo {
+  position: relative;
+  width: 5.75rem;
+  height: 2.8rem;
+}
+
+:global(.brand-unimarka) .logo {
+  width: 7.3rem;
+}
+
+.logoColor,
+.logoWhite {
+  position: absolute;
+  inset: 0;
+}
+
+.logoColor,
+:global(.brand-unimarka.dark) .logoColor {
+  opacity: 0;
+}
+
+:global(.brand-unimarka) .logoColor,
+.logoWhite {
+  opacity: 1;
+}
+
+:global(.brand-unimarka:not(.dark)) .logoWhite {
+  opacity: 0;
+}
+
+.close {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.95rem;
+  cursor: pointer;
+  background: #fff;
+  border-radius: var(--shape-action);
+  color: var(--brand-primary);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.1;
+  transition: transform 160ms var(--ease-out-strong);
+}
+
+:global(.brand-unimarka) .close {
+  background: var(--brand-primary);
+  color: #fff;
+}
+
+.close:active {
+  transform: scale(0.97);
+}
+
+.closeIcon {
+  position: relative;
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.closeIcon::before,
+.closeIcon::after {
+  position: absolute;
+  top: calc(50% - 1px);
+  left: 0;
+  width: 100%;
+  height: 2px;
+  content: "";
+  background: currentColor;
+}
+
+.closeIcon::before {
+  transform: rotate(45deg);
+}
+
+.closeIcon::after {
+  transform: rotate(-45deg);
+}
+
+.nav {
+  padding: clamp(0.25rem, 2svh, 1.75rem) clamp(1.35rem, 6vw, 4rem) 0;
+}
+
+.item {
+  opacity: 1;
+  transform: none;
+}
+
+.menu[open] .item {
+  transition:
+    opacity 180ms ease,
+    transform 280ms var(--ease-out-strong);
+  transition-delay: calc(60ms + var(--item) * 20ms);
+}
+
+@starting-style {
+  .menu[open] .item {
+    opacity: 0;
+    transform: translateY(0.9rem);
+  }
+}
+
+.link {
+  display: inline-block;
+  padding-block: clamp(0.3rem, 0.95svh, 0.7rem);
+  font-size: clamp(1.625rem, min(8.6vw, 4.7svh), 2.75rem);
+  font-weight: 700;
+  line-height: 1.12;
+  text-decoration: none;
+}
+
+/* A este tamaño el punto va colgado a la izquierda, a media altura. */
+:global(.brand-unimarka) .link {
+  --dot-size: 8px;
+  --dot-bottom: calc(0.54em - 4px);
+  --dot-left: -14px;
+
+  font-weight: 600;
+}
+
+/* El trazo activo no debe rozar la línea siguiente en este tamaño. */
+.link svg {
+  bottom: -0.24em;
+  height: 0.3em;
+}
+
+.children {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.35rem;
+}
+
+.childLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: 1.125rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.childLink[aria-current] {
+  text-decoration: underline;
+  text-decoration-color: var(--header-mark);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.35em;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .childLink:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.35em;
+  }
+
+  .phone:hover {
+    border-color: currentColor;
+  }
+}
+
+.contact {
+  position: relative;
+  display: grid;
+  flex: none;
+  gap: 0.75rem;
+  justify-items: start;
+  padding: 1.5rem clamp(1.35rem, 6vw, 4rem)
+    max(1rem, env(safe-area-inset-bottom));
+  margin-top: auto;
+}
+
+.actionSlot {
+  position: relative;
+  width: 100%;
+}
+
+.action {
+  width: 100%;
+}
+
+/* Fondo propio: el número no puede perderse sobre el cuerno. */
+.phone {
+  display: grid;
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.75rem 1.6rem;
+  place-items: center;
+  background: var(--menu-surface);
+  border: 1.5px solid color-mix(in srgb, currentColor 45%, transparent);
+  border-radius: var(--shape-action);
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.15;
+  text-decoration: none;
+  transition:
+    transform 160ms var(--ease-out-strong),
+    border-color 180ms ease;
+}
+
+.phone:active {
+  transform: scale(0.97);
+}
+
+/* Las burbujas flotan sobre el extremo del botón, como en la barra. */
+.bubbles {
+  --bubble-unit: clamp(0.8px, 0.15svh, 1.4px);
+
+  right: calc(132.85 * var(--bubble-unit));
+  bottom: calc(100% - 13.2 * var(--bubble-unit));
+}
+
+/* Sin alto suficiente, primero están los enlaces. */
+@media (max-height: 47.5rem) {
+  .bubbles {
+    display: none;
+  }
+}
+
+@media (min-width: 48rem) {
+  .contact {
+    grid-template-columns: auto auto 1fr;
+    align-items: center;
+    padding-bottom: 2rem;
+  }
+
+  .actionSlot,
+  .action,
+  .phone {
+    width: auto;
+  }
+
+  .liveryArt {
+    right: -12rem;
+    bottom: -24rem;
+    height: 72rem;
+  }
+}
+
+/* Teléfono acostado: dos columnas y todo visible sin desplazar. */
+@media (max-height: 30rem) and (min-width: 34rem) {
+  .list {
+    display: grid;
+    grid-template-rows: repeat(4, auto);
+    grid-auto-flow: column;
+    justify-content: start;
+    column-gap: clamp(2rem, 8vw, 5rem);
+  }
+
+  .item:last-child {
+    grid-row: span 2;
+  }
+
+  .link {
+    padding-block: 0.55rem;
+    font-size: 1.5rem;
+  }
+
+  .contact {
+    grid-template-columns: auto auto 1fr;
+    padding-top: 0.75rem;
+  }
+
+  .liveryArt {
+    right: calc(-12rem - max(0px, (46rem - 100vw) * 1.4));
+    bottom: -20rem;
+    height: 56rem;
+  }
+
+  .actionSlot,
+  .action,
+  .phone {
+    width: auto;
+    min-height: 2.75rem;
+    padding-block: 0.5rem;
+  }
+}
+
+/* Movimiento reducido: sin recorrido, solo un fundido corto. La regla global
+   anula las duraciones, por eso hace falta `!important`. */
+@media (prefers-reduced-motion: reduce) {
+  .menu,
+  :global(.brand-unimarka) .menu {
+    clip-path: none;
+    opacity: 0;
+    transform: none;
+    transition:
+      opacity 120ms ease,
+      display 120ms allow-discrete,
+      overlay 120ms allow-discrete !important;
+  }
+
+  .menu[open],
+  :global(.brand-unimarka) .menu[open] {
+    clip-path: none;
+    opacity: 1;
+    transition-duration: 160ms !important;
+  }
+
+  .menu .sheet,
+  :global(.brand-unimarka) .menu .sheet,
+  :global(.brand-unimarka) .menu[open] .sheet {
+    clip-path: none;
+  }
+
+  @starting-style {
+    .menu[open],
+    :global(.brand-unimarka) .menu[open] {
+      clip-path: none;
+      opacity: 0;
+      transform: none;
+    }
+
+    :global(.brand-unimarka) .menu[open] .sheet {
+      clip-path: none;
+    }
+
+    .menu[open] .item {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+/* Por encima de este ancho la barra ya muestra los enlaces. */
+@media (min-width: 80rem) {
+  .menu {
+    display: none !important;
+  }
+}

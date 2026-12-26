@@ -3,11 +3,18 @@ import type { SiteCultureHeroImage, SitePageCopy } from "../config/types";
 import styles from "./CulturePhotoHero.module.css";
 
 const panelClasses = [styles.panelOne, styles.panelTwo, styles.panelThree];
-const imageSizes = [
-  "(max-width: 767px) 34vw, (max-width: 1023px) 37vw, 38vw",
-  "(max-width: 767px) 42vw, (max-width: 1023px) 45vw, 46vw",
-  "(max-width: 767px) 32vw, (max-width: 1023px) 33vw, 32vw",
-] as const;
+/** Ancho de cada panel, en porcentaje de la pantalla. */
+const PANEL_WIDTHS = [38, 46, 32] as const;
+
+/**
+ * La foto cubre un panel más alto que ancho, así que necesita más píxeles que
+ * ese ancho: una apaisada, siempre; una vertical, solo en celular, donde el
+ * panel es muy angosto.
+ */
+function getPhotoSizes(image: SiteCultureHeroImage, panelWidth: number) {
+  if (image.width > image.height) return `${Math.round(panelWidth * 1.5)}vw`;
+  return `(max-width: 767px) ${Math.round(panelWidth * 1.35)}vw, ${panelWidth}vw`;
+}
 
 /** Editorial photographic opening with CSS-built diagonal panels. */
 export function CulturePhotoHero({
@@ -33,41 +40,35 @@ export function CulturePhotoHero({
           key={typeof image.src === "string" ? image.src : image.alt}
           className={`${styles.panel} ${panelClasses[index]}`}
         >
-          <Image
-            src={image.src}
-            alt={image.alt}
-            fill
-            priority
-            quality={90}
-            sizes={imageSizes[index]}
-            className={styles.image}
-            style={{
-              objectFit: image.fit ?? "cover",
-              objectPosition: image.objectPosition ?? "50% 50%",
-              transform:
-                [
-                  image.verticalOffset
-                    ? `translateY(${image.verticalOffset})`
-                    : "",
-                  image.visualScale ? `scale(${image.visualScale})` : "",
-                ]
-                  .filter(Boolean)
-                  .join(" ") || undefined,
-              transformOrigin: image.transformOrigin,
-            }}
-          />
+          <div className={styles.imageFrame}>
+            <Image
+              src={image.src}
+              alt={image.alt}
+              fill
+              loading="eager"
+              fetchPriority="high"
+              sizes={getPhotoSizes(image, PANEL_WIDTHS[index])}
+              className={styles.image}
+              style={{
+                objectFit: image.fit ?? "cover",
+                objectPosition: image.objectPosition ?? "50% 50%",
+                transform: image.visualScale
+                  ? `scale(${image.visualScale})`
+                  : undefined,
+                transformOrigin: image.transformOrigin,
+              }}
+            />
+          </div>
         </div>
       ))}
 
       <div className={styles.overlay} aria-hidden="true" />
-      <div className="absolute inset-x-0 bottom-0 z-30 mx-auto w-full max-w-7xl px-4 pb-10 text-white sm:px-6 sm:pb-14 lg:px-8 lg:pb-16">
-        <span className="text-sm font-semibold uppercase tracking-[0.16em] text-white/85">
-          {copy.eyebrow}
-        </span>
-        <h1 className="mt-3 max-w-4xl text-balance text-3xl font-bold tracking-tight text-white drop-shadow-sm sm:text-5xl lg:text-6xl">
+      <div className="absolute inset-x-0 bottom-0 z-30 mx-auto w-full max-w-page px-gutter pb-8 text-white sm:pb-12 lg:pb-14">
+        <span className="section-lead text-white">{copy.eyebrow}</span>
+        <h1 className="page-title mt-2 max-w-[18em] text-white">
           {copy.title}
         </h1>
-        <p className="mt-4 max-w-3xl text-pretty text-base leading-relaxed text-white/90 drop-shadow-sm sm:text-lg lg:text-xl">
+        <p className="mt-4 max-w-[60ch] text-balance text-base leading-relaxed text-white sm:text-lg sm:leading-relaxed lg:text-xl lg:leading-relaxed">
           {copy.description}
         </p>
       </div>

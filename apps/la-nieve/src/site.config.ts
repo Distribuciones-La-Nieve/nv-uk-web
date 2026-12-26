@@ -40,16 +40,20 @@ function brandLogo(
   };
 }
 
-const laNieveBrandLogos = [
-  brandLogo("BAT", "/brands/bat.png", 2387, 1017, 176),
-  brandLogo(
+/**
+ * Aliados de la portada por orden de importancia: los cinco primeros son los de
+ * los productos de la caja. Todos los logos se ven del mismo tamaño.
+ */
+const laNieveAllies = {
+  colgate: brandLogo(
     "Colgate-Palmolive",
     "/brands/colgate-palmolive.png",
     1544,
     1064,
     142
   ),
-  brandLogo(
+  alpina: brandLogo("Alpina", "/brands/alpina.png", 755, 455, 142),
+  nestle: brandLogo(
     "Nestlé Alimentos",
     "/brands/nestle-alimentos.png",
     400,
@@ -57,16 +61,7 @@ const laNieveBrandLogos = [
     100,
     1.4
   ),
-  brandLogo("Nestlé Purina", "/brands/nestle-purina.png", 5000, 2834, 170, 1.4),
-  brandLogo("Alpina", "/brands/alpina.png", 755, 455, 142),
-  brandLogo(
-    "Harinera del Valle",
-    "/brands/harinera-del-valle-20260730-v2.png",
-    1536,
-    1024,
-    100
-  ),
-  brandLogo(
+  electrolit: brandLogo(
     "Pisa Farmacéutica – Electrolit",
     "/brands/electrolit.png",
     600,
@@ -74,26 +69,49 @@ const laNieveBrandLogos = [
     104,
     1.4
   ),
-  brandLogo("Levapan", "/brands/levapan.png", 1200, 1200, 100, 1.4),
-  brandLogo("Softys", "/brands/softys.png", 410, 222, 154),
-  brandLogo("Incauca", "/brands/incauca.png", 1536, 1024, 136, 1.4),
-  brandLogo("Rama", "/brands/rama.png", 260, 130, 164),
-  brandLogo(
+  purina: brandLogo(
+    "Nestlé Purina",
+    "/brands/nestle-purina.png",
+    5000,
+    2834,
+    170,
+    1.4
+  ),
+  bat: brandLogo("BAT", "/brands/bat.png", 2387, 1017, 176),
+  harinera: brandLogo(
+    "Harinera del Valle",
+    "/brands/harinera-del-valle-20260730-v2.png",
+    1536,
+    1024,
+    100
+  ),
+  levapan: brandLogo("Levapan", "/brands/levapan.png", 1200, 1200, 100, 1.4),
+  softys: brandLogo("Softys", "/brands/softys.png", 410, 222, 154),
+  incauca: brandLogo("Incauca", "/brands/incauca.png", 1536, 1024, 136, 1.4),
+  rama: brandLogo("Rama", "/brands/rama.png", 260, 130, 164),
+  diana: brandLogo(
     "Corporación Diana",
     "/brands/corporacion-diana.png",
     227,
     148,
     138
   ),
-  brandLogo(
+  licoresMeta: brandLogo(
     "Unidad de Licores del Meta",
     "/brands/unidad-licores-meta.png",
     1024,
     1024,
     104
   ),
-  brandLogo("Súper de Alimentos", "/brands/super-alimentos.png", 400, 201, 164),
-] as const;
+  superAlimentos: brandLogo(
+    "Súper de Alimentos",
+    "/brands/super-alimentos.png",
+    400,
+    201,
+    164
+  ),
+};
+const laNieveBrandLogos = Object.values(laNieveAllies);
 
 function extractedAllyLogo(
   commercialHouse: string,
@@ -117,15 +135,12 @@ function extractedAllyLogo(
   };
 }
 
-/** Catálogo completo exclusivo de la página Aliados comerciales. */
+/**
+ * Catálogo completo exclusivo de la página Aliados comerciales, con las casas
+ * en el mismo orden de la portada.
+ */
 const laNieveAlliesPageLogos = [
-  extractedAllyLogo("Alpina", "061", "Alpina", 600, 314, 178),
   extractedAllyLogo("Colgate-Palmolive", "010", "Colgate", 400, 400, 156, 1.75),
-  extractedAllyLogo("BAT", "056", "Vuse", 600, 188, 196, 1.08),
-  extractedAllyLogo("Nestlé Alimentos", "016", "Maggi", 400, 400, 136),
-  extractedAllyLogo("Nestlé Alimentos", "021", "Nestlé", 400, 400, 150, 1.65),
-  extractedAllyLogo("Nestlé Alimentos", "015", "Milo", 400, 400, 136),
-  extractedAllyLogo("Nestlé Alimentos", "018", "Nescafé", 400, 400, 154, 2),
   extractedAllyLogo(
     "Colgate-Palmolive",
     "006",
@@ -146,13 +161,35 @@ const laNieveAlliesPageLogos = [
   ),
   extractedAllyLogo("Colgate-Palmolive", "003", "Axion", 400, 400, 136),
   extractedAllyLogo("Colgate-Palmolive", "008", "Protex", 400, 400, 150, 2),
-  extractedAllyLogo("Levapan", "054", "San Jorge", 400, 400, 142),
-  extractedAllyLogo("Nestlé Purina", "035", "Dog Chow", 400, 400, 144, 1.1),
-  extractedAllyLogo("Nestlé Purina", "036", "Cat Chow", 600, 297, 160, 1.18),
-  extractedAllyLogo("Nestlé Alimentos", "022", "Saltinas", 400, 400, 144, 1.55),
-  extractedAllyLogo("Nestlé Alimentos", "017", "Klim", 400, 400, 136),
+  extractedAllyLogo("Colgate-Palmolive", "002", "Fabuloso", 400, 400, 136),
+  extractedAllyLogo("Colgate-Palmolive", "012", "Ajax", 498, 400, 152, 1.05),
+  extractedAllyLogo(
+    "Colgate-Palmolive",
+    "011",
+    "Speed Stick",
+    400,
+    400,
+    142,
+    1.2
+  ),
+  extractedAllyLogo(
+    "Colgate-Palmolive",
+    "014",
+    "Lady Speed Stick",
+    510,
+    400,
+    150,
+    1.7
+  ),
+  extractedAllyLogo("Alpina", "061", "Alpina", 600, 314, 178),
   extractedAllyLogo("Alpina", "057", "Bon Yurt", 400, 400, 144, 1.1),
   extractedAllyLogo("Alpina", "060", "Yogo Yogo", 400, 400, 142, 1.05),
+  extractedAllyLogo("Nestlé Alimentos", "016", "Maggi", 400, 400, 136),
+  extractedAllyLogo("Nestlé Alimentos", "021", "Nestlé", 400, 400, 150, 1.65),
+  extractedAllyLogo("Nestlé Alimentos", "015", "Milo", 400, 400, 136),
+  extractedAllyLogo("Nestlé Alimentos", "018", "Nescafé", 400, 400, 154, 2),
+  extractedAllyLogo("Nestlé Alimentos", "022", "Saltinas", 400, 400, 144, 1.55),
+  extractedAllyLogo("Nestlé Alimentos", "017", "Klim", 400, 400, 136),
   extractedAllyLogo(
     "Nestlé Alimentos",
     "019",
@@ -162,8 +199,20 @@ const laNieveAlliesPageLogos = [
     144,
     1.3
   ),
-  extractedAllyLogo("Colgate-Palmolive", "002", "Fabuloso", 400, 400, 136),
-  extractedAllyLogo("Colgate-Palmolive", "012", "Ajax", 498, 400, 152, 1.05),
+  extractedAllyLogo("Nestlé Alimentos", "023", "Nestum", 400, 400, 144, 1.6),
+  extractedAllyLogo("Nestlé Alimentos", "020", "Fitness", 400, 400, 148, 1.5),
+  {
+    ...brandLogo("Electrolit", "/brands/electrolit.png", 600, 600, 160, 1.75),
+    commercialHouse: laNieveAllies.electrolit.name,
+  },
+  extractedAllyLogo("Nestlé Purina", "035", "Dog Chow", 400, 400, 144, 1.1),
+  extractedAllyLogo("Nestlé Purina", "036", "Cat Chow", 600, 297, 160, 1.18),
+  extractedAllyLogo("Nestlé Purina", "039", "Felix", 449, 400, 150, 1.05),
+  extractedAllyLogo("Nestlé Purina", "038", "Alpo", 478, 400, 140, 1.22),
+  extractedAllyLogo("Nestlé Purina", "037", "Gatsy", 400, 400, 136, 1.05),
+  extractedAllyLogo("BAT", "056", "Vuse", 600, 188, 196, 1.08),
+  extractedAllyLogo("Levapan", "054", "San Jorge", 400, 400, 142),
+  extractedAllyLogo("Levapan", "055", "Gel'hada", 600, 290, 182, 1.1),
   extractedAllyLogo(
     "Harinera del Valle",
     "043",
@@ -191,33 +240,6 @@ const laNieveAlliesPageLogos = [
     190,
     1.05
   ),
-  extractedAllyLogo("Softys", "029", "Babysec", 600, 366, 180, 1.08),
-  extractedAllyLogo("Softys", "028", "Ladysoft", 600, 364, 186, 1.08),
-  extractedAllyLogo("Softys", "027", "Elite Profesional", 600, 365, 188, 1.08),
-  extractedAllyLogo("Nestlé Purina", "039", "Felix", 449, 400, 150, 1.05),
-  extractedAllyLogo(
-    "Colgate-Palmolive",
-    "011",
-    "Speed Stick",
-    400,
-    400,
-    142,
-    1.2
-  ),
-  extractedAllyLogo(
-    "Colgate-Palmolive",
-    "014",
-    "Lady Speed Stick",
-    510,
-    400,
-    150,
-    1.7
-  ),
-  extractedAllyLogo("Levapan", "055", "Gel'hada", 600, 290, 182, 1.1),
-  extractedAllyLogo("Nestlé Alimentos", "023", "Nestum", 400, 400, 144, 1.6),
-  extractedAllyLogo("Nestlé Alimentos", "020", "Fitness", 400, 400, 148, 1.5),
-  extractedAllyLogo("Nestlé Purina", "038", "Alpo", 478, 400, 140, 1.22),
-  extractedAllyLogo("Nestlé Purina", "037", "Gatsy", 400, 400, 136, 1.05),
   extractedAllyLogo(
     "Harinera del Valle",
     "045",
@@ -236,6 +258,9 @@ const laNieveAlliesPageLogos = [
     194,
     1.08
   ),
+  extractedAllyLogo("Softys", "029", "Babysec", 600, 366, 180, 1.08),
+  extractedAllyLogo("Softys", "028", "Ladysoft", 600, 364, 186, 1.08),
+  extractedAllyLogo("Softys", "027", "Elite Profesional", 600, 365, 188, 1.08),
 ] as const;
 
 function advertisingCampaign(
@@ -276,7 +301,7 @@ const laNieveAdvertisementCatalog = [
     "/images/advertising/vuse-bat.png",
     1536,
     1024,
-    laNieveBrandLogos[0],
+    laNieveAllies.bat,
     "featured",
     "media-left",
     70,
@@ -288,7 +313,7 @@ const laNieveAdvertisementCatalog = [
     "/images/advertising/colgate-palmolive.png",
     1536,
     1024,
-    laNieveBrandLogos[1],
+    laNieveAllies.colgate,
     "split",
     "media-right",
     65
@@ -299,7 +324,7 @@ const laNieveAdvertisementCatalog = [
     "/images/advertising/alpina.png",
     1717,
     916,
-    laNieveBrandLogos[4],
+    laNieveAllies.alpina,
     "landscape"
   ),
   advertisingCampaign(
@@ -308,7 +333,7 @@ const laNieveAdvertisementCatalog = [
     "/images/advertising/nestle-alimentos-20260914.jpg",
     1600,
     800,
-    laNieveBrandLogos[2],
+    laNieveAllies.nestle,
     "split",
     "media-left",
     60
@@ -319,7 +344,7 @@ const laNieveAdvertisementCatalog = [
     "/images/advertising/electrolit.png",
     1717,
     916,
-    laNieveBrandLogos[6],
+    laNieveAllies.electrolit,
     "split",
     "media-right",
     70
@@ -330,7 +355,7 @@ const laNieveAdvertisementCatalog = [
     "/images/advertising/nestle-purina.png",
     1774,
     887,
-    laNieveBrandLogos[3],
+    laNieveAllies.purina,
     "featured"
   ),
   advertisingCampaign(
@@ -339,7 +364,7 @@ const laNieveAdvertisementCatalog = [
     "/images/advertising/harinera-del-valle.png",
     1717,
     916,
-    laNieveBrandLogos[5],
+    laNieveAllies.harinera,
     "split",
     "media-left",
     65
@@ -350,7 +375,7 @@ const laNieveAdvertisementCatalog = [
     "/images/advertising/levapan.png",
     1693,
     929,
-    laNieveBrandLogos[7],
+    laNieveAllies.levapan,
     "landscape"
   ),
   advertisingCampaign(
@@ -359,7 +384,7 @@ const laNieveAdvertisementCatalog = [
     "/images/advertising/rama-20260914.jpg",
     1600,
     854,
-    laNieveBrandLogos[10],
+    laNieveAllies.rama,
     "split",
     "media-right",
     60
@@ -370,7 +395,7 @@ const laNieveAdvertisementCatalog = [
     "/images/advertising/incauca.png",
     1717,
     916,
-    laNieveBrandLogos[9],
+    laNieveAllies.incauca,
     "split",
     "media-left",
     70
@@ -390,7 +415,7 @@ const laNieveAdvertisementCatalog = [
     "/images/advertising/aseo-softys-20260914.jpg",
     1600,
     800,
-    laNieveBrandLogos[8],
+    laNieveAllies.softys,
     "landscape"
   ),
   advertisingCampaign(
@@ -399,7 +424,7 @@ const laNieveAdvertisementCatalog = [
     "/images/advertising/diana-20260914.png",
     1600,
     800,
-    laNieveBrandLogos[11],
+    laNieveAllies.diana,
     "landscape"
   ),
   advertisingCampaign(
@@ -408,7 +433,7 @@ const laNieveAdvertisementCatalog = [
     "/images/advertising/licor-llanero-20260914.jpg",
     1600,
     800,
-    laNieveBrandLogos[12],
+    laNieveAllies.licoresMeta,
     "landscape"
   ),
 ] as const;
@@ -445,6 +470,13 @@ export const siteConfig = {
     height: 214,
     display: "wide",
   },
+  // Cuerno de la abundancia exportado del manual de marca (página 4), sin
+  // redibujar. Va recortado como en la parte trasera de los vehículos (p. 26).
+  livery: {
+    src: "/brand/cuerno-lanieve.webp",
+    width: 1894,
+    height: 2100,
+  },
   favicon: "/faviconnieve.png",
   themeColor: "#27348A",
   // Producción: definir NEXT_PUBLIC_SITE_URL en el entorno de despliegue (ver
@@ -478,6 +510,7 @@ export const siteConfig = {
   home: {
     eyebrow: "Juntos transformamos",
     title: "Somos el puente entre las marcas y tu negocio",
+    titleLines: ["Somos el puente", "entre las marcas", "y tu negocio"],
     description:
       "En Distribuciones La Nieve entendemos el día a día de tiendas, supermercados y aliados comerciales. Por eso trabajamos para que nunca falte el producto correcto, en el momento correcto.",
     image: {
@@ -486,7 +519,6 @@ export const siteConfig = {
       width: 1254,
       height: 1254,
       treatment: "photo",
-      objectPosition: "center",
     },
     points: [
       {
@@ -565,31 +597,30 @@ export const siteConfig = {
         icon: "store",
         title: "Tiendas",
         description:
-          "Espacio para presentar el acompañamiento dirigido al comercio de cercanía.",
+          "Para que en tu tienda nunca falte el producto correcto, en el momento correcto.",
       },
       {
         icon: "building",
         title: "Minimercados y Supermercados",
         description:
-          "Información para establecimientos con surtidos y dinámicas de compra diversas.",
+          "Marcas líderes de consumo masivo para surtir cada góndola de tu negocio.",
       },
       {
         icon: "package-check",
         title: "Mayoristas",
         description:
-          "Contenido comercial destinado a operaciones de compra y distribución mayorista.",
+          "Distribución y comercio al por mayor de productos de consumo masivo.",
       },
       {
         icon: "wine",
         title: "Bares y Licoreras",
-        description:
-          "Sección destinada a las necesidades propias de estos establecimientos.",
+        description: "Licores para tu bar o tu licorera.",
       },
       {
         icon: "users",
         title: "Otros",
         description:
-          "Un punto de entrada para perfiles comerciales que no pertenecen a los canales anteriores.",
+          "¿Tu negocio no está en esta lista? Cuéntanos cómo es y qué necesitas.",
       },
     ],
   },
@@ -667,7 +698,6 @@ export const siteConfig = {
         height: 1280,
         treatment: "photo",
         objectPosition: "50% 50%",
-        fit: "contain",
       },
     ],
     topics: [
@@ -807,9 +837,10 @@ export const siteConfig = {
       "https://www.facebook.com/people/Distribuciones-La-Nieve-SAS/100069879480762/#",
   },
   socialNetworks: ["linkedin", "instagram", "facebook"],
-  // Fuente: C:\Devs\web\la-nieve-web\redesciales.txt (sección "Nieve").
+  // Fuente: C:\Devs\web\la-nieve-web\redesciales.txt (sección "Nieve"), menos el
+  // correo: ese archivo dice .com y la empresa confirmó el 2026-12-25 que es .co.
   footerContact: {
-    email: "servicioalcliente@lanieve.com",
+    email: "servicioalcliente@lanieve.co",
     location:
       "Cra 22 N 5B-114 BG A15 Parque Comercial La Primavera Villavicencio – Meta",
   },

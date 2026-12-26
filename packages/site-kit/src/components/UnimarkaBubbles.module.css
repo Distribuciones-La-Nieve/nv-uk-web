@@ -1,0 +1,45 @@
+/* Medidas tomadas de los vectores de `_LOGOTIPO UNIMARKA SELECCIONADO FINAL.pdf`:
+   desplazamiento desde el centro de la U y radio de cada círculo. */
+.bubbles {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.bubble {
+  position: absolute;
+  top: calc((var(--y) - var(--r)) * var(--bubble-unit, 0.5px));
+  left: calc((var(--x) - var(--r)) * var(--bubble-unit, 0.5px));
+  width: calc(var(--r) * 2 * var(--bubble-unit, 0.5px));
+  height: calc(var(--r) * 2 * var(--bubble-unit, 0.5px));
+  border-radius: 50%;
+}
+
+.first {
+  --x: 57.65;
+  --y: -43.45;
+  --r: 22.9;
+  background: var(--unimarka-blue-secondary);
+}
+
+.second {
+  --x: 95.65;
+  --y: -63;
+  --r: 17;
+  background: var(--unimarka-red-dark);
+}
+
+.third {
+  --x: 121.45;
+  --y: -46.35;
+  --r: 11.4;
+  background: var(--unimarka-blue-light);
+}
+
+.fourth {
+  --x: 100.25;
+  --y: -25.2;
+  --r: 9;
+  background: var(--unimarka-red);
+}

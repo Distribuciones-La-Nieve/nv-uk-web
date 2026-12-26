@@ -1,0 +1,295 @@
+/* Sin JavaScript o con movimiento reducido: tres temas, cada uno con su foto. */
+.section {
+  --margin: var(--gutter);
+  --backdrop: var(--la-nieve-gradient-navy);
+
+  position: relative;
+  color: #fff;
+  background: var(--backdrop);
+}
+
+.intro {
+  display: grid;
+  gap: 1rem;
+  padding: 3.5rem var(--margin) 2rem;
+}
+
+.intro p {
+  max-width: 32em;
+  color: rgb(255 255 255 / 0.88);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+
+.title {
+  max-width: 11em;
+  color: #fff;
+  font-size: clamp(2.1rem, min(9vw, 9svh), 3.5rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+
+.stage {
+  display: grid;
+  gap: 1.25rem var(--margin);
+  padding: 0 var(--margin) 3.5rem;
+}
+
+.viewport,
+.topics {
+  display: contents;
+}
+
+.plane {
+  position: relative;
+  order: calc(var(--order) * 2);
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: rgb(255 255 255 / 0.08);
+}
+
+.photo {
+  position: absolute;
+  inset: 0;
+}
+
+.image {
+  object-fit: cover;
+}
+
+.cutout {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  width: var(--width);
+  height: var(--height);
+}
+
+.topic {
+  order: calc(var(--order) * 2 + 1);
+  padding-bottom: 1.5rem;
+}
+
+.topic h3 {
+  color: var(--la-nieve-sky);
+  font-size: clamp(1.75rem, 7.4vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.topic p {
+  max-width: 26em;
+  margin-top: 0.6rem;
+  color: rgb(255 255 255 / 0.88);
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+@media (min-width: 48rem) {
+  .stage {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .plane,
+  .topic {
+    order: 0;
+  }
+
+  .topic h3 {
+    font-size: clamp(1.4rem, 2.2vw, 2.1rem);
+  }
+}
+
+/* --- Una sola toma: la cámara entra por la pantalla de cada foto --- */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .track {
+    height: 250svh;
+  }
+
+  .stage {
+    position: sticky;
+    top: 0;
+    display: grid;
+    grid-template-rows: 61% 1fr;
+    grid-template-columns: 1fr;
+    gap: 0;
+    height: 100svh;
+    padding: 0;
+    overflow: clip;
+  }
+
+  .viewport {
+    position: relative;
+    display: block;
+    overflow: clip;
+    isolation: isolate;
+    container-type: size;
+  }
+
+  .plane {
+    position: absolute;
+    inset: 0;
+    z-index: calc(3 - var(--order));
+    aspect-ratio: auto;
+    overflow: visible;
+    background: none;
+    transform-origin: 0 0;
+    will-change: transform;
+  }
+
+  .plane:not(:first-child) {
+    visibility: hidden;
+  }
+
+  .photo {
+    --photo-width: max(108cqw, 144cqh);
+
+    inset: auto;
+    top: calc((100cqh - var(--photo-width) * 0.75) * var(--fy));
+    left: calc((100cqw - var(--photo-width)) * var(--fx));
+    width: var(--photo-width);
+    height: calc(var(--photo-width) * 0.75);
+  }
+
+  .topics {
+    position: relative;
+    display: grid;
+    align-content: start;
+    padding: 1.5rem var(--margin) 1.25rem;
+  }
+
+  .topic {
+    grid-area: 1 / 1;
+    padding: 0;
+  }
+
+  /* Aquí cada tema va solo, no en tres columnas: conserva su tamaño grande. */
+  .topic h3 {
+    font-size: clamp(1.75rem, min(7.4vw, 7.4svh), 2.5rem);
+  }
+
+  .topic p {
+    font-size: clamp(1.125rem, min(2.4vw, 4.8svh), 1.375rem);
+  }
+
+  /* Teléfono acostado: la foto cede un poco para que el texto no toque el borde. */
+  @media (orientation: landscape) and (max-height: 30rem) {
+    .stage {
+      grid-template-rows: 55% 1fr;
+    }
+
+    .topics {
+      padding-top: 1rem;
+    }
+  }
+
+  /* Los tres temas van en el mismo sitio: el que se va sale enseguida y el que
+     entra lo espera, para que nunca se lean dos a la vez. */
+  .topic h3,
+  .topic p {
+    --wait: 150ms;
+
+    opacity: 0;
+    transition:
+      opacity 160ms ease,
+      transform 200ms ease;
+    transform: translateY(0.9rem);
+  }
+
+  .topic p {
+    --wait: 210ms;
+  }
+
+  .track[data-topic="0"] .topic:nth-child(1) > *,
+  .track[data-topic="1"] .topic:nth-child(2) > *,
+  .track[data-topic="2"] .topic:nth-child(3) > * {
+    opacity: 1;
+    transition:
+      opacity 360ms ease var(--wait),
+      transform 620ms var(--ease-out-strong) var(--wait);
+    transform: none;
+  }
+}
+
+@media (min-width: 60rem) and (orientation: landscape) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  /* El título acompaña toda la toma sobre el mismo azul. Mide una pantalla para
+     irse con ella: si no, el último tema subiría por encima. */
+  .section {
+    display: grid;
+  }
+
+  .intro,
+  .track {
+    grid-area: 1 / 1;
+  }
+
+  .intro {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    align-content: start;
+    gap: clamp(0.9rem, 2.4svh, 1.4rem);
+    width: 42%;
+    height: 100svh;
+    padding: clamp(5.5rem, 14svh, 8.5rem) 0 0 var(--margin);
+  }
+
+  .title {
+    max-width: none;
+    font-size: clamp(2.2rem, min(3.9vw, 7.2svh), 4.6rem);
+  }
+
+  .intro p {
+    max-width: 27em;
+    font-size: clamp(1.0625rem, 1.15vw, 1.3rem);
+  }
+
+  .stage {
+    display: block;
+  }
+
+  .viewport {
+    height: 100%;
+  }
+
+  .stage::after {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    content: "";
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--backdrop) 94%, transparent),
+      color-mix(in srgb, var(--backdrop) 78%, transparent) 34%,
+      transparent 66%
+    );
+  }
+
+  .topics {
+    position: absolute;
+    bottom: clamp(2rem, 9svh, 5.5rem);
+    left: 0;
+    z-index: 2;
+    align-content: end;
+    width: 42%;
+    padding: 0 0 0 var(--margin);
+  }
+
+  .topic {
+    align-self: end;
+  }
+
+  .topic h3 {
+    max-width: 13em;
+    font-size: clamp(1.6rem, min(2.5vw, 4.6svh), 2.9rem);
+  }
+
+  .topic p {
+    max-width: 24em;
+    font-size: clamp(1.0625rem, 1.15vw, 1.3rem);
+  }
+}

@@ -1,150 +1,230 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent,
+} from "react";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { SiteAdvertisingCampaign } from "../config/types";
-import { cn } from "../lib/cn";
+import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
+import styles from "./AdvertisingShowcase.module.css";
 
 const SLIDE_DURATION_MS = 10_000;
 
+/** Píxeles que debe recorrer el dedo para pasar a otra pieza. */
+const SWIPE_DISTANCE = 40;
+
+/**
+ * Campañas de los aliados, una a la vez.
+ *
+ * Solo monta la visible, la que está saliendo y, cuando la visible terminó de
+ * cargar, la siguiente: así la página no descarga todo el catálogo de entrada.
+ * Avanza sola hasta que el visitante elige una con las flechas, los puntos o el
+ * dedo: ahí se queda. Con menos movimiento no avanza, y con mala señal espera a
+ * que la siguiente haya cargado.
+ */
 export function AdvertisingShowcase({
   campaigns,
 }: {
   campaigns: readonly SiteAdvertisingCampaign[];
 }) {
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [{ active, previous }, setPosition] = useState<{
+    active: number;
+    previous: number | null;
+  }>({ active: 0, previous: null });
+  const [loadedIds, setLoadedIds] = useState<ReadonlySet<string>>(new Set());
+  const [chosen, setChosen] = useState(false);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const touchRef = useRef<{ x: number; y: number } | null>(null);
+  const prefersReducedMotion = usePrefersReducedMotion();
+  const count = campaigns.length;
+  const next = (active + 1) % count;
+  const advancing =
+    count > 1 &&
+    !chosen &&
+    !prefersReducedMotion &&
+    loadedIds.has(campaigns[next].id);
 
   useEffect(() => {
-    if (campaigns.length < 2) {
-      return;
-    }
+    if (!advancing) return;
 
-    const interval = window.setInterval(() => {
-      setActiveIndex((current) => (current + 1) % campaigns.length);
-    }, SLIDE_DURATION_MS);
+    const timer = window.setTimeout(
+      () =>
+        setPosition((current) => ({
+          active: (current.active + 1) % count,
+          previous: current.active,
+        })),
+      SLIDE_DURATION_MS
+    );
 
-    return () => window.clearInterval(interval);
-  }, [campaigns.length]);
+    return () => window.clearTimeout(timer);
+  }, [active, advancing, count]);
 
-  if (campaigns.length === 0) {
-    return null;
-  }
+  const activeCampaign = campaigns[active];
+  if (!activeCampaign) return null;
 
-  const showPrevious = () => {
-    setActiveIndex(
-      (current) => (current - 1 + campaigns.length) % campaigns.length
+  // La pieza más alta fija el alto de todas: al cambiar, la página no salta.
+  const tallest = Math.min(
+    ...campaigns.map(({ main }) => main.width / main.height)
+  );
+
+  const isMounted = (index: number) =>
+    index === active ||
+    index === previous ||
+    (index === next && loadedIds.has(activeCampaign.id));
+
+  // Elegir una pieza es también la manera de detener el avance
+  const show = (index: number) => {
+    setChosen(true);
+    setPosition((current) =>
+      index === current.active
+        ? current
+        : { active: (index + count) % count, previous: current.active }
     );
   };
 
-  const showNext = () => {
-    setActiveIndex((current) => (current + 1) % campaigns.length);
+  const readSwipe = (event: PointerEvent) => {
+    const start = touchRef.current;
+    if (!start) return 0;
+    const x = event.clientX - start.x;
+    return Math.abs(x) > Math.abs(event.clientY - start.y) ? x : 0;
   };
+  const release = () => {
+    touchRef.current = null;
+    stageRef.current?.style.removeProperty("--drag");
+  };
+
+  const markLoaded = (id: string) =>
+    setLoadedIds((current) =>
+      current.has(id) ? current : new Set(current).add(id)
+    );
 
   return (
     <section
       aria-label="Campañas y piezas publicitarias"
-      className="relative isolate max-w-full overflow-hidden bg-neutral-950 sm:h-[min(100svh,70rem)] sm:min-h-[48rem]"
+      aria-roledescription="carrusel"
+      data-changed={previous === null ? undefined : ""}
+      className={styles.showcase}
+      style={{ "--tallest": tallest } as CSSProperties}
     >
-      <div className="absolute inset-0" aria-hidden="true">
-        {campaigns.map((campaign, index) => (
-          <div
-            key={`background-${campaign.id}`}
-            className={cn(
-              "absolute inset-0 transition-opacity duration-[1200ms] ease-in-out motion-reduce:transition-none",
-              index === activeIndex ? "opacity-100" : "opacity-0"
-            )}
-          >
-            <Image
-              src={campaign.main.src}
-              alt=""
-              fill
-              sizes="100vw"
-              className="scale-125 object-cover blur-[64px] brightness-[0.8] saturate-[0.75]"
-              style={{ objectPosition: campaign.main.objectPosition }}
-            />
-          </div>
-        ))}
-      </div>
-      <div
-        className="pointer-events-none absolute inset-0 bg-black/5"
-        aria-hidden="true"
-      />
-
-      <div className="relative z-10 mx-auto flex w-full max-w-[100rem] flex-col px-4 py-6 sm:h-full sm:px-8 sm:py-8 lg:px-12 lg:py-10">
-        <div className="relative h-72 shrink-0 sm:h-auto sm:min-h-0 sm:flex-1">
-          {campaigns.map((campaign, index) => {
-            const isActive = index === activeIndex;
-
-            return (
-              <div
+      <div className={styles.ambient} aria-hidden="true">
+        {campaigns.map(
+          (campaign, index) =>
+            (index === active || index === previous) && (
+              <Image
                 key={campaign.id}
-                aria-hidden={!isActive}
-                className={cn(
-                  "absolute inset-0 flex items-center justify-center px-11 transition-opacity duration-1000 ease-in-out motion-reduce:transition-none sm:px-14",
-                  isActive ? "z-10 opacity-100" : "z-0 opacity-0"
-                )}
-              >
-                <div className="relative inline-flex max-h-full max-w-full min-w-0 items-center justify-center">
-                  <Image
-                    src={campaign.main.src}
-                    alt={isActive ? campaign.main.alt : ""}
-                    width={campaign.main.width}
-                    height={campaign.main.height}
-                    sizes="(min-width: 1600px) 1536px, calc(100vw - 7rem)"
-                    priority={campaign.main.priority}
-                    className="block h-auto max-h-full w-auto max-w-full rounded-2xl object-contain shadow-[0_20px_55px_-36px_rgba(0,0,0,0.65)]"
-                    style={{ objectPosition: campaign.main.objectPosition }}
-                  />
-                </div>
-              </div>
-            );
-          })}
+                src={campaign.main.src}
+                alt=""
+                fill
+                // Va desenfocada a pantalla completa: basta la versión mínima.
+                sizes="(min-width: 640px) 96px, 32px"
+                loading="eager"
+                fetchPriority={index === active ? "high" : "low"}
+                data-active={index === active ? "" : undefined}
+                className={styles.ambientImage}
+              />
+            )
+        )}
+      </div>
 
-          {campaigns.length > 1 && (
-            <>
-              <button
-                type="button"
-                onClick={showPrevious}
-                className="absolute left-0 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/30 text-white drop-shadow-lg transition-colors hover:bg-black/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white motion-reduce:transition-none sm:h-11 sm:w-11"
-                aria-label="Mostrar publicidad anterior"
-              >
-                <ChevronLeft className="h-6 w-6" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={showNext}
-                className="absolute right-0 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/30 text-white drop-shadow-lg transition-colors hover:bg-black/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white motion-reduce:transition-none sm:h-11 sm:w-11"
-                aria-label="Mostrar publicidad siguiente"
-              >
-                <ChevronRight className="h-6 w-6" aria-hidden="true" />
-              </button>
-            </>
+      <div className={styles.content}>
+        <div
+          ref={stageRef}
+          className={styles.stage}
+          onPointerDown={(event) => {
+            if (event.pointerType === "mouse" || !event.isPrimary) return;
+            touchRef.current = { x: event.clientX, y: event.clientY };
+          }}
+          onPointerMove={(event) => {
+            if (!touchRef.current || prefersReducedMotion) return;
+            // La pieza cede un poco: así se nota que el dedo la mueve
+            stageRef.current?.style.setProperty(
+              "--drag",
+              `${readSwipe(event) * 0.3}px`
+            );
+          }}
+          onPointerUp={(event) => {
+            const swipe = count > 1 ? readSwipe(event) : 0;
+            release();
+            if (Math.abs(swipe) < SWIPE_DISTANCE) return;
+            show(active + (swipe < 0 ? 1 : -1));
+          }}
+          onPointerCancel={release}
+        >
+          {campaigns.map(
+            (campaign, index) =>
+              isMounted(index) && (
+                <div
+                  key={campaign.id}
+                  aria-hidden={index !== active}
+                  data-active={index === active ? "" : undefined}
+                  className={styles.slide}
+                >
+                  <div
+                    className={styles.frame}
+                    style={
+                      {
+                        "--ratio": campaign.main.width / campaign.main.height,
+                        "--natural-width": `${campaign.main.width}px`,
+                      } as CSSProperties
+                    }
+                  >
+                    <Image
+                      src={campaign.main.src}
+                      alt={campaign.main.alt}
+                      fill
+                      sizes="(min-width: 1600px) 1488px, (min-width: 640px) calc(100vw - 11rem), calc(100vw - 2rem)"
+                      loading="eager"
+                      fetchPriority={index === active ? "high" : "low"}
+                      onLoad={() => markLoaded(campaign.id)}
+                    />
+                  </div>
+                </div>
+              )
           )}
         </div>
 
-        {campaigns.length > 1 && (
-          <div className="flex shrink-0 items-center justify-center pt-2 sm:pt-3">
+        {count > 1 && (
+          <div className={styles.controls}>
             <div
-              className="flex items-center gap-2"
+              className={styles.dots}
+              role="group"
               aria-label="Seleccionar pieza publicitaria"
             >
               {campaigns.map((campaign, index) => (
                 <button
-                  key={`control-${campaign.id}`}
+                  key={campaign.id}
                   type="button"
-                  onClick={() => setActiveIndex(index)}
-                  className={cn(
-                    "h-1.5 rounded-full transition-[width,background-color] duration-300",
-                    index === activeIndex
-                      ? "w-8 bg-white"
-                      : "w-3 bg-white/45 hover:bg-white/70"
-                  )}
-                  aria-label={`Mostrar pieza ${index + 1} de ${campaigns.length}`}
-                  aria-current={index === activeIndex ? "true" : undefined}
+                  onClick={() => show(index)}
+                  aria-label={`Mostrar pieza ${index + 1} de ${count}`}
+                  aria-current={index === active ? "true" : undefined}
                 />
               ))}
             </div>
+            <button
+              type="button"
+              onClick={() => show(active - 1)}
+              className={styles.previous}
+              aria-label="Mostrar publicidad anterior"
+            >
+              <ChevronLeft aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => show(active + 1)}
+              className={styles.next}
+              aria-label="Mostrar publicidad siguiente"
+            >
+              <ChevronRight aria-hidden="true" />
+            </button>
+            {/* Solo para lectores de pantalla: en qué pieza quedó quien la eligió */}
+            <p className="sr-only" aria-live="polite">
+              {chosen && `${active + 1} de ${count}`}
+            </p>
           </div>
         )}
       </div>

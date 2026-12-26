@@ -1,7 +1,7 @@
 import {
+  CAREER_JOBS,
   CareerApplicationPage,
   createNoIndexPageMetadata,
-  DEMO_JOBS,
   getCareerJob,
 } from "@corporativo/site-kit";
 import { notFound } from "next/navigation";
@@ -12,7 +12,7 @@ type PageProps = {
 };
 
 export function generateStaticParams() {
-  return DEMO_JOBS.map((job) => ({ vacancyId: job.id }));
+  return CAREER_JOBS.map((job) => ({ vacancyId: job.id }));
 }
 
 export async function generateMetadata({ params }: PageProps) {

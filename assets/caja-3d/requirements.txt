@@ -1,0 +1,10 @@
+brotli
+fonttools
+numba
+numpy
+opencv-python-headless
+OpenEXR
+pillow
+psutil
+pymupdf
+scipy

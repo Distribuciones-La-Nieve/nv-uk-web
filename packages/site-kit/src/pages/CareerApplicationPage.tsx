@@ -14,14 +14,12 @@ import {
 import type { CareerJob } from "../config/careersContent";
 import type { SiteConfig } from "../config/types";
 import { TurnstileWidget } from "../components/TurnstileWidget";
+import { FIELD_CLASS, SELECT_CLASS } from "../lib/fieldClass";
 import {
   createClientRequestId,
   isValidEmail,
   sanitizePhone,
 } from "../lib/formValidation";
-
-const fieldClassName =
-  "mt-2 min-h-12 min-w-0 w-full rounded-xl border border-input bg-background px-4 py-3 text-foreground shadow-sm transition-[border-color,box-shadow] placeholder:text-muted-foreground/75 hover:border-primary/35 focus:border-primary focus:ring-2 focus:ring-primary/20";
 
 const COLOMBIAN_DEPARTMENTS = [
   "Amazonas",
@@ -129,26 +127,27 @@ export function CareerApplicationPage({
     }
   }
 
+  // Con vacante, el título de la página es el cargo; sin ella, el formulario.
+  const FormTitle = job ? "h2" : "h1";
+
   return (
-    <main className="mx-auto max-w-7xl px-4 pb-20 pt-12 sm:px-6 sm:pb-24 sm:pt-16 lg:px-8 lg:pb-28 lg:pt-20">
+    <div className="mx-auto max-w-page px-gutter pb-16 pt-[calc(var(--header-height)+0.75rem)] sm:pb-24 sm:pt-[calc(var(--header-height)+1.75rem)]">
       <Link
         href="/trabaja-con-nosotros"
-        className="inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-bold text-primary transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="-ml-3 inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-bold text-primary transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        Volver a las vacantes
+        {job ? "Volver a las vacantes" : "Volver a Trabaja con nosotros"}
       </Link>
 
-      <div className="mt-6 grid items-start gap-8 lg:grid-cols-[minmax(17rem,0.72fr)_minmax(0,1.28fr)] lg:gap-12">
+      <div className="mt-3 grid items-start gap-5 sm:mt-6 sm:gap-8 lg:grid-cols-[minmax(17rem,0.72fr)_minmax(0,1.28fr)] lg:gap-12">
         {job ? (
-          <aside className="self-start overflow-hidden rounded-3xl border border-border bg-primary/5 lg:sticky lg:top-28">
-            <div className="p-6 sm:p-8">
+          <aside className="self-start overflow-hidden rounded-3xl border border-border bg-primary/5 lg:sticky lg:top-[calc(var(--header-height)+1rem)] lg:max-h-[calc(100svh-var(--header-height)-2rem)] lg:overflow-y-auto">
+            <div className="p-5 sm:p-8">
               <span className="inline-flex rounded-full bg-primary/10 px-3 py-1 text-xs font-bold uppercase tracking-wide text-primary">
                 Vacante seleccionada
               </span>
-              <h1 className="mt-5 text-3xl font-black tracking-tight sm:text-4xl">
-                {job.title}
-              </h1>
+              <h1 className="section-title mt-4">{job.title}</h1>
               <p className="mt-4 flex items-start gap-2 font-semibold text-muted-foreground">
                 <Building2
                   className="mt-0.5 h-5 w-5 shrink-0 text-primary"
@@ -163,7 +162,7 @@ export function CareerApplicationPage({
                 />
                 {job.city} · {job.workMode}
               </p>
-              <dl className="mt-7 grid gap-4 border-t border-border pt-6 text-sm">
+              <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-border pt-5 text-sm sm:mt-7 sm:grid-cols-3 sm:pt-6 lg:grid-cols-1">
                 <div>
                   <dt className="font-bold text-foreground">
                     Tipo de contrato
@@ -184,14 +183,14 @@ export function CareerApplicationPage({
             </div>
           </aside>
         ) : (
-          <figure className="relative self-start overflow-hidden rounded-3xl border border-border bg-muted shadow-card">
+          <figure className="relative self-start overflow-hidden rounded-3xl border border-border bg-muted shadow-card lg:sticky lg:top-28">
             <Image
               src={site.careers.image.src}
               alt={site.careers.image.alt}
               width={site.careers.image.width}
               height={site.careers.image.height}
               sizes="(min-width: 1024px) 42vw, 100vw"
-              className="aspect-[4/5] w-full object-cover"
+              className="aspect-[2/1] w-full object-cover lg:aspect-[4/5] lg:max-h-[calc(100svh-9rem)]"
             />
             <div
               className="pointer-events-none absolute inset-0 bg-gradient-to-t from-primary/30 via-transparent to-transparent"
@@ -202,17 +201,17 @@ export function CareerApplicationPage({
 
         <form
           onSubmit={handleSubmit}
-          className="min-w-0 rounded-3xl border border-border bg-card p-6 shadow-card sm:p-8 lg:p-10"
+          className="min-w-0 rounded-3xl border border-border bg-card p-5 shadow-card sm:p-8 lg:p-10"
         >
-          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
+          <span className="mb-6 hidden h-12 w-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground sm:flex">
             <BriefcaseBusiness className="h-6 w-6" aria-hidden="true" />
           </span>
-          <p className="mt-6 text-sm font-bold uppercase tracking-widest text-primary">
+          <p className="section-lead">
             {job ? "Postulación" : "Perfil laboral"}
           </p>
-          <h2 className="mt-2 text-3xl font-bold tracking-tight text-card-foreground">
+          <FormTitle className="section-title mt-1.5">
             {job ? "Completa tu perfil" : "Queremos conocerte"}
-          </h2>
+          </FormTitle>
           <p className="mt-3 leading-relaxed text-muted-foreground">
             {job
               ? `Tu hoja de vida quedará asociada a la vacante ${job.title}.`
@@ -227,11 +226,11 @@ export function CareerApplicationPage({
             </>
           )}
 
-          <div className="mt-8 grid gap-5 sm:grid-cols-2">
+          <div className="mt-6 grid gap-5 sm:mt-8 sm:grid-cols-2">
             <label className="text-sm font-semibold text-card-foreground">
               Nombre completo
               <input
-                className={fieldClassName}
+                className={FIELD_CLASS}
                 type="text"
                 name="name"
                 autoComplete="name"
@@ -243,7 +242,7 @@ export function CareerApplicationPage({
             <label className="text-sm font-semibold text-card-foreground">
               Correo electrónico
               <input
-                className={fieldClassName}
+                className={FIELD_CLASS}
                 type="email"
                 name="email"
                 autoComplete="email"
@@ -265,7 +264,7 @@ export function CareerApplicationPage({
             <label className="text-sm font-semibold text-card-foreground">
               Número telefónico
               <input
-                className={fieldClassName}
+                className={FIELD_CLASS}
                 type="tel"
                 name="phone"
                 autoComplete="tel"
@@ -284,7 +283,7 @@ export function CareerApplicationPage({
             <label className="text-sm font-semibold text-card-foreground">
               Departamento o ciudad de residencia
               <select
-                className={fieldClassName}
+                className={SELECT_CLASS}
                 name="city"
                 autoComplete="address-level1"
                 defaultValue=""
@@ -306,7 +305,7 @@ export function CareerApplicationPage({
               <label className="text-sm font-semibold text-card-foreground sm:col-span-2">
                 Cargo o área de interés
                 <select
-                  className={fieldClassName}
+                  className={SELECT_CLASS}
                   name="area"
                   defaultValue=""
                   required
@@ -325,7 +324,7 @@ export function CareerApplicationPage({
             <label className="text-sm font-semibold text-card-foreground sm:col-span-2">
               Perfil o experiencia
               <textarea
-                className={fieldClassName + " min-h-36 resize-y"}
+                className={FIELD_CLASS + " min-h-36 resize-y"}
                 name="profile"
                 placeholder={
                   job
@@ -346,7 +345,7 @@ export function CareerApplicationPage({
               <input
                 id="vacancy-resume"
                 className={
-                  fieldClassName +
+                  FIELD_CLASS +
                   " min-h-14 cursor-pointer p-2 file:mr-4 file:rounded-lg file:border-0 file:bg-primary file:px-4 file:py-2 file:font-semibold file:text-primary-foreground"
                 }
                 type="file"
@@ -436,6 +435,6 @@ export function CareerApplicationPage({
           </button>
         </form>
       </div>
-    </main>
+    </div>
   );
 }

@@ -1,10 +1,49 @@
 import Image from "next/image";
-import { Eye, Flag } from "lucide-react";
+import { Eye, Flag, type LucideIcon } from "lucide-react";
 import type { SiteConfig } from "../config/types";
-import { CompanyTimeline } from "../components/CompanyTimeline";
+import { CompanyHistory } from "../components/CompanyHistory";
 import { PageIntro } from "../components/PageIntro";
 import { RevealGroup } from "../components/RevealGroup";
 import { ValuesSection } from "../components/ValuesSection";
+import { cn } from "../lib/cn";
+
+function Statement({
+  icon: Icon,
+  title,
+  text,
+  className,
+  iconClassName,
+}: {
+  icon: LucideIcon;
+  title: string;
+  text: string;
+  className: string;
+  iconClassName: string;
+}) {
+  return (
+    <article
+      className={cn(
+        "flex flex-col rounded-2xl border p-5 sm:p-7 xl:justify-center xl:p-9",
+        className
+      )}
+    >
+      <h2 className="flex items-center gap-3 text-2xl font-bold tracking-tight xl:text-3xl">
+        <span
+          className={cn(
+            "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl",
+            iconClassName
+          )}
+        >
+          <Icon className="h-5 w-5" aria-hidden="true" />
+        </span>
+        {title}
+      </h2>
+      <p className="mt-4 leading-relaxed text-muted-foreground xl:text-lg xl:leading-relaxed">
+        {text}
+      </p>
+    </article>
+  );
+}
 
 /**
  * Company profile route with editable mission, vision and corporate values.
@@ -14,46 +53,37 @@ export function AboutPage({ site }: { site: SiteConfig }) {
     <>
       <PageIntro copy={site.about} />
 
-      <CompanyTimeline siteName={site.name} milestones={site.about.timeline} />
+      <CompanyHistory site={site} />
 
-      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-24 lg:px-8">
-        <RevealGroup className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-20">
-          <figure className="relative overflow-hidden rounded-3xl border border-border bg-muted shadow-card">
-            <div
-              className="absolute inset-0 bg-gradient-to-tr from-primary/20 via-transparent to-secondary/20"
-              aria-hidden="true"
-            />
+      <section className="mx-auto max-w-page px-gutter py-12 sm:py-20 lg:py-24">
+        <RevealGroup className="grid gap-5 xl:grid-cols-[1.15fr_1fr] xl:gap-14">
+          <figure className="overflow-hidden rounded-3xl border border-border bg-muted">
             <Image
               src={site.about.image.src}
               alt={site.about.image.alt}
               width={site.about.image.width}
               height={site.about.image.height}
               loading="eager"
-              sizes="(min-width: 1024px) 52vw, 100vw"
-              className="relative aspect-[4/3] w-full object-cover"
+              sizes="(min-width: 1280px) 52vw, 100vw"
+              className="aspect-[4/3] h-full w-full object-cover sm:aspect-[16/9] xl:aspect-auto"
             />
           </figure>
 
-          <div className="space-y-5">
-            <article className="rounded-2xl border border-primary/20 bg-primary/5 p-7">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-                <Flag className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <h2 className="mt-5 text-2xl font-bold tracking-tight">Misión</h2>
-              <p className="mt-3 leading-relaxed text-muted-foreground">
-                {site.about.mission}
-              </p>
-            </article>
-
-            <article className="rounded-2xl border border-secondary/30 bg-secondary/10 p-7">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-secondary text-secondary-foreground">
-                <Eye className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <h2 className="mt-5 text-2xl font-bold tracking-tight">Visión</h2>
-              <p className="mt-3 leading-relaxed text-muted-foreground">
-                {site.about.vision}
-              </p>
-            </article>
+          <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-1">
+            <Statement
+              icon={Flag}
+              title="Misión"
+              text={site.about.mission}
+              className="border-primary/20 bg-primary/5"
+              iconClassName="bg-primary text-primary-foreground"
+            />
+            <Statement
+              icon={Eye}
+              title="Visión"
+              text={site.about.vision}
+              className="border-secondary/30 bg-secondary/10"
+              iconClassName="bg-secondary text-secondary-foreground"
+            />
           </div>
         </RevealGroup>
       </section>

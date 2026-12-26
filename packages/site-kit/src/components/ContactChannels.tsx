@@ -12,12 +12,12 @@ const SOCIAL_NETWORKS = [
     key: "instagram",
     label: "Instagram",
     surfaceClass:
-      "border-transparent bg-gradient-to-r from-[#833AB4] via-[#FD1D1D] to-[#FCAF45] text-white",
+      "border-transparent bg-gradient-to-r from-[#5851DB] via-[#833AB4] to-[#C13584] text-white",
   },
   {
     key: "facebook",
     label: "Facebook",
-    surfaceClass: "border-[#1877F2] bg-[#1877F2] text-white",
+    surfaceClass: "border-[#0866FF] bg-[#0866FF] text-white",
   },
 ] as const satisfies readonly {
   key: keyof SiteConfig["socialLinks"];
@@ -93,6 +93,8 @@ function DirectChannel({
   value: string;
   href?: string;
 }) {
+  const at = value.indexOf("@") + 1;
+  const [user, domain] = [value.slice(0, at), value.slice(at)];
   const content = (
     <>
       <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
@@ -102,8 +104,11 @@ function DirectChannel({
         <span className="block text-xs font-semibold uppercase tracking-[0.12em] text-primary">
           {label}
         </span>
-        <span className="mt-1 block whitespace-nowrap text-[0.8125rem] font-semibold tracking-tight text-card-foreground sm:text-sm">
-          {value}
+        {/* Si un correo no cabe, parte después de la arroba. */}
+        <span className="mt-0.5 block font-semibold tracking-tight text-card-foreground">
+          {user}
+          <wbr />
+          {domain}
         </span>
       </span>
     </>
@@ -112,13 +117,13 @@ function DirectChannel({
   return href ? (
     <a
       href={href}
-      className="flex min-h-20 flex-col items-start gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm transition-[border-color,box-shadow,transform] hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-card motion-reduce:transform-none sm:flex-row sm:items-center sm:gap-4"
+      className="flex min-h-17 items-center gap-4 rounded-2xl border border-border bg-card px-4 py-2.5 shadow-sm transition-[border-color,box-shadow,transform] hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-card motion-reduce:transform-none"
     >
       {content}
     </a>
   ) : (
     <div
-      className="flex min-h-20 flex-col items-start gap-3 rounded-2xl border border-border bg-muted/40 p-4 sm:flex-row sm:items-center sm:gap-4"
+      className="flex min-h-17 items-center gap-4 rounded-2xl border border-border bg-muted/40 px-4 py-2.5"
       aria-disabled="true"
     >
       {content}
@@ -135,10 +140,10 @@ export function ContactChannels({ site }: { site: SiteConfig }) {
     : undefined;
 
   return (
-    <div className="mt-10 space-y-6">
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
       <section
         aria-labelledby="supplier-direct-channels-title"
-        className="rounded-3xl border border-border bg-surface p-6 sm:p-7"
+        className="rounded-3xl border border-border bg-surface p-5 sm:p-6"
       >
         <h2
           id="supplier-direct-channels-title"
@@ -146,7 +151,7 @@ export function ContactChannels({ site }: { site: SiteConfig }) {
         >
           Canales directos
         </h2>
-        <div className="mt-5 grid gap-3">
+        <div className="mt-3 grid gap-3">
           <DirectChannel
             icon={Phone}
             label="Teléfono"
@@ -164,7 +169,7 @@ export function ContactChannels({ site }: { site: SiteConfig }) {
 
       <section
         aria-labelledby="supplier-social-title"
-        className="rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-7"
+        className="rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-6"
       >
         <h2
           id="supplier-social-title"
@@ -172,7 +177,7 @@ export function ContactChannels({ site }: { site: SiteConfig }) {
         >
           Redes sociales
         </h2>
-        <div className="mt-5 grid gap-3">
+        <div className="mt-3 grid gap-3">
           {SOCIAL_NETWORKS.filter(({ key }) =>
             site.socialNetworks.includes(key)
           ).map(({ key, label, surfaceClass }) => {
@@ -181,7 +186,7 @@ export function ContactChannels({ site }: { site: SiteConfig }) {
               <>
                 <SocialIcon network={key} />
                 <span className="font-semibold">{label}</span>
-                <span className="ml-auto text-xs text-white/80">
+                <span className="ml-auto text-xs">
                   {href ? "Visitar perfil" : "Pendiente"}
                 </span>
               </>
@@ -194,7 +199,7 @@ export function ContactChannels({ site }: { site: SiteConfig }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`Visitar ${label} de ${site.name}`}
-                className={`flex min-h-14 items-center gap-3 rounded-xl border px-4 text-sm shadow-sm transition-[filter,transform] hover:-translate-y-0.5 hover:brightness-110 focus-visible:outline-white motion-reduce:transform-none ${surfaceClass}`}
+                className={`flex min-h-12 items-center gap-3 rounded-xl border px-4 text-sm shadow-sm transition-[filter,transform] hover:-translate-y-0.5 hover:brightness-110 focus-visible:outline-white motion-reduce:transform-none ${surfaceClass}`}
               >
                 {content}
               </a>
@@ -202,7 +207,7 @@ export function ContactChannels({ site }: { site: SiteConfig }) {
               <div
                 key={key}
                 aria-disabled="true"
-                className={`flex min-h-14 items-center gap-3 rounded-xl border px-4 text-sm opacity-60 saturate-50 ${surfaceClass}`}
+                className={`flex min-h-12 items-center gap-3 rounded-xl border px-4 text-sm opacity-60 saturate-50 ${surfaceClass}`}
               >
                 {content}
               </div>

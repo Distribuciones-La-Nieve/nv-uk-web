@@ -40,6 +40,18 @@ const unimarkaWarehouses = [
   },
 ];
 
+/**
+ * De noche el mapa se ve sobre una tarjeta oscura, donde el azul marino
+ * desaparece. Cada matriz traduce los cuatro colores del arte a tonos claros de
+ * la marca, y los límites blancos a oscuros, sin descargar otra imagen.
+ */
+const NIGHT_COLORS = {
+  "la-nieve":
+    "-0.79 0.57 -0.7 0 0.71 -1.3 1.04 -0.57 0 0.76 -0.94 -0.03 0.2 0 0.83 0 0 0 1 0",
+  unimarka:
+    "0.63 -1.81 0.91 0 0.46 -0.23 -0.43 0.41 0 0.54 -0.41 -0.72 0.76 0 0.67 0 0 0 1 0",
+};
+
 export function WarehouseMap({
   site = "la-nieve",
 }: {
@@ -49,6 +61,7 @@ export function WarehouseMap({
   const warehouses = site === "unimarka" ? unimarkaWarehouses : nieveWarehouses;
   const [active, setActive] = useState<number | null>(null);
   const id = useId();
+  const nightFilterId = `${id}-night`;
   const warehouse = active === null ? null : warehouses[active];
   useEffect(() => {
     if (active === null) return;
@@ -73,14 +86,15 @@ export function WarehouseMap({
           role="img"
           aria-label={`Mapa de Colombia con las zonas de operación de ${brand} resaltadas`}
         >
+          <filter id={nightFilterId} colorInterpolationFilters="sRGB">
+            <feColorMatrix values={NIGHT_COLORS[site]} />
+          </filter>
           <image
-            href={
-              site === "unimarka"
-                ? "/images/warehouses/coverage-v2.png"
-                : "/images/warehouses/coverage.png"
-            }
+            href="/images/warehouses/coverage.webp"
             width="1600"
             height="1600"
+            filter={`url(#${nightFilterId})`}
+            className={styles.coverage}
           />
           {warehouses.map((point) =>
             point.dx ? (
@@ -115,7 +129,7 @@ export function WarehouseMap({
             <span className={styles.pinVisual}>
               <svg viewBox="240 330 550 900" aria-hidden="true">
                 <image
-                  href="/images/warehouses/location.png"
+                  href="/images/warehouses/location.webp"
                   width="1024"
                   height="1536"
                 />

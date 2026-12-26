@@ -1,0 +1,415 @@
+/* Pantalla acostada: el azul corta la foto de lado. Pantalla vertical: la foto
+   va arriba y el azul sube por debajo. */
+.hero {
+  --pad: var(--gutter);
+  --field: var(--la-nieve-blue, var(--unimarka-primary-active));
+  /* Alto de la foto cuando va encima del texto. En celulares bajos cede el
+     espacio que necesitan el título, el texto y el primer botón. */
+  --photo-height: clamp(11rem, min(38svh, 100svh - 29rem), 24rem);
+
+  display: grid;
+  grid-template-rows: 1fr auto;
+  padding-top: var(--header-height);
+  background: var(--background);
+}
+
+.stage {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  background: var(--field);
+}
+
+.photo {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--photo-height);
+}
+
+/* La foto se ve desde el primer pintado: solo se asienta, no aparece. */
+.photo img {
+  object-fit: cover;
+  object-position: 50% 24%;
+  animation: photo-settle 1200ms var(--ease-out-strong) backwards;
+}
+
+:global(.brand-unimarka) .photo img {
+  object-position: 60% 50%;
+}
+
+@keyframes photo-settle {
+  from {
+    transform: scale(1.07);
+  }
+}
+
+/* La Nieve: una curva de su logotipo, celeste en el borde. El celeste no llega
+   al límite del dibujo, para que no asome como una raya. */
+.curveSide {
+  display: none;
+}
+
+.curveBelow {
+  position: absolute;
+  top: calc(var(--photo-height) - 7.5rem);
+  left: 0;
+  width: 100%;
+  height: 7.6rem;
+}
+
+.curveEdge {
+  fill: var(--la-nieve-sky);
+}
+
+.curveField {
+  fill: var(--field);
+}
+
+/* Unimarka: el círculo de la U, tan grande que solo asoma su borde. */
+.disc {
+  position: absolute;
+  top: calc(var(--photo-height) - 4.6rem);
+  left: 50%;
+  width: 210vw;
+  aspect-ratio: 1;
+  background: var(--field);
+  border-radius: 50%;
+  translate: -50% 0;
+}
+
+.bubbles {
+  --bubble-unit: 0.72px;
+
+  top: 3.2rem;
+  left: calc(50% + 11vw);
+}
+
+.content {
+  position: relative;
+  display: grid;
+  gap: 1.15rem;
+  align-content: start;
+  padding: calc(var(--photo-height) + 0.75rem) var(--pad) 1.75rem;
+  color: #fff;
+}
+
+.content :focus-visible {
+  outline-color: #fff;
+}
+
+.content .title {
+  color: #fff;
+  font-size: clamp(2.7rem, 12.4vw, 5.75rem);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+}
+
+:global(.brand-unimarka) .content .title {
+  font-size: clamp(2rem, 9.5vw, 4.75rem);
+  font-weight: 700;
+  line-height: 1.03;
+}
+
+/* Cada línea sube desde detrás de su propio renglón. El margen del recorte deja
+   pasar tildes y letras con cola. */
+.line {
+  display: block;
+  clip-path: inset(-0.16em -1em -0.22em);
+}
+
+.line > span {
+  display: block;
+  animation: title-line 760ms var(--ease-out-strong) backwards;
+  animation-delay: calc(60ms + var(--line) * 75ms);
+}
+
+@keyframes title-line {
+  from {
+    transform: translateY(126%);
+  }
+}
+
+.text {
+  max-width: 33rem;
+  color: rgb(255 255 255 / 0.9);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+
+.text > strong {
+  color: #fff;
+}
+
+.actions {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.actions .outlineOnField {
+  border-color: rgb(255 255 255 / 0.6);
+  color: #fff;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .actions .outlineOnField:hover {
+    background: rgb(255 255 255 / 0.14);
+    border-color: #fff;
+  }
+}
+
+/* Los botones apilados dejan libre la esquina del de WhatsApp, que flota. */
+@media (min-width: 22.5rem) and (max-width: 29.99rem) {
+  .actions {
+    margin-right: 4.25rem;
+  }
+}
+
+@media (min-width: 30rem) {
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+  }
+}
+
+.points {
+  display: grid;
+  gap: 0.6rem;
+  padding: 1.25rem var(--pad);
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.points > li {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.pointIcon {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--primary);
+}
+
+/* En tableta los tres puntos van en una fila que también lo deja libre. */
+@media (min-width: 48rem) {
+  .points {
+    grid-template-columns: repeat(3, auto);
+    justify-content: start;
+    column-gap: clamp(1.1rem, 2.6vw, 2.5rem);
+    padding-right: 7.75rem;
+    font-size: clamp(0.9375rem, 2vw, 1.125rem);
+  }
+}
+
+/* Tableta vertical: la foto crece con la pantalla, hasta donde los dos botones
+   sigan a la vista. `--below` es lo que ocupa todo lo demás. */
+@media (min-width: 40rem) and (orientation: portrait) {
+  .hero {
+    --below: 37rem;
+    --photo-height: clamp(16rem, min(46svh, 100svh - var(--below)), 62vw);
+  }
+
+  :global(.brand-unimarka) .hero {
+    --below: 33rem;
+  }
+
+  :global(.brand-la-nieve) .photo img {
+    object-position: 50% 30%;
+  }
+
+  .text {
+    max-width: 32em;
+    font-size: 1.1875rem;
+  }
+}
+
+@media (min-width: 40rem) and (orientation: landscape) {
+  .hero {
+    min-height: 100svh;
+  }
+
+  .photo {
+    inset: 0 0 0 26%;
+    height: auto;
+  }
+
+  /* La foto de La Nieve es cuadrada: ocupa menos ancho para no agrandarla. */
+  :global(.brand-la-nieve) .photo {
+    left: 42%;
+  }
+
+  :global(.brand-la-nieve) .photo img {
+    object-position: 50% 34%;
+  }
+
+  :global(.brand-unimarka) .photo img {
+    object-position: 46% 50%;
+  }
+
+  .curveSide {
+    position: absolute;
+    top: 0;
+    left: 18%;
+    display: block;
+    width: 82%;
+    height: 100%;
+  }
+
+  .curveBelow {
+    display: none;
+  }
+
+  .disc {
+    top: 52%;
+    left: 17%;
+    width: max(78vw, 128svh);
+    translate: -50% -50%;
+  }
+
+  .bubbles {
+    --bubble-unit: clamp(1.1px, 0.115vw, 2.2px);
+
+    top: 33.5%;
+    left: 89.5%;
+  }
+
+  .content {
+    align-content: center;
+    gap: clamp(1rem, 2.6svh, 1.6rem);
+    width: 46%;
+    padding-block: 2rem;
+  }
+
+  .content .title {
+    font-size: clamp(2.4rem, min(5.9vw, 11.4svh), 7.4rem);
+    line-height: 0.95;
+  }
+
+  :global(.brand-unimarka) .content .title {
+    font-size: clamp(2.2rem, min(5.7vw, 10.4svh), 7rem);
+    line-height: 1;
+  }
+
+  :global(.brand-unimarka) .content {
+    width: 57%;
+    padding-right: 0;
+  }
+
+  .text {
+    max-width: 24.5em;
+  }
+
+  :global(.brand-la-nieve) .text {
+    max-width: min(23em, 36vw);
+  }
+}
+
+@media (min-width: 64rem) and (orientation: landscape) {
+  .text {
+    font-size: clamp(1.1875rem, 1.2vw, 1.45rem);
+  }
+
+  .points {
+    column-gap: clamp(2rem, 5vw, 5.5rem);
+    padding-block: 1.35rem;
+    font-size: 1.25rem;
+  }
+}
+
+/* Pantallas casi cuadradas: la foto se corre para que el círculo no tape la cara. */
+@media (min-width: 40rem) and (orientation: landscape) and (max-aspect-ratio: 3 / 2) {
+  :global(.brand-unimarka) .photo img {
+    object-position: 22% 50%;
+  }
+}
+
+/* Pantallas muy apaisadas: las burbujas bajan por el borde del círculo. */
+@media (min-width: 40rem) and (min-aspect-ratio: 19 / 10) {
+  .bubbles {
+    --bubble-unit: clamp(1px, 0.09vw, 1.9px);
+
+    top: 42.5%;
+    left: 87.8%;
+  }
+}
+
+/* Portátiles bajitos y teléfonos acostados: menos aire para que todo quepa. */
+@media (min-width: 40rem) and (orientation: landscape) and (max-height: 47rem) {
+  .content {
+    gap: 0.9rem;
+    padding-block: 1rem;
+  }
+
+  .content .title {
+    font-size: clamp(2.4rem, min(5.9vw, 10.6svh), 7.4rem);
+  }
+}
+
+@media (min-width: 64rem) and (orientation: landscape) and (max-height: 47rem) {
+  .points {
+    padding-block: 0.9rem;
+    font-size: 1.125rem;
+  }
+}
+
+/* Teléfono acostado: letra y botones más compactos. */
+@media (min-width: 40rem) and (orientation: landscape) and (max-height: 30rem) {
+  .content .title,
+  :global(.brand-unimarka) .content .title {
+    font-size: clamp(2rem, min(4.8vw, 10svh), 3rem);
+  }
+
+  .text {
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  /* El texto de La Nieve es más largo: así cabe con su primer botón. */
+  :global(.brand-la-nieve) .content {
+    gap: 0.6rem;
+    padding-block: 0.65rem;
+  }
+
+  :global(.brand-la-nieve) .content .title {
+    font-size: clamp(1.875rem, min(4.6vw, 9svh), 3rem);
+  }
+
+  :global(.brand-la-nieve) .text {
+    max-width: 36vw;
+    font-size: 0.9375rem;
+    line-height: 1.42;
+  }
+
+  :global(.brand-unimarka) .text {
+    max-width: 45vw;
+  }
+
+  :global(.brand-unimarka) .actions {
+    max-width: 48vw;
+  }
+
+  .bubbles {
+    --bubble-unit: 0.85px;
+  }
+
+  .actions {
+    gap: 0.6rem;
+  }
+
+  .actions > a {
+    min-height: 2.75rem;
+    padding: 0.5rem 1.05rem;
+    font-size: 1.0625rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo img,
+  .line > span {
+    animation: none;
+  }
+}

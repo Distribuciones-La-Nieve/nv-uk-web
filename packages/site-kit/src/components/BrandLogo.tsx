@@ -5,28 +5,30 @@ import type { SiteLogoConfig } from "../config/types";
 /** Displays the original brand mark directly, without decorative containers. */
 export function BrandLogo({
   logo,
-  priority = false,
   size = "navigation",
+  className,
 }: {
   logo: SiteLogoConfig;
-  priority?: boolean;
   size?: "navigation" | "footer";
+  className?: string;
 }) {
   return (
     <span
       className={cn(
         "relative block shrink-0",
-        size === "navigation" ? "h-14 w-40 sm:w-44" : "h-20 w-48"
+        size === "navigation" ? "h-full w-full" : "h-20 w-48",
+        className
       )}
     >
       <Image
         src={logo.src}
         alt={logo.alt}
         fill
-        priority={priority}
-        sizes={size === "navigation" ? "176px" : "192px"}
+        loading={size === "navigation" ? "eager" : "lazy"}
+        sizes={
+          size === "navigation" ? "(min-width: 80rem) 146px, 117px" : "192px"
+        }
         className={cn(
-          "transition-[filter,transform] duration-300 ease-out group-hover:-translate-y-0.5 group-hover:brightness-110 motion-reduce:transform-none motion-reduce:transition-none",
           logo.display === "cropped-square"
             ? "object-cover object-top"
             : "object-contain object-left"

@@ -1,51 +1,53 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 
 /**
- * Returns document scroll progress as a clamped value between zero and one.
- * Updates are throttled to the browser animation frame and fully cleaned up.
+ * Estira un elemento a lo alto, de 0 a 1, según cuánto se ha bajado de la
+ * página. Lo escribe directo en su estilo, una vez por cuadro: así bajar no
+ * obliga a React a volver a pintar.
  */
-export function useScrollProgress(): number {
-  const [progress, setProgress] = useState(0);
+export function useScrollProgress<
+  T extends HTMLElement,
+>(): RefObject<T | null> {
+  const ref = useRef<T | null>(null);
 
   useEffect(() => {
-    let frame: number | null = null;
+    const element = ref.current;
+    if (!element) return;
 
-    const update = () => {
-      frame = null;
-      const scrollableHeight =
-        document.documentElement.scrollHeight - window.innerHeight;
-      const nextProgress =
-        scrollableHeight > 0 ? window.scrollY / scrollableHeight : 0;
+    const root = document.documentElement;
+    let range = 0;
+    let frame = 0;
 
-      setProgress(Math.min(1, Math.max(0, nextProgress)));
+    const paint = () => {
+      frame = 0;
+      const share = range > 0 ? window.scrollY / range : 0;
+      const progress = Math.min(1, Math.max(0, share));
+      element.style.scale = `1 ${progress.toFixed(4)}`;
+    };
+    const schedule = () => {
+      if (!frame) frame = window.requestAnimationFrame(paint);
+    };
+    // El alto de la página se mide cuando cambia, no en cada cuadro
+    const measure = () => {
+      range = root.scrollHeight - window.innerHeight;
+      schedule();
     };
 
-    const scheduleUpdate = () => {
-      if (frame === null) {
-        frame = window.requestAnimationFrame(update);
-      }
-    };
-
-    window.addEventListener("scroll", scheduleUpdate, { passive: true });
-    window.addEventListener("resize", scheduleUpdate, { passive: true });
-    const resizeObserver =
-      typeof ResizeObserver === "undefined"
-        ? null
-        : new ResizeObserver(scheduleUpdate);
-    resizeObserver?.observe(document.documentElement);
-    scheduleUpdate();
+    const observer = new ResizeObserver(measure);
+    observer.observe(document.body);
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", measure, { passive: true });
+    measure();
 
     return () => {
-      window.removeEventListener("scroll", scheduleUpdate);
-      window.removeEventListener("resize", scheduleUpdate);
-      resizeObserver?.disconnect();
-      if (frame !== null) {
-        window.cancelAnimationFrame(frame);
-      }
+      observer.disconnect();
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", measure);
+      window.cancelAnimationFrame(frame);
     };
   }, []);
 
-  return progress;
+  return ref;
 }

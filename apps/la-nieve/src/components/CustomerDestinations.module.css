@@ -1,0 +1,324 @@
+/* Los tipos de negocio pasan junto a una sola foto. En pantalla vertical la foto
+   se queda arriba y los nombres suben por debajo de ella. */
+.section {
+  --margin: var(--gutter);
+  --frame-height: 44svh;
+  --wave: polygon(
+    0% 2.8%,
+    2.2% 1.7%,
+    4.3% 1.1%,
+    6.5% 0.8%,
+    8.7% 0.8%,
+    10.9% 0.9%,
+    13% 1%,
+    15.2% 1%,
+    17.4% 0.8%,
+    19.6% 0.5%,
+    21.7% 0.2%,
+    23.9% 0%,
+    26.1% 0.1%,
+    28.3% 0.6%,
+    30.4% 1.7%,
+    32.6% 3.3%,
+    34.8% 5.4%,
+    37% 7.9%,
+    39.1% 10.6%,
+    41.3% 13.3%,
+    43.5% 15.8%,
+    45.7% 17.7%,
+    47.8% 18.9%,
+    50% 19.4%,
+    52.2% 18.9%,
+    54.3% 17.6%,
+    56.5% 15.7%,
+    58.7% 13.3%,
+    60.9% 10.7%,
+    63% 8.2%,
+    65.2% 5.8%,
+    67.4% 3.9%,
+    69.6% 2.4%,
+    71.7% 1.5%,
+    73.9% 1%,
+    76.1% 0.8%,
+    78.3% 0.9%,
+    80.4% 1%,
+    82.6% 1%,
+    84.8% 0.9%,
+    87% 0.7%,
+    89.1% 0.4%,
+    91.3% 0.1%,
+    93.5% 0%,
+    95.7% 0.2%,
+    97.8% 0.9%,
+    100% 2.1%,
+    100% 100%,
+    0% 100%
+  );
+
+  position: relative;
+  background: var(--background);
+  /* Su propio color sube un píxel sobre el mapa. Mientras el personaje entra, el
+     navegador separa las dos secciones en capas y la fila que comparten se veía
+     como una línea gris. */
+  box-shadow: 0 -1px 0 var(--background);
+}
+
+.title {
+  max-width: 11em;
+  padding: 3.5rem var(--margin) 1.75rem;
+  color: var(--foreground);
+  font-size: clamp(2.1rem, 9vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+
+/* --- La foto --- */
+.frame {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: var(--frame-height);
+  overflow: clip;
+  container-type: size;
+  background: var(--background);
+}
+
+.layer {
+  --p: 0;
+  --remaining: calc(1 - var(--p));
+
+  position: absolute;
+  /* Termina detrás de la ola: si llega al borde, el navegador a veces deja ver
+     una fila de la foto por debajo de ella. */
+  inset: 0 0 4px;
+  overflow: clip;
+}
+
+.layer:first-child {
+  --p: 1;
+}
+
+/* Lo que queda debajo de una foto completa no se dibuja. */
+.layer:has(~ .layer[data-full]),
+.layer[data-full] .foam {
+  visibility: hidden;
+}
+
+/* La ola sube y avanza con el scroll; la foto que trae no se mueve de sitio. */
+.wave,
+.foam {
+  position: absolute;
+  top: -24cqh;
+  left: -70cqw;
+  width: 240cqw;
+  height: 124cqh;
+  clip-path: var(--wave);
+  transform: translate3d(
+    calc(var(--remaining) * -46cqw),
+    calc(var(--remaining) * 132cqh),
+    0
+  );
+}
+
+.foam {
+  background: var(--la-nieve-sky);
+  transform: translate3d(
+    calc(var(--remaining) * -46cqw + 7cqw),
+    calc(var(--remaining) * 132cqh - 6cqh),
+    0
+  );
+}
+
+.layer:first-child .wave,
+.layer[data-full] .wave {
+  clip-path: none;
+}
+
+.lens {
+  position: absolute;
+  top: 24cqh;
+  left: 70cqw;
+  width: 100cqw;
+  height: 100cqh;
+  transform: translate3d(
+    calc(var(--remaining) * 46cqw),
+    calc(var(--remaining) * -132cqh),
+    0
+  );
+}
+
+.lens img {
+  object-fit: cover;
+  transform: scale(calc(1 + var(--remaining) * 0.12));
+}
+
+.curveSide {
+  display: none;
+}
+
+.curveBelow {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 100%;
+  height: 4.75rem;
+}
+
+.sky {
+  fill: var(--la-nieve-sky);
+}
+
+.backdrop {
+  fill: var(--background);
+}
+
+/* --- Los tipos de negocio --- */
+.list {
+  padding-bottom: 14svh;
+}
+
+.row {
+  display: grid;
+  gap: 0.85rem;
+  align-content: center;
+  justify-items: start;
+  min-height: 46svh;
+  padding: 1.5rem var(--margin);
+}
+
+.name {
+  max-width: 9em;
+  color: var(--muted-foreground);
+  font-size: clamp(1.9rem, 8vw, 3.1rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  transition: color 320ms ease;
+}
+
+.pitch {
+  max-width: 24em;
+  color: var(--muted-foreground);
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+.action {
+  margin-top: 0.4rem;
+  scroll-margin-top: calc(var(--frame-height) + 2rem);
+}
+
+.row[data-active] .name {
+  color: var(--primary);
+}
+
+.row[data-active] .pitch {
+  color: var(--foreground);
+}
+
+.row:not([data-active]) .action:not(:hover, :focus-visible) {
+  color: var(--primary);
+  background: transparent;
+  border-color: color-mix(in srgb, var(--primary) 45%, transparent);
+}
+
+@media (min-width: 60rem) and (orientation: landscape),
+  (min-width: 40rem) and (orientation: landscape) and (max-height: 30rem) {
+  .section {
+    --frame-height: 100svh;
+
+    display: grid;
+    grid-template-rows: auto 1fr;
+    grid-template-columns: 58% 1fr;
+  }
+
+  .frame {
+    grid-row: 1 / span 2;
+    grid-column: 1;
+  }
+
+  .layer {
+    inset: 0 4px 0 0;
+  }
+
+  .curveSide {
+    position: absolute;
+    top: 0;
+    right: -1px;
+    display: block;
+    width: 62%;
+    height: 100%;
+  }
+
+  .curveBelow {
+    display: none;
+  }
+
+  .title {
+    grid-row: 1;
+    grid-column: 2;
+    max-width: none;
+    padding: clamp(5rem, 15svh, 9rem) var(--margin) 0 0;
+    font-size: clamp(2.4rem, min(4vw, 7.4svh), 4.4rem);
+  }
+
+  .list {
+    grid-row: 2;
+    grid-column: 2;
+    padding-bottom: 20svh;
+  }
+
+  .row {
+    gap: 1rem;
+    min-height: max(17rem, 40svh);
+    padding: 1.5rem var(--margin) 1.5rem 0;
+  }
+
+  .name {
+    font-size: clamp(2.2rem, min(3.7vw, 7svh), 4.2rem);
+  }
+
+  .pitch {
+    font-size: clamp(1.125rem, 1.3vw, 1.4rem);
+  }
+
+  .action {
+    scroll-margin-top: 30svh;
+  }
+}
+
+/* Celular acostado: la foto cede ancho para que los nombres quepan. */
+@media (min-width: 40rem) and (orientation: landscape) and (max-height: 30rem) {
+  .section {
+    grid-template-columns: 54% 1fr;
+  }
+
+  .title {
+    padding-top: 2.5rem;
+    font-size: 2rem;
+  }
+
+  .row {
+    gap: 0.75rem;
+    min-height: 15rem;
+  }
+
+  .name {
+    font-size: 1.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer {
+    --p: 1;
+
+    transition: opacity 240ms ease;
+  }
+
+  .layer:not([data-arrived], :first-child) {
+    opacity: 0;
+  }
+}
