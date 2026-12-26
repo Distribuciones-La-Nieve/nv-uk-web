@@ -99,13 +99,15 @@ const ENCUADRES = {
 
 /**
  * @param {HTMLCanvasElement} lienzo
- * @param {{ base: string, foto: string, manos: string }} op `base` es la carpeta de la caja; los productos van en su subcarpeta.
+ * @param {{ base: string, foto: string, manos: string, pausa?: () => Promise<void> }} op
+ *   `base` es la carpeta de la caja; los productos van en su subcarpeta. `pausa`, en `creaEscena`.
  */
 export async function creaHistoria(lienzo, op) {
   const [escena, foto] = await Promise.all([
     creaEscena(lienzo, `${op.base}/productos`, {
       comun: op.base,
       contenido: PRODUCTOS_EN_CAJA,
+      pausa: op.pausa,
     }),
     pideFoto(op.foto, op.manos),
   ]);

@@ -23,6 +23,10 @@ gsap.registerPlugin(ScrollTrigger);
 const PHOTO_SIZES =
   "(min-width: 60rem) and (orientation: landscape) max(58vw, 134vh), (min-width: 40rem) and (orientation: landscape) and (max-height: 30rem) max(54vw, 134vh), (min-resolution: 2.5dppx) max(67vw, 42vh), max(100vw, 62vh)";
 
+/** Cuándo va la foto al lado de los textos, igual que en la hoja de estilos. */
+const SIDE_BY_SIDE =
+  "(min-width: 60rem) and (orientation: landscape), (min-width: 40rem) and (orientation: landscape) and (max-height: 30rem)";
+
 /** Qué dejar siempre a la vista al recortar cada foto. */
 const FOCUS: Partial<Record<SiteIconName, string>> = {
   store: "46% 50%",
@@ -65,63 +69,57 @@ export function CustomerDestinations({ site }: { site: SiteConfig }) {
 
     const rows = gsap.utils.toArray<HTMLElement>("[data-row]", frame);
     const waves = gsap.utils.toArray<HTMLElement>("[data-wave]", frame);
+    const activate = (index: number) => {
+      rows.forEach((row, i) => row.toggleAttribute("data-active", i === index));
+      waves.forEach((wave, i) =>
+        wave.toggleAttribute("data-arrived", i <= index)
+      );
+    };
+    activate(0);
+
+    // Altura de lectura: el centro, o el centro de lo que deja la foto. Se calcula
+    // en cada medida, y no con un `matchMedia` que rehaga los disparadores: al
+    // crear uno, GSAP olvida la posición y girar el celular llevaba al inicio.
+    const line = () => (window.matchMedia(SIDE_BY_SIDE).matches ? 52 : 72);
     const media = gsap.matchMedia();
 
-    media.add(
-      {
-        always: "(min-width: 0px)",
-        sideBySide:
-          "(min-width: 60rem) and (orientation: landscape), (min-width: 40rem) and (orientation: landscape) and (max-height: 30rem)",
-        reducedMotion: "(prefers-reduced-motion: reduce)",
-      },
-      (context) => {
-        const { sideBySide, reducedMotion } = context.conditions ?? {};
-        // Altura de lectura: el centro, o el centro de lo que deja la foto.
-        const line = sideBySide ? 52 : 72;
+    media.add("all", () => {
+      rows.forEach((row, i) =>
+        ScrollTrigger.create({
+          trigger: row,
+          start: () => `top ${line()}%`,
+          end: () => `bottom ${line()}%`,
+          onEnter: () => activate(i),
+          onEnterBack: () => activate(i),
+        })
+      );
+    });
 
-        const activate = (index: number) => {
-          rows.forEach((row, i) =>
-            row.toggleAttribute("data-active", i === index)
-          );
-          waves.forEach((wave, i) =>
-            wave.toggleAttribute("data-arrived", i <= index)
-          );
-        };
-        activate(0);
+    media.add("(prefers-reduced-motion: no-preference)", () => {
+      rows.forEach((row, i) => {
+        if (i === 0) return;
+        gsap.fromTo(
+          waves[i],
+          { "--p": 0 },
+          {
+            "--p": 1,
+            ease: "sine.inOut",
+            // La foto que terminó de llegar tapa a las anteriores.
+            onUpdate(this: gsap.core.Tween) {
+              waves[i].toggleAttribute("data-full", this.progress() === 1);
+            },
+            scrollTrigger: {
+              trigger: row,
+              start: () => `top ${line() + 15}%`,
+              end: () => `top ${line() - 13}%`,
+              scrub: 0.5,
+            },
+          }
+        );
+      });
 
-        rows.forEach((row, i) => {
-          ScrollTrigger.create({
-            trigger: row,
-            start: `top ${line}%`,
-            end: `bottom ${line}%`,
-            onEnter: () => activate(i),
-            onEnterBack: () => activate(i),
-          });
-
-          if (i === 0 || reducedMotion) return;
-          gsap.fromTo(
-            waves[i],
-            { "--p": 0 },
-            {
-              "--p": 1,
-              ease: "sine.inOut",
-              // La foto que terminó de llegar tapa a las anteriores.
-              onUpdate(this: gsap.core.Tween) {
-                waves[i].toggleAttribute("data-full", this.progress() === 1);
-              },
-              scrollTrigger: {
-                trigger: row,
-                start: `top ${line + 15}%`,
-                end: `top ${line - 13}%`,
-                scrub: 0.5,
-              },
-            }
-          );
-        });
-
-        return () => waves.forEach((wave) => wave.removeAttribute("data-full"));
-      }
-    );
+      return () => waves.forEach((wave) => wave.removeAttribute("data-full"));
+    });
 
     return () => media.revert();
   }, []);

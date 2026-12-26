@@ -120,23 +120,25 @@ La caja de la foto se reconstruyó en Blender con sus medidas, su cartón y su l
 | Secuencia de imágenes (120 cuadros)               | Idéntico al render | 1,4 a 5,6 MB           | De 590 a 2.370 MB        | Solo el recorrido grabado; hay que repetirla por cada formato |
 | Foto con mapa de profundidad (2,5D)               | La foto misma      | La menor               | La menor                 | Un paralaje corto: no puede girar ni abrir la caja            |
 
-Las cifras son de la primera versión, con cartones; las de los productos están más abajo. La luz se calculó en once momentos de la apertura y el navegador pasa de uno a otro, así que las sombras cambian mientras la caja se abre. `three` no es una dependencia del proyecto: es un archivo propio que se pide cuando la portada ya terminó de cargar, y arranca por partes para que la página siga respondiendo mientras tanto. Con ahorro de datos, sin WebGL 2 o con movimiento reducido no se descarga nada y queda una imagen fija.
+Las cifras son de la primera versión, con cartones; las de los productos están más abajo. La luz se calculó en once momentos de la apertura y el navegador pasa de uno a otro, así que las sombras cambian mientras la caja se abre. `three` no es una dependencia del proyecto: es un archivo propio que se pide cuando la portada ya terminó de cargar, y arranca por partes para que la página siga respondiendo mientras tanto. Con ahorro de datos o con movimiento reducido no se descarga nada y queda una imagen fija.
 
 ### Si la persona baja antes de que el 3D esté listo
 
-La página mide lo mismo desde el principio y la historia siempre se ve. `data-mode`, en `BoxStory`, dice en qué va:
+Ve la misma historia. La empieza un dibujo plano, sin 3D, que usa la foto que ya está en la portada: el azul se retira, la foto crece hacia las manos, pasa la ola y queda la caja. El 3D lo releva cuando llega. La página mide lo mismo desde el principio, así que nada salta. `data-mode`, en `BoxStory`, dice quién dibuja:
 
-| Estado       | Cuándo                                                               | Qué se ve                                                                                         |
-| ------------ | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Sin atributo | Al cargar, antes de bajar                                            | La portada, sin cambios                                                                           |
-| `waiting`    | Se bajó y el 3D todavía no llega, o falló                            | Los mismos textos con dos imágenes, la caja cerrada y la abierta. El scroll las cambia            |
-| `late`       | El 3D llegó con la historia ya empezada                              | Aparece encima de la imagen, en la misma toma, y se pone al día con el scroll                     |
-| `live`       | El 3D llegó mientras se estaba en la portada, o ya alcanzó al scroll | El recorrido completo, con la foto y la ola                                                       |
-| `static`     | Ahorro de datos, 2G o sin WebGL 2                                    | La versión quieta. Con movimiento reducido o sin JavaScript se ve igual, y el atributo no se pone |
+| Estado       | Cuándo                                                         | Qué se ve                                                                                          |
+| ------------ | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Sin atributo | Antes de que la página responda                                | La portada, sin cambios                                                                            |
+| `flat`       | Mientras llega el 3D; hasta el final si falla o no hay WebGL 2 | El recorrido completo en plano. La caja se ve en tres imágenes: como en la foto, cerrada y abierta |
+| `relay`      | El 3D llegó con la caja ya girando                             | Aparece encima de la imagen, en la misma toma, y se pone al día con el scroll                      |
+| `live`       | El 3D ya relevó al dibujo plano                                | El recorrido completo en 3D, con los productos que van a la vitrina de aliados                     |
+| `static`     | Ahorro de datos o 2G                                           | La versión quieta. Con movimiento reducido o sin JavaScript se ve igual, y el atributo no se pone  |
 
-La imagen de la caja cerrada (33 KB en un celular) se pide apenas carga la página, sin mostrarla: así ya está cuando alguien baja. El 3D (1,1 MB) sale detrás de ella, para no quitarle la red. La abierta solo se pide si alguien baja y el 3D no ha llegado.
+Hasta que la caja empieza a girar, los dos dibujan lo mismo, píxel por píxel, y el cambio es inmediato. `flatStory.ts` hace el dibujo plano y `boxGeometry.ts` tiene las cuentas, que son las de `recorrido.js` y la ola de `escena.js`: si cambian en un lado, cambian en el otro.
 
-Antes la historia solo se animaba si el 3D terminaba de cargar mientras se estaba en la portada; quien bajaba enseguida se quedaba con la imagen fija. Las imágenes se ponen donde el 3D dibuja la caja con las cuentas de `boxStills.ts`, que son las de `recorrido.js`: si cambian en un lado, cambian en el otro.
+La foto nítida y las dos cajas cerradas (unos 200 KB en un celular y 170 en un portátil) se piden apenas carga la página. El 3D (1 MB) sale detrás de ellas, para no quitarles la red. Sus pasos pesados esperan a que la persona haga una pausa o a que la caja empiece a girar: así no frenan el acercamiento a las manos. La caja abierta solo se pide si alguien baja y el 3D no ha llegado.
+
+Hasta el 26 de diciembre de 2026, quien bajaba antes de que llegara el 3D no veía el acercamiento a las manos: la portada subía y detrás ya estaba la caja cerrada. En `lanieve.co` el 3D tardaba 2 segundos en un computador y casi 11 en un celular con mala señal.
 
 En celular la caja usa el espacio que deja el texto: primero baja y, si no alcanza, se encoge.
 

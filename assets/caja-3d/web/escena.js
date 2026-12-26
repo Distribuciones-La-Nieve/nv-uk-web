@@ -87,7 +87,7 @@ void main(){ vec2 p=(vPx-uSitio.xy)/uSitio.z; p.y=1.-p.y; float f=frente(vPx), k
   if(uCapa>.5){ float a=texture(uMano,p).a*smoothstep(-.6,.6,f-b); sale=vec4(c*a,a); return; } c=mix(vec3(.427,.776,.851),c,smoothstep(-.6,.6,f-b)); sale=vec4(c*k,k); }`;
 
 const X = new Vector3(1, 0, 0);
-/** Suelta el hilo un momento: deja pasar un toque o un cuadro entre dos pasos del arranque. */
+/** Suelta el hilo un momento: deja pasar un toque o un cuadro. */
 const cede = () => new Promise((r) => setTimeout(r));
 
 /** La foto de la portada y la silueta de las manos. Se piden a la par de la escena: una detrás de la otra tardan más. */
@@ -100,33 +100,42 @@ export const pideFoto = (url, urlManos) =>
 /**
  * @param {HTMLCanvasElement} lienzo
  * @param {string} base Carpeta del modelo y de su luz.
- * @param {{ luz?: string, comun?: string, contenido?: typeof PAQUETES }} op
- *   `comun` es la carpeta del cartón y la impresión, si no es la misma.
+ * @param {{ luz?: string, comun?: string, contenido?: typeof PAQUETES, pausa?: () => Promise<void> }} op
+ *   `comun` es la carpeta del cartón y la impresión, si no es la misma. `pausa` se espera antes
+ *   de cada paso pesado del arranque: así la página decide cuándo hacerlo sin frenar un gesto.
  */
 export async function creaEscena(lienzo, base, op = {}) {
-  const { comun = base, contenido = PAQUETES } = op;
+  const { comun = base, contenido = PAQUETES, pausa = cede } = op;
   const { LUCES, pose } = contenido;
-  const renderer = new WebGLRenderer({
-    canvas: lienzo,
-    alpha: true,
-    antialias: true,
-    powerPreference: "default",
-    premultipliedAlpha: true,
-  });
+  const an = 8; // si la tarjeta gráfica no llega a tanto, three la baja
+  const propias = contenido.texturas(base, an);
+  // Todo se descarga a la vez; lo que ocupa el procesador espera su pausa
+  const [renderer, glb, atlas, gris, impresion, info, ...suyas] =
+    await Promise.all([
+      pausa().then(
+        () =>
+          new WebGLRenderer({
+            canvas: lienzo,
+            alpha: true,
+            antialias: true,
+            powerPreference: "default",
+            premultipliedAlpha: true,
+          })
+      ),
+      fetch(`${base}/caja.glb`).then((r) => r.arrayBuffer()),
+      mapa(`${base}/${op.luz ?? "luz.webp"}`, { srgb: true }),
+      mapa(`${comun}/kraft.webp`, { repite: true, mip: true, aniso: an }),
+      mapa(`${comun}/impresion.webp`, { srgb: true, mip: true, aniso: an }),
+      fetch(`${base}/luz.json`).then((r) => r.json()),
+      ...Object.values(propias),
+    ]);
   renderer.setClearColor(0, 0);
   renderer.sortObjects = true;
-  const an = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  await pausa();
   const cargador = new GLTFLoader();
   cargador.setMeshoptDecoder(MeshoptDecoder);
-  const propias = contenido.texturas(base, an);
-  const [gltf, atlas, gris, impresion, info, ...suyas] = await Promise.all([
-    cargador.loadAsync(`${base}/caja.glb`),
-    mapa(`${base}/${op.luz ?? "luz.webp"}`, { srgb: true }),
-    mapa(`${comun}/kraft.webp`, { repite: true, mip: true, aniso: an }),
-    mapa(`${comun}/impresion.webp`, { srgb: true, mip: true, aniso: an }),
-    fetch(`${base}/luz.json`).then((r) => r.json()),
-    ...Object.values(propias),
-  ]);
+  const gltf = await cargador.parseAsync(glb, "");
+  await pausa();
   const vacia = new Texture();
   const comunes = {
     uAtlas: { value: atlas },
@@ -296,9 +305,10 @@ export async function creaEscena(lienzo, base, op = {}) {
     async prepara() {
       for (const u of Object.values(comunes))
         if (u.value?.isTexture && u.value.image) {
+          await pausa();
           renderer.initTexture(u.value);
-          await cede();
         }
+      await pausa();
       await renderer.compileAsync(escena, camara);
     },
     /** e: { t, luz, foto, logo, cam:{giro,alto,alabeo,tx,dist,tz,mira}, f, cx, cy } en píxeles CSS; `luz` es t si no se da */

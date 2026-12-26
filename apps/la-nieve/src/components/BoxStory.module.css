@@ -5,6 +5,9 @@
 
   position: relative;
   background: var(--backdrop);
+  /* La historia mueve sus propias capas. Si no, el navegador cree que la página
+     se corrió y la devuelve arriba a quien bajó antes de que respondiera. */
+  overflow-anchor: none;
 }
 
 .track {
@@ -18,8 +21,8 @@
   color: #fff;
 }
 
-.canvas,
-.closed {
+.flat,
+.canvas {
   display: none;
 }
 
@@ -176,31 +179,13 @@
       transform 720ms var(--ease-out-strong) 120ms;
   }
 
-  /* Mientras llega el 3D: la caja en imagen, en el mismo sitio en que él la
-     dibuja. Cada una se pide un poco antes de necesitarla, todavía sin verse. */
+  /* Con recorrido la dibujan los lienzos. */
   .story:not([data-mode="static"]) .still {
-    position: absolute;
-    top: var(--y);
-    left: var(--x);
     display: none;
-    width: var(--w);
-    max-width: none;
-    opacity: 0;
-    transform: translate(-50%, -50%);
-    transition: opacity 240ms ease;
   }
 
-  .story:is([data-near-start], [data-still]) .closed,
-  .story[data-near-end] .open {
-    display: block;
-  }
-
-  .story[data-still="closed"] .closed[data-loaded],
-  .story[data-still="open"] .open {
-    opacity: 1;
-  }
-
-  .story:is([data-mode="late"], [data-mode="live"]) .canvas {
+  .story:is([data-mode="flat"], [data-mode="relay"]) .flat,
+  .story:is([data-mode="relay"], [data-mode="live"]) .canvas {
     position: absolute;
     inset: 0;
     display: block;
@@ -208,8 +193,8 @@
     height: 100%;
   }
 
-  /* El 3D aparece encima de la imagen; ella se va cuando ya no se ve. */
-  .story[data-mode="late"] .canvas {
+  /* El 3D aparece encima del dibujo plano; él se va cuando ya no se ve. */
+  .story[data-mode="relay"] .canvas {
     animation: relieve 280ms ease;
   }
 
@@ -238,17 +223,18 @@
 
   /* La portada se queda fija mientras se retira. Si es más alta que la pantalla,
      se lee entera antes. */
-  .story[data-mode="live"] .cover {
+  .story:is([data-mode="flat"], [data-mode="relay"], [data-mode="live"])
+    .cover {
     position: sticky;
     top: calc(-1 * var(--overflow, 0px));
   }
 
   /* Se preparan de antemano las tres capas que se mueven, y solo mientras están. */
-  .story[data-mode="live"]
+  .story:is([data-mode="flat"], [data-mode="relay"], [data-mode="live"])
     .cover:not([data-outside])
     :global(#hero)
     > :is(div:first-child, ul),
-  .story[data-mode="live"]
+  .story:is([data-mode="flat"], [data-mode="relay"], [data-mode="live"])
     .cover:not([data-outside])
     :global(#hero)
     > div:first-child

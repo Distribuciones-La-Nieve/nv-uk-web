@@ -59,6 +59,11 @@ incluido `.next/standalone/node_modules/react`, y copia `public` y
 del standalone, junto a `node_modules`. Hostinger debe conservar el árbol
 completo de `.next/standalone` al publicar.
 
+Si una imagen deja de cargar para todos los visitantes, y solo en uno de sus
+tamaños, reinicia la aplicación. Es un error de Next 16.3.6: la imagen queda
+trabada cuando quien la pide primero cierra la página en ese instante. El build
+ya lo corrige en la copia standalone; desde Next 16.5 no hace falta.
+
 Si el log muestra `nodejs/server.js → nodejs/server.node.js →
 nodejs/cjs/react-dom-server-legacy.node.production.js`, Hostinger está arrancando
 el archivo `server.js` de **react-dom** en vez del de la aplicación. Comprueba

@@ -118,7 +118,7 @@ const ENCUADRES = {
 
 /**
  * @param {HTMLCanvasElement} lienzo
- * @param {{ base: string, foto: string, manos: string, luz?: string }} op
+ * @param {{ base: string, foto: string, manos: string, luz?: string, pausa?: () => Promise<void> }} op
  */
 export async function creaHistoria(lienzo, op) {
   const [escena, foto] = await Promise.all([
