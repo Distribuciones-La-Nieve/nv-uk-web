@@ -1,0 +1,80 @@
+.channel {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(8.25rem, 1fr);
+  gap: 1rem;
+  align-items: center;
+  min-width: 0;
+}
+
+.photo {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--muted);
+  border-radius: 1rem;
+  transition: transform 160ms var(--ease-out-strong);
+}
+
+.photo > img {
+  transition: transform 320ms var(--ease-out-strong);
+}
+
+.title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.title > a {
+  text-decoration: none;
+}
+
+/* Toda la tarjeta responde al enlace del título. */
+.title > a::after {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  content: "";
+  border-radius: 1rem;
+}
+
+.title > a:focus-visible {
+  outline: none;
+}
+
+.title > a:focus-visible::after {
+  outline: 3px solid var(--ring);
+  outline-offset: 4px;
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.5rem;
+  color: var(--primary);
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.glyph {
+  width: 1.1em;
+  height: 1.1em;
+}
+
+.channel:has(a:active) .photo {
+  transform: scale(0.98);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .channel:has(a:hover) .photo > img {
+    transform: scale(1.04);
+  }
+
+  .channel:has(a:hover) .action {
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+}

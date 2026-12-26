@@ -1,0 +1,67 @@
+/* Rótulos de navegación. Heredan tamaño, peso y color del enlace; la marca de
+   activo usa `--header-mark` y se enciende con `data-active` en el enlace. */
+.label {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+}
+
+/* La Nieve: trazo con el primer pétalo del cuerno. `--ink-delay` lo hace cambiar
+   de color junto con su rótulo. */
+.petal {
+  position: absolute;
+  right: -0.35em;
+  bottom: -0.5em;
+  left: -0.1em;
+  width: calc(100% + 0.45em);
+  max-width: none;
+  height: 0.55em;
+  fill: var(--header-mark);
+  clip-path: inset(0 100% 0 0);
+  transition:
+    clip-path 220ms var(--ease-out-strong),
+    fill 45ms linear var(--ink-delay, 0ms);
+}
+
+[data-active] > .label > .petal {
+  clip-path: inset(0);
+}
+
+/* Unimarka: el punto rojo del logotipo, debajo del rótulo. */
+:global(.brand-unimarka) .label::after {
+  position: absolute;
+  bottom: var(--dot-bottom, -8px);
+  left: var(--dot-left, calc(50% - 3px));
+  width: var(--dot-size, 6px);
+  height: var(--dot-size, 6px);
+  content: "";
+  background: var(--header-mark);
+  border-radius: 50%;
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity 140ms ease,
+    transform 180ms var(--ease-out-strong);
+}
+
+:global(.brand-unimarka) [data-active] > .label::after {
+  opacity: 1;
+  transform: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  a:hover > .label > .petal {
+    clip-path: inset(0);
+  }
+
+  :global(.brand-unimarka) a:not([data-active]):hover > .label::after {
+    opacity: 0.55;
+    transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  [data-active] > .label {
+    text-decoration: underline;
+  }
+}

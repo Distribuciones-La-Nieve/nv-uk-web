@@ -874,3 +874,347 @@ Responsable interno del canal; correo oficial definitivo para PQRS (resolver dis
 - Crear/verificar una propiedad de Google Search Console por marca, configurar el token real y enviar `/sitemap.xml`.
 - Solicitar indexación solo después de comprobar que el despliegue emite el dominio real, nunca `localhost`.
 - No se agregaron Analytics, Tag Manager, manifest, nuevas imágenes OG ni datos empresariales inexistentes.
+
+## Sesión: menú, modo oscuro y portada nuevos en las dos marcas (2026-12-22)
+
+- Estado: terminado en código. Quedan decisiones del usuario, listadas en «Pendientes».
+- Pedido: modernizar los dos sitios sin fotos nuevas, cambiar el menú y el botón de modo oscuro, y después elegir una portada distinta entre varias opciones.
+
+### Decisiones del usuario
+
+- El interruptor de tema debe ser discreto. La primera versión se descartó por invasiva.
+- No se resalta la inicial de los enlaces en el menú de Unimarka.
+- Portada: vio tres opciones con los mismos textos y una sola foto («Color de marca», «Titular grande» y «Foto de fondo») y eligió la primera para las dos marcas.
+- Sin collages de fotos ni líneas de ruta. No hay más fotos disponibles que las del repositorio.
+
+### Implementación
+
+- Portada (`Hero`): el azul de la marca recorta la foto, con una curva del logotipo en La Nieve y con el círculo de la U y sus burbujas en Unimarka. La frase corta abre el párrafo. En celular los botones dejan libre el de WhatsApp y el globo de Don Tulio o Doña Ceci espera a que la persona empiece a bajar, para no taparlos. `home.image.objectPosition` se retiró de las dos configuraciones: el encuadre depende de la forma de la pantalla y está en `Hero.module.css`.
+- Encabezado (`Navigation`, `NavigationLabel`, `NavigationMenu`, `useHeaderScroll`): librea propia de cada marca, cambio de color al bajar y menú a pantalla completa en celular y tableta.
+- Modo oscuro (`ThemeToggle`, `lib/themeTransition.ts`): icono sin caja y fundido corto. «Nuestra operación», el mapa de cobertura y los dos footers ahora tienen versión nocturna.
+- Tipografía del manual en cada app (`src/app/fonts.ts`): Roboto y Roboto Condensed en La Nieve; Signika Negative en Unimarka. Los rótulos en mayúsculas espaciadas pasaron a la clase `section-lead`.
+- Contacto (`config/contactActions.ts`, `lib/whatsapp.ts`): «Quiero ser cliente» y cada canal de clientes abren WhatsApp con un mensaje ya escrito.
+- Publicidad (`AdvertisingShowcase`): botón de pausa, contador y descarga solo de la pieza visible y la siguiente.
+- Desplazamiento: se retiró Lenis (`LenisProvider`) y quedó el nativo. `RouteScroll` abre cada página en su inicio, recupera la posición al volver atrás y respeta los enlaces con `#seccion`.
+- Correcciones: Proveedores se cortaba en celular, el enlace para volver de la postulación quedaba bajo la barra, contrastes insuficientes, `<main>` y `<dl>` mal anidados, y la U hueca del logotipo blanco de Unimarka.
+
+### Evidencia de validación
+
+- `npm run build` correcto en las dos apps; Inicio sigue siendo estática. Redirects heredados: `308` en las cinco rutas de cada marca.
+- 81 comprobaciones de comportamiento por marca, sin fallos: teclado, Legal, cambio de color de la barra, mapa, tema, WhatsApp y retroceso.
+- axe en 26 vistas por marca y ancho (1440 y 390 px, claro y oscuro): sin faltas de contraste, nombres ni roles. Quedan avisos de buenas prácticas por el orden de encabezados en Aliados comerciales y Trabaja con nosotros, anteriores a esta sesión.
+- Portada revisada en 22 formas de pantalla, de 320 × 640 a 3440 × 1440, sin desbordes. Contraste mínimo del texto: 9,06 en La Nieve y 6,5 en Unimarka.
+- Saltos de contenido entre 0,000 y 0,002 en ocho páginas por marca.
+- Lighthouse móvil en Inicio, tres pasadas: La Nieve 99 (antes 100), LCP 1,96 s (antes 1,21 s, cuando la foto quedaba debajo del texto) y 786 KiB (antes 4.611). Unimarka 97 (antes 77), LCP 2,56 s (antes 6,39 s) y 718 KiB (antes 6.675). Accesibilidad, buenas prácticas y SEO en 100.
+
+### Pendientes
+
+- Vacantes de demostración visibles en Trabaja con nosotros (`packages/site-kit/src/config/careersContent.ts`): decidir si se retiran.
+- Confirmar la tipografía de Unimarka: el manual pide HP Simplified, que es propietaria.
+- Confirmar datos: correo de La Nieve (`@lanieve.com` en el footer y `@lanieve.co` en Proveedores y la política), WhatsApp compartido por las dos marcas y cifras de departamentos, que incluyen Bogotá pero se dividen entre 32.
+- Next.js 16.3.6: si el primer visitante que pide una medida de imagen se desconecta al instante, esa imagen queda colgada hasta reiniciar el servidor. La versión 16.5.3 lo corrige, pero `scripts/prepare-hostinger-standalone.mjs` falla con ella porque ya no resuelve `react-dom/server`. No se actualizó.
+
+## Sesión: logotipo nuevo de Unimarka y laboratorio de escenas (2026-12-22 y 2026-12-23)
+
+- Estado: el logotipo está en uso. Las escenas se mostraron en rutas de prueba (`/laboratorio`) y se aprobaron en la sesión siguiente.
+- Pedido: poner el logotipo nuevo de Unimarka sin tocar los demás colores y evolucionar diseño, experiencia y movimiento de las dos marcas, empezando por una prueba aislada con la caja de La Nieve en 3D.
+
+### Cambios en las páginas públicas
+
+- Logotipo de Unimarka, desde `assets/NewLogoUK.png`: `logo-horizontal-20261222.png`, `logo-white-20261222.png` (barra azul y footer), `logo-mono-20261222.png` (correos de los formularios) y `favicon-unimarka-20261223.png` (pestaña del navegador). Las versiones blanca y de un solo color son derivadas, no oficiales.
+- El círculo que tiñe la barra de Unimarka al bajar nace ahora de la U del logotipo nuevo (`--u-x` y `--u-y` en `Navigation.module.css`).
+- «Amerincandy» pasó a «Americandy», como dice su logotipo.
+- Año en curso (`CurrentYear`): el footer y la línea de tiempo de Somos calculaban el año en el navegador, pero el HTML se genera al compilar. Desde el 1 de enero de 2027, y hasta el siguiente despliegue, React habría rehecho todas las páginas al abrirlas (error 418). Se comprobó adelantando el reloj, antes y después del cambio.
+
+### Escenas propuestas
+
+La guía completa está en [escenas.md](./escenas.md), que reemplazó a `laboratorio.md` al integrarlas.
+
+### Decisiones
+
+- Técnica de la caja: Three.js con la luz calculada antes en Blender, elegida entre cuatro después de comparar parecido, peso y memoria.
+- El 3D se pide 200 ms después de terminar de cargar la página. No se descarga con ahorro de datos, sin WebGL 2 ni con movimiento reducido.
+- No se hizo la escena «Nuestra operación»: faltan fotos y textos validados. La lista de fotos está en `escenas.md`.
+- Las cajas del interior no muestran licores ni cigarrillos, y BAT no tiene botón de WhatsApp.
+- `.prettierignore` nuevo para dos archivos generados de la caja: `historia.js` y `luz.json`.
+
+### Evidencia de validación
+
+- `npm run build` correcto en las dos apps, con las rutas de prueba activas. `npm run lint` solo marca los dos `require()` de `server.js` y `npm run format:check` once archivos con saltos CRLF; ambos avisos son anteriores.
+- Cada escena revisada entre seis y siete formas de pantalla, de 360 × 640 a 1920 × 1080, en claro y oscuro, con teclado, sin JavaScript y con movimiento reducido. axe no encontró faltas en ellas; queda el aviso de que el botón de WhatsApp está fuera de las regiones de la página, anterior a esta sesión.
+- Páginas públicas: 81 comprobaciones de comportamiento por marca (menú, tema, enlaces, WhatsApp y retroceso) y búsqueda de textos o botones cortados en siete páginas y cuatro anchos.
+- Carga en celular con 4G lenta (1,6 Mbps, 150 ms), mediana de tres pasadas; el LCP es la aparición del elemento más grande:
+
+| Página                  | La Nieve: LCP · peso con todo recorrido | Unimarka: LCP · peso con todo recorrido |
+| ----------------------- | --------------------------------------- | --------------------------------------- |
+| Inicio actual           | 1,06 s · 1.025 KB                       | 1,40 s · 892 KB                         |
+| `/laboratorio/inicio`   | 1,09 s · 1.804 KB, con el 3D            | 1,33 s · 1.178 KB                       |
+| `/laboratorio/historia` | 0,75 s · 581 KB                         | 0,70 s · 489 KB                         |
+| `/laboratorio/cultura`  | 1,50 s · 698 KB                         | 2,85 s · 646 KB                         |
+
+Corrección del 2026-12-23: el peso de `/laboratorio/inicio` de La Nieve estaba incompleto, porque la medición terminaba antes que las descargas. Eran 2.671 KB. Las cifras vigentes están en la sesión siguiente.
+
+La de Cultura de Unimarka pasa de 2,5 s porque en la ruta de prueba la tienda es lo primero que se ve; en la página real va debajo de la portada.
+
+- Cuadros por segundo con un celular simulado (390 × 844 a triple resolución, procesador a un cuarto y gestos de dedo): de 58 a 60 en las seis páginas. En computador (1440 × 900), de 57 a 60.
+- Respuesta a los toques con el procesador a un cuarto: la peor, 88 ms.
+- Lighthouse móvil, rendimiento: Inicio actual 99 y 97 (La Nieve y Unimarka); propuesto 96 a 98 y 97; Historia 100 y 100; Cultura 95 y 93.
+- Saltos de contenido: 0,001 o menos en las ocho.
+- Cuatro fallos de las propuestas que aparecieron al medir, ya corregidos:
+  - La historia de la caja seguía dibujando el 3D durante el resto de la página. Ahora se detiene al quedar atrás.
+  - Al activarse detrás de la portada, esa misma historia contaba como un salto de contenido de 1,0.
+  - Los mapas repetían un trazo y un borde por departamento en cada cuadro. Con un trazo por color, `Historia` de La Nieve pasó de unos 45 a unos 58 cuadros por segundo en celular.
+  - En `Limpia`, bajar la página con el dedo sobre la foto dejaba el paño debajo del dedo, y el siguiente intento no la movía.
+- Sin medir: un celular real. Las cifras son de Edge en un portátil, con pantalla, red y procesador simulados.
+- El portátil entra solo en modo de espera moderno al rato de estar inactivo y Windows baja entonces el procesador a un quinto: ninguna medida de tiempo tomada así vale. Se comprueba en el visor de eventos (Kernel-Power 506 y 507).
+
+### Pendientes
+
+- ~~Elegir qué escenas se integran y aprobar sus textos~~: resuelto en la sesión siguiente.
+- Pedir a la empresa las versiones oficiales, blanca y de un solo color, del logotipo de Unimarka. La foto de su portada todavía muestra el anterior en la caja.
+- Tomar las cinco fotos de la operación.
+- Siguen abiertos los pendientes de la sesión anterior: vacantes de demostración, tipografía de Unimarka, correo de La Nieve, cifras de departamentos y actualización de Next.js. En las pruebas volvió a aparecer el fallo de las imágenes que quedan colgadas.
+
+## Sesión: escenas en las páginas públicas y videos que empiezan solos (2026-12-23)
+
+- Estado: integrado en Inicio, Somos y Cultura de las dos marcas. Sin commit.
+- Pedido: pasar todas las escenas propuestas a las páginas públicas, menos el juego de Unimarka, y que en Cultura los videos empiecen solos a medida que se baja.
+
+### Cambios
+
+- `HomePage` y `CulturePage` reciben las escenas de cada marca desde el `page.tsx` de su app; `AboutPage` usa `CompanyHistory`. Las rutas `/laboratorio` se retiraron. La guía está en [escenas.md](./escenas.md).
+- Cultura: los videos de los consejos empiezan al llegar a ellos, de a uno y en silencio. El juego de Don Tulio con la leche quedó en La Nieve; el de Unimarka se descartó y ese consejo es un video.
+- Los dos encabezados seguidos de Cultura quedaron en uno.
+- El inicio ya no muestra porcentajes de cobertura, solo departamentos y ciudades.
+- Componentes que quedaron sin uso: `Brands`, `CompanyTimeline`, `CultureTopics` (con `CultureFlipCard.module.css`), `CustomerChannels`, `Innovation`, `Stats` y `WarehouseMap`. Siguen en `packages/site-kit/src/components` hasta que se decida borrarlos; hay copia en `.tmp/respaldo-secciones-20261223`.
+- Las fuentes de la caja en 3D están en `assets/caja-3d`.
+
+### Ajustes que no se habían pedido
+
+- Fotos al tamaño que se ve: la cabecera de Cultura estaba borrosa en celulares, y en los de triple resolución la portada descargaba más de lo necesario.
+- La caja en 3D se acomoda en celulares bajos, los textos de las escenas crecen en tabletas y los nombres de los negocios de Unimarka caben a 320 px.
+- La sombra de Don Tulio es translúcida; en modo oscuro se veía una mancha blanca.
+- Sin JavaScript, Unimarka lista los seis negocios; antes de corregirlo solo se leía el primero.
+- Los botones de la leche incluyen en su nombre accesible lo que está impreso en la caja.
+
+### Decisiones
+
+- Un video no empieza solo con ahorro de datos, conexión 2G o movimiento reducido. La conexión «3G» que informa el navegador no lo impide, porque cambia con cualquier demora.
+- Los videos publicados no tienen audio, condición para que empiecen solos. Los originales conservan la voz.
+- `three` sigue fuera de las dependencias: el 3D es un archivo propio que se pide después de cargar la página.
+
+### Evidencia de validación
+
+- `npm run build` y `npm run typecheck` correctos. `npm run lint` y `npm run format:check` solo marcan lo anterior a la sesión: dos `require()` en `server.js` y trece archivos que no se tocaron, casi todos por saltos CRLF.
+- 22 rutas sin errores de consola ni recursos caídos; 160 comprobaciones de comportamiento, 24 de los negocios de Unimarka y 13 casos de los videos, entre ellos pasar de largo, pausar, volver, usar el teclado, ahorro de datos y modo de bajo consumo.
+- Sin JavaScript y con movimiento reducido se leen los mismos textos. axe solo marca el botón de WhatsApp y la barra de progreso fuera de las regiones de la página, anterior a la sesión.
+- Carga en celular con 4G lenta (1,6 Mbps, 150 ms), comparando el mismo día la versión anterior y la nueva. El peso incluye bajar hasta el final, sin los videos:
+
+| Página           | Celular de 412 px a 1,75: LCP y peso | Celular de 390 px a 3: LCP y peso     |
+| ---------------- | ------------------------------------ | ------------------------------------- |
+| La Nieve inicio  | 1,41 s y 961 KB → 1,35 s y 2.689 KB  | 2,05 s y 1.327 KB → 1,47 s y 2.884 KB |
+| Unimarka inicio  | 1,90 s y 897 KB → 1,91 s y 1.245 KB  | 2,95 s y 1.248 KB → 2,15 s y 1.534 KB |
+| La Nieve cultura | 1,77 s y 764 KB → 1,84 s y 861 KB    | 3,68 s y 1.045 KB → 2,42 s y 999 KB   |
+| Unimarka cultura | 1,26 s y 640 KB → 1,44 s y 732 KB    | 2,46 s y 807 KB → 1,95 s y 796 KB     |
+
+- El inicio de La Nieve pesa más por la caja en 3D (unos 830 KB) y por fotos más grandes. Cada video suma entre 290 y 723 KB, solo cuando se llega a él.
+- Saltos de contenido: 0,000. Cuadros por segundo en un celular simulado: 60 en los inicios; con el procesador a un cuarto, 56 en La Nieve, 60 en Unimarka y entre 50 y 58 en Cultura mientras corren los videos. El toque más lento, también a un cuarto, tarda 104 ms.
+- Lighthouse móvil (inicio, cultura y Somos): 98, 96 y 100 en La Nieve; 97, 99 y 100 en Unimarka. Accesibilidad, buenas prácticas y SEO en 100. Su LCP estimado pasa de 2,5 s en Cultura de La Nieve (2,72; antes 2,42) y en el inicio de Unimarka (2,56; antes 2,49).
+- Sin medir: un celular real. En Windows, Next no precarga las tipografías al compilar; para medir como en producción se corrigió solo en la copia de prueba.
+
+### Pendientes
+
+- Decidir si se borran los componentes que quedaron sin uso.
+- Confirmar los datos señalados en `escenas.md`: cuenta de departamentos, Llanos Orientales y las marcas ajenas que se ven en dos videos (Kellogg's y Tide).
+- Las cinco fotos de «Nuestra operación».
+- Siguen abiertos: vacantes de demostración, tipografía y logotipos oficiales de Unimarka, foto de su portada con el logotipo anterior, correo de La Nieve y actualización de Next.js.
+
+## Sesión: mapa completo, orden de los aliados y caja con productos (2026-12-23)
+
+- Estado: el mapa, el texto de los Llanos y el orden de los aliados están en las páginas públicas. La caja con productos se mostró en `/laboratorio/caja` y pasó al inicio en la sesión siguiente, donde también se igualó el tamaño de los logos. Sin commit.
+- Pedido: recuperar el norte del país en el mapa de Unimarka, poner «Llanos Orientales» dentro del Meta en las dos marcas, dar protagonismo a los cinco aliados principales de La Nieve y explorar que de la caja salgan productos reconocibles, en una ruta donde se puedan comparar las dos.
+
+### Cambios en las páginas públicas
+
+- Mapa: Córdoba, Sucre, Magdalena, Cesar y La Guajira habían desaparecido en Unimarka. El fondo se armaba con los departamentos sin cobertura en ninguna marca, y esos cinco solo los tiene La Nieve: no quedaban ni en el fondo ni pintados. El error entró con las escenas de la sesión anterior. Ahora el fondo es siempre el país completo (`COUNTRY_OUTLINE`).
+- «Llanos Orientales» va en el centro del Meta y su tamaño depende del ancho del mapa, así que viaja con él sin pasar a otro departamento. Cuando quedaría de menos de 10 px se desvanece. En celular, el encuadre inicial de La Nieve sube un poco para que el Meta no toque el texto.
+- Orden de los aliados de La Nieve: Colgate-Palmolive, Alpina, Nestlé Alimentos, Electrolit y Purina, y después los demás. En la vitrina del inicio abren el muro y van más grandes; en Aliados comerciales tienen una fila propia (`allies.featuredCount`), y el catálogo y el texto de la caja siguen el mismo orden. No se quitó ningún aliado: son las mismas 37 marcas.
+
+### La caja con productos
+
+Nueve productos de los cinco aliados, modelados en Blender y Python a partir de las piezas publicitarias. Al final, la crema dental y el jabón pasan de la caja a la pieza de Colgate-Palmolive. La comparación de técnicas, la del paso a los aliados y cómo adoptarla están en [escenas.md](./escenas.md); cómo modificarla, en [assets/caja-3d](../assets/caja-3d/README.md).
+
+### Ajustes que no se habían pedido
+
+- La fila de los cinco principales en Aliados comerciales y el muro del inicio con tres tamaños de logo.
+- En el inicio de La Nieve se veían a veces líneas de un píxel donde se juntan las secciones, según el ancho, el zoom y la densidad de la pantalla: entre la historia y los aliados, alrededor de la ola de la vitrina, entre los logos y el mapa, entre el mapa y los clientes y debajo de la foto de clientes. Corregidas.
+- La foto de la vitrina se recorta un poco más arriba, para que se vean completos los productos que llegan.
+- Sin movimiento y en celular, el círculo del mapa de Unimarka en Somos es más ancho: así cabe el país completo.
+- En Aliados comerciales los nombres de las marcas pasaron de `h3` a `h2`. No cambia nada a la vista; corrige el orden de títulos para lectores de pantalla.
+
+### Decisiones
+
+- Las etiquetas salen de las piezas publicitarias. Lo que no se lee se borró y las caras que no se conocen van de color liso, sin inventar textos ni sellos.
+- Se comparó con modelos completos, tarjetas planas y secuencia de imágenes. Se eligieron modelos simplificados con la luz calculada antes.
+- Los cartones y sus archivos no se tocaron: son el respaldo. El código de la caja se dividió para que las dos versiones compartan cámara, luz y movimiento, y el archivo de la actual sale idéntico al publicado.
+- `/laboratorio/caja` no existe en producción, salvo que se compile con `LABORATORIO=1`.
+
+### Evidencia de validación
+
+- `npm run build` y `npm run typecheck` correctos. `npm run lint` y `npm run format:check` solo marcan lo anterior a la sesión.
+- Mapa: 96 vistas (dos marcas, Inicio y Somos, claro y oscuro, de 320 a 1920 px, con y sin movimiento) con los 32 departamentos completos.
+- Historia, aliados, cobertura, videos, teclado y 22 rutas: sin fallos ni avisos de consola. axe solo marca lo que ya se conocía: el botón de WhatsApp y la barra de progreso fuera de las regiones de la página.
+- Uniones entre secciones: Inicio, Somos, Cultura y Aliados comerciales de las dos marcas en 28 tamaños y densidades. En el inicio de La Nieve en celular había línea en 299 de 936 tomas; ahora en ninguna.
+- Caja con productos: 202 momentos sin que nada se atraviese. El paso a la vitrina se probó en computador y celular devolviéndose, eligiendo otro aliado a mitad de camino, entrando desde abajo, con red lenta, con la foto caída, cambiando el tamaño, perdiendo los gráficos y con movimiento reducido: bien en todos y sin saltos de contenido.
+- Sin 3D (movimiento reducido, ahorro de datos, 2G, sin WebGL 2 o sin JavaScript) queda la imagen fija.
+- Las dos cajas, medidas el mismo día en el inicio de La Nieve:
+
+| Medida                                            | Caja actual    | Caja con productos |
+| ------------------------------------------------- | -------------- | ------------------ |
+| Descarga del 3D, después de cargar                | 905 KB         | 1.208 KB           |
+| Cuadros por segundo, celular simulado a un cuarto | 56             | 56                 |
+| Cuadros por segundo, computador                   | 60             | 60                 |
+| Respuesta al toque a un cuarto: mediana y peor    | 64 y 104 ms    | 64 y 120 ms        |
+| Lighthouse móvil: rendimiento, LCP y saltos       | 98, 2,11 s y 0 | 98, 2,11 s y 0     |
+
+- Sin medir: un celular real.
+
+### Pendientes
+
+- La aprobación de la caja, los artes de los empaques, KLIM de 140 g y San Andrés quedaron resueltos en la sesión siguiente.
+- Siguen abiertos los de la sesión anterior.
+
+## Sesión: caja con productos en el inicio y logos del mismo tamaño (2026-12-24)
+
+- Estado: la caja con productos reemplazó a la de cartones en el inicio público de La Nieve. Sin commit ni despliegue. De Unimarka solo cambió el carrusel de Aliados comerciales.
+- Pedido: aprobar la caja, cambiar el texto que la acompaña cuando se abre y quitar la diferencia de tamaño entre los aliados, porque a los demás les resta importancia.
+
+### Cambios
+
+- Inicio: `page.tsx` usa `ProductBoxStory` y se retiró la ruta `/laboratorio/caja`. La caja de cartones (`BoxStory` y sus archivos) queda de respaldo.
+- Texto de la caja abierta: «Mucho más que productos» · «Hay una red de aliados que comparte nuestro compromiso de llegar cada día más lejos.» Reemplaza a «Lo que hay dentro» y a la lista de aliados.
+- Vitrina del inicio: todos los logos ocupan la misma superficie, tres por fila (cinco en tabletas). Se conserva el orden acordado. Los muy alargados se achican un poco cuando la columna no alcanza.
+- Aliados comerciales: se quitó la fila aparte de los cinco principales y volvió a ser una sola lista con el mismo orden. Electrolit no tenía logo en ella; ahora está en su puesto, del tamaño de los demás. Son 38.
+- Carrusel de piezas de Aliados comerciales (`AdvertisingShowcase`, en las dos marcas): se quitaron «Pausar» y el contador «1 de …». En celulares las flechas quedan centradas debajo de la pieza.
+
+### Decisiones de la empresa
+
+- Ningún aliado se muestra más grande que otro.
+- Las etiquetas de los productos se quedan como están; no se piden los artes de impresión porque la espalda no se ve.
+- KLIM de 140 g se distribuye y se queda en la caja. Electrolit también se queda.
+- San Andrés y Providencia no va en el mapa.
+
+### Ajustes que no se habían pedido
+
+- «Pausar» era la única manera de detener el carrusel de Aliados comerciales (WCAG 2.2.2). Ahora avanza solo cada 10 segundos hasta que alguien elige una pieza con las flechas o los puntos, y se queda en ella. Un texto oculto les dice a los lectores de pantalla cuál quedó.
+- Las líneas de los dos textos de la caja se reparten parejo, para que no quede una o dos palabras sueltas al final.
+- El resplandor del fondo de la historia se apaga antes de llegar a los aliados. Quedaba un escalón de tono muy leve entre los dos azules, justo donde pasan los productos.
+
+### Evidencia de validación
+
+- `npm run build` y `npm run typecheck` correctos. `npm run lint` y `npm run format:check` solo marcan lo anterior a la sesión.
+- Tamaño de los logos en 1440 × 900: antes ocupaban entre 1.372 y 11.543 px²; ahora 4.294 px² todos, salvo los más alargados (el menor es Purina, con 3.013). Se revisó en nueve tamaños de pantalla, de 320 a 1920 px, en claro y en oscuro.
+- Texto nuevo de la caja: cabe sin tocar los productos en diez tamaños, incluido el celular con la barra del navegador a la vista.
+- Carrusel de Aliados comerciales: avance solo, flechas, puntos, teclado, toque y movimiento reducido, sin fallos en las dos marcas.
+- Historia de la caja, paso de los productos a la vitrina, elección de aliados, teclado y 22 rutas: sin fallos ni avisos de consola. `/laboratorio/caja` responde 404. axe solo marca lo que ya se conocía.
+- Sin 3D (movimiento reducido, ahorro de datos, 2G, sin WebGL 2 o sin JavaScript) quedan la imagen fija y los textos nuevos.
+- El inicio de La Nieve, medido el mismo día antes y después:
+
+| Medida                                              | Con cartones   | Con productos  |
+| --------------------------------------------------- | -------------- | -------------- |
+| Lighthouse móvil: rendimiento, LCP y saltos         | 99, 2,11 s y 0 | 99, 2,12 s y 0 |
+| Celular simulado a un cuarto: el cuadro más costoso | 7,1 ms         | 6,7 ms         |
+| Celular simulado a un cuarto: toque, mediana y peor | 128 y 160 ms   | 104 y 128 ms   |
+
+- Sin medir: un celular real.
+
+### Pendientes
+
+- Decidir si se borran la caja de cartones y los componentes que quedaron sin uso.
+- Siguen abiertos los de las sesiones anteriores.
+
+## Sesión: refinamiento de la experiencia en todas las páginas (2026-12-25)
+
+- Estado: las dos marcas revisadas y corregidas, con la identidad, los textos y las escenas aprobadas. Sin commit ni despliegue.
+- Pedido: que el botón de WhatsApp no estorbe; que la historia de la caja no se pierda si alguien baja enseguida; aliados en dos columnas en celulares; revisar todas las páginas, y corregir directamente lo objetivo. Después, un texto de los aliados que se salía sobre la curva.
+
+### Botón de WhatsApp
+
+- Se aparta a una pestaña en el margen mientras taparía un texto, un control, un logotipo o una ciudad del mapa, y vuelve cuando la página se detiene en un sitio libre (`lib/contentUnder.ts`, `lib/stepAside.ts`). La pestaña también abre WhatsApp. En pantallas táctiles queda apartado mientras alguien escribe.
+- El personaje sigue saludando, una vez por pausa y solo si su globo no tapa nada. Espera a que su dibujo haya cargado.
+- El pie tiene un enlace propio a WhatsApp.
+
+### Historia de la caja
+
+- La página mide lo mismo desde el principio y la historia siempre se ve: con dos imágenes, la caja cerrada y la abierta, hasta que el 3D llega y toma su lugar en la misma toma. El detalle está en `docs/escenas.md`.
+- La imagen cerrada se pide apenas carga la página y el 3D sale detrás. La abierta se volvió a tomar para que coincida con el último cuadro.
+
+### Aliados
+
+- Aliados comerciales: dos por fila en celulares, todos con la misma superficie. En oscuro, cada uno sobre una placa blanca.
+- Carrusel de piezas: mide lo que pida la más alta, se pasa con el dedo, la primera pieza ya no aparece desvaneciéndose y solo avanza cuando la siguiente cargó.
+- Vitrina del inicio de La Nieve: el texto de cada aliado termina siempre antes de la curva y empieza donde empieza su pieza.
+
+### Demás páginas
+
+- Un solo margen (`--gutter`), un solo ancho máximo y tres tamaños de título (`page-title`, `section-title`, `section-lead`).
+- Somos: los valores miden lo que pide su texto, sin scroll interno; la historia de La Nieve cabe con el celular acostado.
+- Cultura: título legible sobre las fotos; las franjas blancas no lo cruzan.
+- Proveedores: el formulario va antes que los otros canales en celulares; en computador los canales acompañan la página si la ventana alcanza para mostrarlos enteros.
+- Trabaja con nosotros: los filtros se abren al tocar en celulares; sin scroll dentro de la página.
+- PQRS: los errores se leen en modo oscuro y el foco va al primero en el orden del formulario. La política de datos se lee en párrafos y su índice nunca es más alto que la ventana.
+- Portada, mapa y tipos de negocio adaptados al celular acostado y a las tabletas.
+- Menú de La Nieve: el cuerno ya no pasa detrás de «Tratamiento de datos» y «PQRS» en celulares bajos o acostados.
+- Tecnología de La Nieve: al cambiar de tema, el texto que se va sale antes de que entre el otro. Antes se leían dos a la vez por un instante.
+
+### Ajustes que no se habían pedido
+
+- En pantallas anchas, las páginas interiores llevan el título a la izquierda y la descripción a su derecha, y el contenido usa más ancho.
+- Misión y Visión llevan el icono junto al título; el índice de la política va plegado en celulares, y el título «Redes sociales» del pie queda solo para lectores de pantalla.
+- Los campos pasan de 14 a 16 px y su borde tiene más contraste.
+- Las listas desplegables llevan la misma flecha en todos los navegadores, a la distancia del borde que lleva el texto (`SELECT_CLASS`).
+- La foto de portada, el cuerno de la barra y el fondo desenfocado del carrusel se piden del tamaño que ocupan en cada celular: en un iPhone, la portada de Unimarka pasa de 1080 a 828 px y el cuerno, de 1920 a 1200.
+- Los logos de Aliados comerciales y de los círculos de Unimarka se piden del ancho que ocupan. Antes, un celular los recibía del tamaño del computador: en una pantalla de triple resolución, los de La Nieve bajan a la mitad.
+- Las barras de lectura y los logos repetidos ya no se anuncian en lectores de pantalla.
+- Los desplazamientos automáticos respetan «menos movimiento».
+- `verify-la-nieve-allies-page.mjs` esperaba 37 logos; con Electrolit son 38.
+
+### Respuestas de la empresa (2026-12-25)
+
+- **Correo:** termina en `.co` en las dos marcas. Se corrigió en el pie de La Nieve y, en Unimarka, en el pie y en los canales de contacto. `redesciales.txt` todavía dice `.com`.
+- **WhatsApp:** las dos marcas usan el mismo número a propósito.
+- **Vacantes:** se retiraron las tres de ejemplo. `CAREER_JOBS` quedó vacía y la página solo invita a enviar el currículum; las direcciones de las vacantes viejas responden 404. La lista, los filtros y el detalle pasaron a `components/CareerJobBoard.tsx` y vuelven al agregar una vacante: se probaron con tres antes de vaciarla.
+- **Portada de Cultura:** conserva sus tres fotos.
+
+De ahí salieron dos ajustes que no se habían pedido:
+
+- El pie va justo después del contenido. Antes cada página medía al menos una pantalla, y las cortas (Trabaja con nosotros sin vacantes, Legal y la de error) dejaban un hueco de hasta 790 px en monitores grandes.
+- En el formulario del currículum, el enlace para volver dice «Volver a Trabaja con nosotros».
+
+### Evidencia de validación
+
+- Medidas en 13 rutas, 11 tamaños y las dos marcas (286): sin desbordes, textos cortados o encimados ni letra de menos de 12 px. 154 se repitieron en las compilaciones finales.
+- Textos: las palabras de las 28 páginas, contando la 404, son las mismas. Solo entran el enlace a WhatsApp del pie y los botones que abren los filtros y el índice en celulares.
+- Accesibilidad automática (axe) en claro y oscuro: 96 de 96 sin faltas, y 40 de 40 en las páginas que cambiaron después.
+- Botón de WhatsApp: tapaba algo útil en 647 de 1.676 paradas; ahora, en 6 de 1.326, y solo el margen vacío de un logo o el borde de un cartón. En la compilación final, 0 en 320 × 568 y 390 × 664.
+- Historia de la caja, bajando apenas carga la página: completa en celular y computador con 4G. Con red muy lenta o el celular acostado, con las dos imágenes. Comparada con la versión aprobada en ocho avances, a 390 × 664 y 1440 × 900, la escena es la misma.
+- Lighthouse móvil, tres rondas alternadas con la versión anterior, antes de los últimos retoques (puntaje y LCP): inicio de La Nieve 99 → 99 y 2,11 → 2,04 s; aliados 89 → 97 y 3,70 → 2,64 s; Somos 100 → 100 y 1,21 → 1,36 s; inicio de Unimarka 97 → 97 y 2,56 → 2,56 s; aliados 92 → 99 y 3,32 → 1,96 s. CLS 0 en las cinco.
+- Versión final, en las 28 páginas y en celular y portátil: el peor salto al cargar (CLS) es 0,024; antes era 0,069. Recorrer Aliados completa en un celular descarga 1.285 KB en La Nieve (antes 1.625) y 1.047 en Unimarka (antes 1.397). Con red lenta Chrome adelanta más logos, así que los pesos solo se comparan entre mediciones hechas a la vez.
+- Las 28 páginas se recorrieron solo con el tabulador, a 1366 × 625: cada parada se ve, muestra su foco y no queda tapada. De ahí salieron dos arreglos: el índice de la política y los canales de Proveedores no cabían en la ventana de un portátil.
+- Menú de celular en cinco tamaños bajos y las dos marcas: los doce enlaces se alcanzan, el foco no se sale y Esc lo cierra.
+- Las escenas se ven igual al bajar y al subir. Teclado en la historia de la caja, «menos movimiento», ahorro de datos, y los motores de Safari y Firefox, revisados. Los formularios se probaron sin enviar ninguno.
+- `typecheck`, las dos compilaciones y `verify-la-nieve-allies-page.mjs` pasan. `lint` conserva dos errores anteriores en `apps/*/server.js`, y `format:check`, once archivos que ya estaban así.
+- Después de las respuestas de la empresa, con la compilación definitiva:
+  - Lighthouse móvil repite lo anterior: aliados 89 → 96 y 3,71 → 2,64 s en La Nieve, 92 → 99 y 3,32 → 1,96 s en Unimarka; los inicios y Somos no cambian. Una pasada por página; se descartó la primera de los inicios de la versión anterior, con el servidor recién arrancado.
+  - Pie: 26 páginas en ocho tamaños; solo cambian las cortas. Las escenas de inicio, Somos y Cultura quedan en el mismo sitio al bajar (1.107 posiciones). En Trabaja con nosotros y Legal el peor salto al cargar es 0,003.
+  - axe en claro y oscuro: 32 de 32 sin faltas en las páginas que cambiaron. 22 rutas sin errores de consola.
+- Sin medir en la versión final: cuadros por segundo e INP. El equipo de pruebas estuvo en reposo, más de diez veces más lento, y cualquier cifra saldría falsa. Tampoco se probó en un celular real.
+
+### Pendientes
+
+- Los datos por confirmar están en `docs/escenas.md`. Se suman unos detalles de redacción que solo se reportaron.
+- Revisar en el hosting que los correos que reciben los formularios (`RESEND_*_TO_*`) también terminen en `.co`.
+- `CAREER_JOBS` es una sola lista para las dos marcas. Para publicar una vacante en una sola hay que separarlas.
+- Tres verificadores ya fallaban antes de esta sesión: `verify-pqrs` (falta `mysql2`), `verify-unimarka-assets` y `verify-shared-page-updates`.
+- `images.minimumCacheTTL` está en su valor inicial, cuatro horas: después de ese tiempo, el primer visitante espera a que cada imagen se prepare otra vez.
+- Propuesta sin respuesta, porque cambia el diseño: los valores de Somos con su texto siempre a la vista, sin el giro.

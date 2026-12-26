@@ -1,0 +1,359 @@
+/* Los consejos se alternan de lado, sin tarjetas. */
+.list {
+  --margin: var(--gutter);
+  --button: 3rem;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(3.5rem, 7vw, 7rem);
+  padding-block: clamp(3.5rem, 7vw, 7rem);
+  overflow: clip;
+  color: var(--foreground);
+  background: var(--background);
+}
+
+.tip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+.copy {
+  padding-inline: var(--margin);
+}
+
+.copy h3 {
+  max-width: 14em;
+  font-size: clamp(1.75rem, 7vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+
+.unimarka .copy h3 {
+  font-weight: 700;
+  letter-spacing: normal;
+}
+
+.copy p {
+  max-width: 32em;
+  margin-top: 0.9rem;
+  color: var(--muted-foreground);
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+.viewport {
+  position: relative;
+}
+
+.image {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: var(--muted);
+  transition: clip-path var(--reveal);
+}
+
+.image :is(img, video) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* El video solo aparece cuando ya tiene imagen, para que no parpadee. */
+.image video {
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+}
+
+.tip[data-playing] video {
+  opacity: 1;
+}
+
+.button {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: var(--button);
+  height: var(--button);
+  color: #fff;
+  cursor: pointer;
+  background: var(--primary);
+  border-radius: 50%;
+  transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.button:active {
+  transform: scale(0.95);
+}
+
+.button:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 4px;
+}
+
+.button svg {
+  grid-area: 1 / 1;
+  width: 1.15rem;
+  height: 1.15rem;
+  fill: currentcolor;
+  transition:
+    opacity 160ms ease-out,
+    filter 160ms ease-out,
+    scale 160ms ease-out;
+}
+
+.button svg[data-hidden] {
+  opacity: 0;
+  filter: blur(3px);
+  scale: 0.8;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .button:hover {
+    transform: scale(1.06);
+  }
+}
+
+/* La Nieve: el borde es una ola que se aquieta al reproducir. */
+.laNieve {
+  --reveal: 900ms cubic-bezier(0.65, 0, 0.15, 1);
+  --wave: polygon(
+    0% 0%,
+    87.31% 0%,
+    88.86% 4%,
+    90.5% 8%,
+    92.14% 12%,
+    93.69% 16%,
+    95.1% 20%,
+    96.28% 24%,
+    97.18% 28%,
+    97.76% 32%,
+    98% 36%,
+    97.87% 40%,
+    97.38% 44%,
+    96.57% 48%,
+    95.46% 52%,
+    94.11% 56%,
+    92.59% 60%,
+    90.97% 64%,
+    89.33% 68%,
+    87.74% 72%,
+    86.28% 76%,
+    85.03% 80%,
+    84.04% 84%,
+    83.37% 88%,
+    83.03% 92%,
+    83.06% 96%,
+    83.44% 100%,
+    0% 100%
+  );
+  --straight: polygon(
+    0% 0%,
+    100% 0%,
+    100% 4%,
+    100% 8%,
+    100% 12%,
+    100% 16%,
+    100% 20%,
+    100% 24%,
+    100% 28%,
+    100% 32%,
+    100% 36%,
+    100% 40%,
+    100% 44%,
+    100% 48%,
+    100% 52%,
+    100% 56%,
+    100% 60%,
+    100% 64%,
+    100% 68%,
+    100% 72%,
+    100% 76%,
+    100% 80%,
+    100% 84%,
+    100% 88%,
+    100% 92%,
+    100% 96%,
+    100% 100%,
+    0% 100%
+  );
+}
+
+.laNieve .image {
+  clip-path: var(--wave);
+}
+
+.laNieve .tip[data-open] .image {
+  clip-path: var(--straight);
+}
+
+.laNieve .button {
+  right: calc(var(--margin) + 1.5rem);
+  bottom: -0.8rem;
+}
+
+/* Unimarka: un círculo que crece hasta el cuadro completo, con rebote. */
+.unimarka {
+  --reveal: 760ms
+    linear(0, 0.21, 0.55, 0.83, 0.99, 1.05, 1.06, 1.04, 1.02, 1, 0.995, 1);
+}
+
+.unimarka .viewport {
+  overflow: clip;
+  overflow-clip-margin: 2rem;
+}
+
+.unimarka .image {
+  width: 142vw;
+  margin-left: -21vw;
+  clip-path: circle(37vw at var(--focus, 50%) 50%);
+}
+
+.unimarka .tip[data-open] .image {
+  clip-path: circle(84vw at var(--focus, 50%) 50%);
+}
+
+/* El botón es una burbuja que toca el borde del círculo en cualquier tamaño. */
+.unimarka .button {
+  right: calc(21vw - var(--button) / 2);
+  bottom: calc(10.95vw - var(--button) / 2);
+}
+
+@media (orientation: landscape) {
+  .tip {
+    grid-template-columns: 58vw minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 5.5rem);
+    align-items: center;
+  }
+
+  .tip:nth-child(even) {
+    grid-template-columns: minmax(0, 1fr) 58vw;
+  }
+
+  .tip:nth-child(even) .viewport {
+    order: 1;
+  }
+
+  .copy {
+    padding-inline: 0 var(--margin);
+  }
+
+  .tip:nth-child(even) .copy {
+    padding-inline: var(--margin) 0;
+  }
+
+  .copy h3 {
+    font-size: clamp(1.75rem, 3vw, 3.25rem);
+  }
+
+  .copy p {
+    font-size: clamp(1.0625rem, 1.25vw, 1.35rem);
+  }
+
+  .laNieve .button {
+    right: calc(9.74vw - var(--button) / 2);
+    bottom: 2rem;
+  }
+
+  .laNieve .tip:nth-child(even) {
+    --wave: polygon(
+      100% 0%,
+      100% 100%,
+      16.56% 100%,
+      16.94% 96%,
+      16.97% 92%,
+      16.63% 88%,
+      15.96% 84%,
+      14.97% 80%,
+      13.72% 76%,
+      12.26% 72%,
+      10.67% 68%,
+      9.03% 64%,
+      7.41% 60%,
+      5.89% 56%,
+      4.54% 52%,
+      3.43% 48%,
+      2.62% 44%,
+      2.13% 40%,
+      2% 36%,
+      2.24% 32%,
+      2.82% 28%,
+      3.72% 24%,
+      4.9% 20%,
+      6.31% 16%,
+      7.86% 12%,
+      9.5% 8%,
+      11.14% 4%,
+      12.69% 0%
+    );
+    --straight: polygon(
+      100% 0%,
+      100% 100%,
+      0% 100%,
+      0% 96%,
+      0% 92%,
+      0% 88%,
+      0% 84%,
+      0% 80%,
+      0% 76%,
+      0% 72%,
+      0% 68%,
+      0% 64%,
+      0% 60%,
+      0% 56%,
+      0% 52%,
+      0% 48%,
+      0% 44%,
+      0% 40%,
+      0% 36%,
+      0% 32%,
+      0% 28%,
+      0% 24%,
+      0% 20%,
+      0% 16%,
+      0% 12%,
+      0% 8%,
+      0% 4%,
+      0% 0%
+    );
+  }
+
+  .laNieve .tip:nth-child(even) .button {
+    right: auto;
+    left: calc(9.74vw - var(--button) / 2);
+  }
+
+  .unimarka .image {
+    width: 100%;
+    margin-left: 0;
+    clip-path: circle(16.2vw at var(--focus, 50%) 50%);
+  }
+
+  .unimarka .tip[data-open] .image {
+    clip-path: circle(36vw at var(--focus, 50%) 50%);
+  }
+
+  .unimarka .button {
+    right: calc(16.34vw - var(--button) / 2);
+    bottom: calc(3.65vw - var(--button) / 2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .image,
+  .button,
+  .button svg {
+    transition: none;
+  }
+}
+
+/* Sin JavaScript el video no se puede reproducir: queda la ilustración. */
+@media (scripting: none) {
+  .button {
+    display: none;
+  }
+}

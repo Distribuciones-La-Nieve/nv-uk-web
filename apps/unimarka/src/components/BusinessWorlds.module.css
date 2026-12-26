@@ -1,0 +1,626 @@
+/* La escena es el isotipo a gran escala. Las posiciones van en radios de la U
+   (1 = medio diámetro) medidos desde su centro. */
+.section {
+  --spring-large: linear(
+    0,
+    0.028,
+    0.098,
+    0.194,
+    0.302,
+    0.414,
+    0.521,
+    0.62,
+    0.709,
+    0.785,
+    0.849,
+    0.901,
+    0.942,
+    0.973,
+    0.996,
+    1.012,
+    1.023,
+    1.029,
+    1.031,
+    1.031,
+    1.03,
+    1.027,
+    1.024,
+    1.021,
+    1.017,
+    1.014,
+    1.011,
+    1.008,
+    1.006,
+    1.004,
+    1
+  );
+  --spring-bubble: linear(
+    0,
+    0.045,
+    0.157,
+    0.304,
+    0.461,
+    0.613,
+    0.747,
+    0.859,
+    0.946,
+    1.008,
+    1.05,
+    1.073,
+    1.083,
+    1.082,
+    1.075,
+    1.063,
+    1.05,
+    1.037,
+    1.025,
+    1.015,
+    1.007,
+    1.001,
+    0.997,
+    0.995,
+    0.993,
+    0.993,
+    0.993,
+    0.994,
+    0.995,
+    0.996,
+    1
+  );
+  --margin: var(--gutter);
+
+  position: relative;
+  overflow: clip;
+  background: var(--brand-soft);
+}
+
+:global(.dark) .section {
+  background: var(--surface);
+}
+
+.canvas {
+  display: grid;
+  gap: 1.5rem;
+  padding: 3.5rem var(--margin) 4rem;
+}
+
+.title {
+  max-width: 11em;
+  color: var(--foreground);
+  font-size: clamp(2.1rem, 9vw, 3.5rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+/* --- La U y sus burbujas --- */
+.scene {
+  --d: min(74vw, 24rem);
+  --cx: calc(var(--d) * 0.44);
+  --cy: calc(var(--d) * 0.62);
+
+  position: relative;
+  height: calc(var(--d) * 1.14);
+  touch-action: pan-y pinch-zoom;
+}
+
+.world {
+  position: absolute;
+  top: calc(var(--cy) - var(--d) / 2);
+  left: calc(var(--cx) - var(--d) / 2);
+  z-index: 1;
+  width: var(--d);
+  height: var(--d);
+  border-radius: 50%;
+  cursor: pointer;
+  user-select: none;
+  transform: translate(
+      calc(var(--x) * var(--d) / 2),
+      calc(var(--y) * var(--d) / 2)
+    )
+    scale(var(--r));
+  /* El que sale de la U espera a quedar cubierto y reaparece como burbuja. */
+  transition: transform 640ms ease-out 230ms;
+  transition-timing-function: var(--spring-bubble);
+}
+
+.world[data-place="0"] {
+  --x: 0;
+  --y: 0;
+  --r: 1;
+
+  z-index: 2;
+  cursor: default;
+  transition: transform 800ms ease-out;
+  transition-timing-function: var(--spring-large);
+}
+
+.bubble {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--tone);
+  border-radius: 50%;
+  transition: scale 420ms ease-out;
+  transition-timing-function: var(--spring-bubble);
+}
+
+/* El color va por delante y la foto se abre dentro de él, como una ventana. */
+.viewport {
+  position: absolute;
+  inset: 0;
+  clip-path: circle(0% at 50% 50%);
+  transition: clip-path 1ms linear 380ms;
+}
+
+.world[data-place="0"] .viewport {
+  clip-path: circle(50.5% at 50% 50%);
+  transition: clip-path 760ms var(--ease-in-out-strong) 60ms;
+}
+
+.viewport > img {
+  object-fit: cover;
+  transform: scale(1.22);
+  transition: transform 700ms var(--ease-out-strong);
+}
+
+.world[data-place="0"] .viewport > img {
+  transform: none;
+  transition-duration: 1100ms;
+}
+
+.world[data-tone="1"] {
+  --tone: var(--unimarka-blue-secondary);
+}
+
+.world[data-tone="2"] {
+  --tone: var(--unimarka-red-dark);
+}
+
+.world[data-tone="3"] {
+  --tone: var(--unimarka-blue-light);
+}
+
+.world[data-tone="4"] {
+  --tone: var(--unimarka-red);
+}
+
+.world[data-tone="5"] {
+  --tone: var(--unimarka-blue);
+}
+
+/* Celular: el racimo del isotipo a media escala, pegado al borde de la U. */
+.world[data-place="1"] {
+  --x: 0.93;
+  --y: -0.94;
+  --r: 0.225;
+}
+
+.world[data-place="2"] {
+  --x: 1.25;
+  --y: -1.13;
+  --r: 0.127;
+}
+
+.world[data-place="3"] {
+  --x: 1.37;
+  --y: -0.83;
+  --r: 0.13;
+}
+
+.world[data-place="4"] {
+  --x: 1.17;
+  --y: -0.65;
+  --r: 0.101;
+}
+
+.world[data-place="5"] {
+  --x: 1.03;
+  --y: 0.66;
+  --r: 0.115;
+}
+
+/* Antes de verse, todo está dentro de la U; al entrar, las burbujas salen. */
+.scene[data-waiting] .world {
+  --x: 0;
+  --y: 0;
+  --r: 0.02;
+
+  transition: none;
+}
+
+.scene[data-waiting] .world[data-place="0"] {
+  --r: 0.62;
+}
+
+.scene[data-entering] .world:not([data-place="0"]) {
+  transition-duration: 760ms;
+}
+
+.scene[data-entering] .world[data-place="1"] {
+  transition-delay: 220ms;
+}
+
+.scene[data-entering] .world[data-place="2"] {
+  transition-delay: 290ms;
+}
+
+.scene[data-entering] .world[data-place="3"] {
+  transition-delay: 340ms;
+}
+
+.scene[data-entering] .world[data-place="4"] {
+  transition-delay: 380ms;
+}
+
+.scene[data-entering] .world[data-place="5"] {
+  transition-delay: 460ms;
+}
+
+/* --- Nombres y propuesta --- */
+/* En el celular cada columna mide lo que piden sus nombres: así ninguno se
+   parte de más ni se sale. */
+.names {
+  display: grid;
+  grid-template-columns: minmax(min-content, max-content) minmax(8.75rem, 1fr);
+  column-gap: 0.75rem;
+}
+
+.name {
+  position: relative;
+  min-height: 3rem;
+  padding: 0.35rem 0 0.35rem 1.35rem;
+  color: var(--muted-foreground);
+  font-family: var(--font-display);
+  font-size: clamp(1.0625rem, 5vw, 1.1875rem);
+  font-weight: 600;
+  line-height: 1.12;
+  text-align: left;
+  cursor: pointer;
+  transition: color 160ms ease;
+}
+
+/* El mismo punto que marca la página activa en el menú. */
+.name::before {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 0.7rem;
+  height: 0.7rem;
+  content: "";
+  background: var(--header-mark);
+  border-radius: 50%;
+  opacity: 0;
+  transform: translateY(-50%) scale(0.4);
+  transition:
+    opacity 120ms ease,
+    transform 420ms ease-out;
+  transition-timing-function: ease, var(--spring-bubble);
+}
+
+.name[aria-selected="true"] {
+  color: var(--foreground);
+}
+
+.name[aria-selected="true"]::before {
+  opacity: 1;
+  transform: translateY(-50%);
+}
+
+.panels {
+  display: grid;
+  margin-top: 1.25rem;
+}
+
+.panel {
+  display: none;
+  grid-area: 1 / 1;
+  align-content: start;
+}
+
+.panel[data-active] {
+  display: grid;
+  gap: 1.1rem;
+  justify-items: start;
+  transition:
+    opacity 260ms ease 90ms,
+    transform 420ms var(--ease-out-strong) 90ms;
+
+  @starting-style {
+    opacity: 0;
+    transform: translateY(0.6rem);
+  }
+}
+
+.panel p {
+  max-width: 30rem;
+  min-height: 3.1em;
+  color: var(--foreground);
+  font-size: 1.125rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+/* --- Tableta vertical --- */
+@media (min-width: 40rem) {
+  .scene {
+    --d: min(64vw, 38rem);
+  }
+
+  .names {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1rem;
+  }
+
+  .name {
+    font-size: 1.5rem;
+  }
+
+  .panel p {
+    font-size: 1.25rem;
+  }
+}
+
+/* --- Pantalla ancha: la palabra del logotipo es el texto --- */
+@media (min-width: 60rem) and (orientation: landscape) {
+  .canvas {
+    --height: clamp(36rem, 100svh - var(--header-height), 58rem);
+
+    grid-template-rows: 1fr auto auto;
+    grid-template-columns: 47% 1fr;
+    gap: 0 0;
+    min-height: var(--height);
+    padding-block: 0 clamp(2rem, 5svh, 3.5rem);
+  }
+
+  .scene {
+    --d: min(calc(var(--height) * 0.82), 46vw);
+    --cx: calc(var(--d) * 0.47 - var(--margin));
+    --cy: calc(var(--height) * 0.57);
+
+    grid-area: 1 / 1 / -1 / -1;
+    height: 100%;
+  }
+
+  .title {
+    z-index: 3;
+    grid-area: 2 / 2;
+    max-width: 10.5em;
+    font-size: clamp(2.5rem, min(4.3vw, 7.2svh), 4.6rem);
+  }
+
+  .businesses {
+    z-index: 3;
+    grid-area: 3 / 2;
+    margin-top: clamp(1rem, 3svh, 2rem);
+  }
+
+  .names {
+    max-width: 38rem;
+  }
+
+  .name {
+    min-height: 2.75rem;
+    font-size: clamp(1.25rem, 1.65vw, 1.75rem);
+  }
+
+  .panels {
+    margin-top: clamp(0.75rem, 2.4svh, 1.5rem);
+  }
+
+  .panel p {
+    min-height: 0;
+    font-size: clamp(1.0625rem, 1.3vw, 1.375rem);
+  }
+
+  /* El racimo del isotipo a cuatro quintos de su tamaño real. */
+  .world[data-place="1"] {
+    --x: 1.24;
+    --y: -0.95;
+    --r: 0.332;
+  }
+
+  .world[data-place="2"] {
+    --x: 1.806;
+    --y: -1.15;
+    --r: 0.187;
+  }
+
+  .world[data-place="3"] {
+    --x: 2.2;
+    --y: -0.89;
+    --r: 0.191;
+  }
+
+  .world[data-place="4"] {
+    --x: 1.793;
+    --y: -0.64;
+    --r: 0.149;
+  }
+
+  .world[data-place="5"] {
+    --x: 0.85;
+    --y: 0.92;
+    --r: 0.1;
+  }
+}
+
+/* Portátiles bajos: el racimo se recoge para no tocar el título. */
+@media (min-width: 60rem) and (orientation: landscape) and (max-height: 50rem) {
+  .scene {
+    --cy: calc(var(--height) * 0.55);
+  }
+
+  .name {
+    min-height: 2.5rem;
+  }
+
+  .world[data-place="1"] {
+    --x: 1.1;
+    --y: -0.95;
+    --r: 0.27;
+  }
+
+  .world[data-place="2"] {
+    --x: 1.57;
+    --y: -1.16;
+    --r: 0.15;
+  }
+
+  .world[data-place="3"] {
+    --x: 1.89;
+    --y: -0.96;
+    --r: 0.155;
+  }
+
+  .world[data-place="4"] {
+    --x: 1.556;
+    --y: -0.74;
+    --r: 0.12;
+  }
+}
+
+/* Celular acostado: la escena a un lado y el texto al otro. */
+@media (min-width: 40rem) and (max-width: 59.99rem) and (orientation: landscape) {
+  .canvas {
+    grid-template-columns: 46% 1fr;
+    gap: 0.75rem 1rem;
+    align-items: center;
+    padding-block: 2rem;
+  }
+
+  .scene {
+    --d: 33vw;
+
+    grid-row: 1 / 3;
+    grid-column: 1;
+  }
+
+  .title {
+    grid-area: 1 / 2;
+    align-self: end;
+    font-size: 2rem;
+  }
+
+  .businesses {
+    grid-area: 2 / 2;
+    align-self: start;
+  }
+
+  .name {
+    min-height: 2.75rem;
+    font-size: 1.125rem;
+  }
+
+  .panels {
+    margin-top: 0.75rem;
+  }
+
+  .panel p {
+    min-height: 0;
+    font-size: 1.0625rem;
+  }
+}
+
+/* Sin JavaScript no hay cómo elegir: se leen todos, cada uno con su nombre. */
+@media (scripting: none) {
+  .names {
+    display: none;
+  }
+
+  .panels {
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 1.75rem 2rem;
+  }
+
+  .panel,
+  .panel[data-active] {
+    display: grid;
+    grid-area: auto;
+    gap: 0.6rem;
+    justify-items: start;
+  }
+
+  .panel::before {
+    content: attr(data-name);
+    color: var(--foreground);
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    font-weight: 600;
+    line-height: 1.15;
+  }
+
+  .panel p {
+    min-height: 0;
+    font-size: 1.0625rem;
+  }
+}
+
+/* La lista completa es más alta: el título empieza debajo de las burbujas. */
+@media (scripting: none) and (min-width: 60rem) and (orientation: landscape) {
+  .canvas {
+    grid-template-rows: minmax(calc(var(--height) * 0.44), 1fr) auto auto;
+  }
+}
+
+/* Al señalar un nombre, su burbuja se abre y deja ver el mundo que guarda. */
+@media (hover: hover) and (pointer: fine) {
+  .name:hover {
+    color: var(--primary);
+  }
+
+  .world[data-peek]:not([data-place="0"]) .bubble {
+    scale: 1.16;
+  }
+
+  .world[data-peek]:not([data-place="0"]) .viewport {
+    clip-path: circle(44% at 50% 50%);
+    transition: clip-path 300ms var(--ease-out-strong);
+  }
+}
+
+.focusStore {
+  object-position: 34% 50%;
+}
+
+.focusMinimarket {
+  object-position: 44% 50%;
+}
+
+.focusWholesaler {
+  object-position: 58% 50%;
+}
+
+.focusInstitutional {
+  object-position: 40% 50%;
+}
+
+.focusBar {
+  object-position: 42% 50%;
+}
+
+.focusOther {
+  object-position: 44% 50%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .world,
+  .world[data-place="0"],
+  .bubble,
+  .viewport > img,
+  .world[data-place="0"] .viewport > img {
+    transition: none;
+  }
+
+  .viewport,
+  .world[data-place="0"] .viewport {
+    clip-path: none;
+    opacity: 0;
+    transition: opacity 200ms ease;
+  }
+
+  .world[data-place="0"] .viewport {
+    opacity: 1;
+  }
+}

@@ -1,0 +1,256 @@
+/* Aliados: un solo círculo claro, enorme, donde flotan los logos. En pantallas
+   angostas solo asoma su borde de arriba y los logos bajan en columna. */
+.section {
+  --margin: var(--gutter);
+  --backdrop: var(--unimarka-primary-active);
+  --paper: #fff;
+
+  position: relative;
+  color: #fff;
+  background: var(--backdrop);
+}
+
+:global(.dark) .section {
+  --paper: #eaf0f6;
+}
+
+.title {
+  max-width: 12em;
+  padding: 3.5rem var(--margin) 1.75rem;
+  color: #fff;
+  font-size: clamp(2rem, min(8.6vw, 8.6svh), 3.4rem);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.paper {
+  position: relative;
+  padding: 13vw var(--margin) 2rem;
+  overflow: clip;
+  background: linear-gradient(transparent 12vw, var(--paper) 0);
+}
+
+.paper::before {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 230vw;
+  aspect-ratio: 1;
+  content: "";
+  background: var(--paper);
+  border-radius: 50%;
+  translate: -50% 0;
+}
+
+/* --- Los logos --- */
+.cluster {
+  position: relative;
+  aspect-ratio: 1 / 1.62;
+  container-type: inline-size;
+}
+
+.ally {
+  position: absolute;
+  top: calc((var(--y) - var(--r)) * 100cqw);
+  left: calc((var(--x) - var(--r)) * 100cqw);
+  width: calc(var(--r) * 200cqw);
+  aspect-ratio: 1;
+}
+
+.button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  border-radius: 50%;
+}
+
+.button:focus-visible {
+  outline: 3px solid var(--backdrop);
+  outline-offset: -2px;
+}
+
+.logo {
+  position: relative;
+  display: block;
+  width: calc(var(--logo) * 100cqw);
+}
+
+/* La burbuja mide siempre lo que mide inflada; en reposo está encogida. */
+.bubble {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--inflated) * 200cqw);
+  aspect-ratio: 1;
+  overflow: hidden;
+  visibility: hidden;
+  background: #fff;
+  border: 0.6cqw solid var(--unimarka-blue-light);
+  border-radius: 50%;
+  translate: -50% -50%;
+
+  --inflated: 0.36;
+}
+
+.photo {
+  position: absolute;
+  top: calc((0.38 - var(--fy)) * 100%);
+  left: calc((0.5 - var(--fx)) * 100%);
+  width: calc(var(--fa) * 100%);
+  max-width: none;
+  height: auto;
+}
+
+/* Media luna blanca donde queda el logo del aliado. */
+.band {
+  position: absolute;
+  top: 66%;
+  left: 50%;
+  width: 230%;
+  aspect-ratio: 1;
+  background: #fff;
+  border-radius: 50%;
+  translate: -50% 0;
+}
+
+/* --- El aliado elegido: en celular acompaña a los logos, no al título --- */
+.detail {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+  padding: 1.1rem 6.5rem 1.25rem var(--margin);
+  background: var(--backdrop);
+}
+
+.note h3 {
+  color: #fff;
+  font-size: clamp(1.4rem, min(6vw, 6svh), 1.9rem);
+  font-weight: 700;
+  line-height: 1.12;
+}
+
+.note p {
+  max-width: 28em;
+  color: rgb(255 255 255 / 0.92);
+  font-size: 1.0625rem;
+  line-height: 1.45;
+}
+
+.allLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.35em;
+}
+
+@media (scripting: none) {
+  .hint {
+    display: none;
+  }
+}
+
+@media (min-width: 40rem) {
+  .section {
+    padding-bottom: clamp(3rem, 7vw, 5rem);
+  }
+
+  .body {
+    display: contents;
+  }
+
+  .paper {
+    width: min(100% - 2 * var(--margin), 44rem);
+    margin-inline: auto;
+    padding: 0;
+    overflow: visible;
+    background: var(--paper);
+    border-radius: 50%;
+  }
+
+  .paper::before {
+    display: none;
+  }
+
+  .cluster {
+    aspect-ratio: 1;
+  }
+
+  .ally {
+    top: calc((var(--dy) - var(--dr)) * 100cqw);
+    left: calc((var(--dx) - var(--dr)) * 100cqw);
+    width: calc(var(--dr) * 200cqw);
+  }
+
+  .logo {
+    width: calc(var(--dlogo) * 100cqw);
+  }
+
+  .bubble {
+    --inflated: 0.25;
+  }
+
+  .detail {
+    position: static;
+    padding: 2rem var(--margin) 0;
+  }
+}
+
+@media (min-width: 60rem) and (orientation: landscape) {
+  .section {
+    display: grid;
+    grid-template-rows: 1fr auto minmax(16rem, auto) 1fr;
+    grid-template-columns: auto 1fr;
+    column-gap: clamp(2.5rem, 5.5vw, 7rem);
+    padding: clamp(2rem, 4.5svh, 3.5rem) var(--margin);
+  }
+
+  .paper {
+    grid-row: 1 / -1;
+    grid-column: 1;
+    width: min(51vw, 88svh, 62rem);
+    margin: 0;
+  }
+
+  .title {
+    grid-row: 2;
+    grid-column: 2;
+    max-width: none;
+    padding: 0;
+    font-size: clamp(2rem, min(3.35vw, 6.3svh), 3.9rem);
+  }
+
+  .detail {
+    grid-row: 3;
+    grid-column: 2;
+    gap: clamp(1rem, 2.6svh, 1.6rem);
+    align-content: start;
+    padding: clamp(1rem, 3svh, 1.9rem) 0 0;
+  }
+
+  .note h3 {
+    font-size: clamp(1.75rem, min(2.5vw, 4.6svh), 2.9rem);
+  }
+
+  .action {
+    min-height: 3.25rem;
+    padding-inline: 1.6rem;
+    font-size: 1.1875rem;
+  }
+
+  .note p {
+    margin-top: 0.4rem;
+    font-size: clamp(1.125rem, 1.45vw, 1.65rem);
+  }
+}

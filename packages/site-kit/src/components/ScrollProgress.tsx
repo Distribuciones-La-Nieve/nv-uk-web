@@ -1,30 +1,25 @@
 "use client";
 
-import type { CSSProperties } from "react";
 import { useScrollProgress } from "../hooks/useScrollProgress";
 import { cn } from "../lib/cn";
 
 export interface ScrollProgressProps {
-  ariaLabel?: string;
   className?: string;
   indicatorClassName?: string;
   trackClassName?: string;
 }
 
 /**
- * Displays an accessible vertical indicator for document scroll progress.
+ * Barra vertical que muestra cuánto se ha leído de la página. Es un apoyo
+ * visual, repite lo que ya dice la barra del navegador: los lectores de
+ * pantalla no la anuncian.
  */
 export function ScrollProgress({
-  ariaLabel = "Progreso de lectura de la página",
   className,
   indicatorClassName,
   trackClassName,
 }: ScrollProgressProps) {
-  const progress = useScrollProgress();
-  const percentage = Math.round(progress * 100);
-  const progressStyle: CSSProperties = {
-    transform: `scaleY(${progress})`,
-  };
+  const ref = useScrollProgress<HTMLDivElement>();
 
   return (
     <div
@@ -33,11 +28,7 @@ export function ScrollProgress({
         "-translate-y-1/2 lg:block",
         className
       )}
-      role="progressbar"
-      aria-valuenow={percentage}
-      aria-valuemin={0}
-      aria-valuemax={100}
-      aria-label={ariaLabel}
+      aria-hidden="true"
     >
       <div
         className={cn(
@@ -46,12 +37,11 @@ export function ScrollProgress({
         )}
       >
         <div
+          ref={ref}
           className={cn(
-            "absolute inset-0 origin-bottom rounded-full bg-primary",
+            "absolute inset-0 origin-bottom scale-y-0 rounded-full bg-primary",
             indicatorClassName
           )}
-          style={progressStyle}
-          aria-hidden="true"
         />
       </div>
     </div>

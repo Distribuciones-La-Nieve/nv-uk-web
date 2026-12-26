@@ -357,7 +357,11 @@ function getEmailBrand(site: FormSiteId) {
         color: "#27348a",
         logoFile: "logo-white-v2.png",
       }
-    : { name: "Unimarka", color: "#bd202d", logoFile: "logo-white.png" };
+    : {
+        name: "Unimarka",
+        color: "#bd202d",
+        logoFile: "logo-mono-20261222.png",
+      };
 }
 
 function getLogoPath(site: FormSiteId) {

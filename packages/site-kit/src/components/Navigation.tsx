@@ -1,282 +1,303 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import type {
+  CSSProperties,
+  FocusEvent,
+  KeyboardEvent,
+  PointerEvent,
+} from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronDown, Menu, X } from "lucide-react";
+import { ChevronDown } from "lucide-react";
+import { getCustomerAction } from "../config/contactActions";
 import type { SiteConfig, SiteNavigationItem } from "../config/types";
-import { cn } from "../lib/cn";
+import { useHeaderScroll } from "../hooks/useHeaderScroll";
+import { ActionLink } from "./ActionLink";
 import { BrandLogo } from "./BrandLogo";
+import styles from "./Navigation.module.css";
+import { NavigationLabel, isNavigationItemActive } from "./NavigationLabel";
+import {
+  HORN_PROFILE,
+  LIVERY_SIZES,
+  NavigationMenu,
+  openNavigationMenu,
+} from "./NavigationMenu";
 import { ThemeToggle } from "./ThemeToggle";
+import { UnimarkaBubbles } from "./UnimarkaBubbles";
 
-/** Returns whether a route or one of its descendants is currently active. */
-function isNavigationItemActive(item: SiteNavigationItem, pathname: string) {
-  if (pathname === item.href) return true;
+/** Margen para cruzar del rótulo al panel sin que se cierre por el camino. */
+const HOVER_CLOSE_DELAY_MS = 140;
 
-  return Boolean(
-    item.children?.some(
-      (child) =>
-        pathname === child.href || pathname.startsWith(`${child.href}/`)
-    )
+/**
+ * Encabezado compartido por las dos marcas, con la librea de cada una.
+ *
+ * La Nieve lleva el cuerno de la abundancia recortado a la derecha, como en la
+ * parte trasera de sus vehículos, y al bajar una ola con ese perfil tiñe la
+ * barra de azul. Unimarka marca la opción activa con el punto rojo de su
+ * logotipo, corona el botón con las burbujas del isotipo y al bajar el círculo
+ * de la U crece hasta llenar la barra.
+ *
+ * La barra se aparta al leer hacia abajo y vuelve al subir o al recibir foco de
+ * teclado. Donde no caben los enlaces, `NavigationMenu` los muestra a pantalla
+ * completa.
+ */
+export function Navigation({ site }: { site: SiteConfig }) {
+  const pathname = usePathname();
+  const menuId = useId();
+  const { scrolled, hidden } = useHeaderScroll();
+  const [openGroup, setOpenGroup] = useState<string | null>(null);
+  const customerAction = getCustomerAction(site);
+  const isUnimarka = site.id === "unimarka";
+
+  return (
+    <>
+      <header
+        className={styles.header}
+        data-scrolled={scrolled ? "" : undefined}
+        data-hidden={hidden && !openGroup ? "" : undefined}
+      >
+        <div className={styles.surface} aria-hidden="true">
+          <span className={styles.wave}>
+            {!isUnimarka && (
+              <svg className={styles.waveEdge} viewBox="0 0 119.4 100">
+                <path d={HORN_PROFILE} />
+              </svg>
+            )}
+          </span>
+          {site.livery && (
+            <span className={styles.livery}>
+              <Image
+                src={site.livery.src}
+                alt=""
+                width={site.livery.width}
+                height={site.livery.height}
+                sizes={LIVERY_SIZES}
+                loading="eager"
+                className={styles.liveryArt}
+              />
+            </span>
+          )}
+        </div>
+
+        <div className={styles.inner}>
+          <Link
+            href="/"
+            className={styles.logo}
+            aria-label={`${site.name}, ir al inicio`}
+          >
+            <span className={styles.logoColor} aria-hidden="true">
+              <BrandLogo logo={site.logo} />
+            </span>
+            <span className={styles.logoWhite} aria-hidden="true">
+              <BrandLogo logo={site.chromeLogo} />
+            </span>
+          </Link>
+
+          <nav className={styles.nav} aria-label="Navegación principal">
+            <ul className={styles.list}>
+              {site.navigation.map((item, index) =>
+                item.children && item.children.length > 0 ? (
+                  <NavigationGroup
+                    key={item.href}
+                    item={item}
+                    index={index}
+                    brand={site.id}
+                    pathname={pathname}
+                    open={openGroup === item.href}
+                    onOpenChange={(open) =>
+                      setOpenGroup(open ? item.href : null)
+                    }
+                  />
+                ) : (
+                  <li
+                    key={item.href}
+                    style={{ "--item": index } as CSSProperties}
+                  >
+                    <NavigationLink
+                      item={item}
+                      brand={site.id}
+                      pathname={pathname}
+                    />
+                  </li>
+                )
+              )}
+            </ul>
+          </nav>
+
+          <ThemeToggle className={styles.theme} />
+
+          {customerAction && (
+            <div className={styles.action}>
+              <ActionLink
+                href={customerAction.href}
+                variant={isUnimarka ? "solid" : "paper"}
+                size="bar"
+                className={styles.actionLink}
+              >
+                <span className={styles.fullLabel}>{customerAction.label}</span>
+                <span className={styles.shortLabel}>
+                  {customerAction.shortLabel}
+                </span>
+              </ActionLink>
+              {isUnimarka && <UnimarkaBubbles className={styles.bubbles} />}
+            </div>
+          )}
+
+          {/* `command` abre el menú de forma nativa, incluso antes de que cargue
+              React; `onClick` cubre los navegadores que aún no lo soportan. */}
+          <button
+            type="button"
+            className={styles.menuButton}
+            aria-haspopup="dialog"
+            onClick={() => openNavigationMenu(menuId)}
+            {...{ command: "show-modal", commandfor: menuId }}
+          >
+            Menú
+            <span className={styles.menuIcon} aria-hidden="true" />
+          </button>
+        </div>
+      </header>
+
+      <NavigationMenu id={menuId} site={site} pathname={pathname} />
+    </>
+  );
+}
+
+interface NavigationItemProps {
+  item: SiteNavigationItem;
+  brand: SiteConfig["id"];
+  pathname: string;
+}
+
+function NavigationLink({
+  item,
+  brand,
+  pathname,
+  onSelect,
+}: NavigationItemProps & { onSelect?: () => void }) {
+  return (
+    <Link
+      href={item.href}
+      aria-current={pathname === item.href ? "page" : undefined}
+      data-active={isNavigationItemActive(item, pathname) ? "" : undefined}
+      className={styles.link}
+      onClick={onSelect}
+    >
+      <NavigationLabel label={item.label} brand={brand} />
+    </Link>
   );
 }
 
 /**
- * Route-aware primary navigation shared by both applications.
- *
- * The bar starts transparent, becomes brand-primary after scrolling and exposes
- * nested legal routes through hover and focus-within on desktop.
+ * Enlace con subopciones (Legal). El rótulo sigue siendo un enlace a su página
+ * y el botón contiguo despliega las opciones; además abre al pasar el ratón y
+ * con foco de teclado. Escape lo cierra y elegir una opción también.
  */
-export function Navigation({ site }: { site: SiteConfig }) {
-  const pathname = usePathname();
-  const [scrolled, setScrolled] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
-  // Selecting a submenu item navigates without unmounting the nav, so the
-  // cursor stays physically over the (still-hovered) trigger and the CSS
-  // group-hover/focus-within dropdown would otherwise stay visually open.
-  // Force it closed until the pointer actually leaves or focus re-enters.
-  const [dismissedHref, setDismissedHref] = useState<string | null>(null);
-  // Unimarka keeps the editorial transparent/blurred treatment while La Nieve
-  // retains the solid brand bar after scrolling.
-  const isSolid = (site.id !== "unimarka" && scrolled) || mobileOpen;
+function NavigationGroup({
+  item,
+  index,
+  brand,
+  pathname,
+  open,
+  onOpenChange,
+}: NavigationItemProps & {
+  index: number;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const panelId = useId();
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const closeTimer = useRef<number | undefined>(undefined);
+  const pointerType = useRef("");
+  const restoringFocus = useRef(false);
 
-  useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 24);
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll();
+  useEffect(() => () => window.clearTimeout(closeTimer.current), []);
 
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  const handlePointerEnter = (event: PointerEvent) => {
+    if (event.pointerType !== "mouse") return;
+    window.clearTimeout(closeTimer.current);
+    onOpenChange(true);
+  };
 
-  useEffect(() => {
-    if (!mobileOpen) return;
+  const handlePointerLeave = (event: PointerEvent) => {
+    if (event.pointerType !== "mouse") return;
+    closeTimer.current = window.setTimeout(
+      () => onOpenChange(false),
+      HOVER_CLOSE_DELAY_MS
+    );
+  };
 
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMobileOpen(false);
-    };
+  const handleFocus = (event: FocusEvent) => {
+    // El clic también da foco: solo el teclado debe abrir por esta vía.
+    if (restoringFocus.current) return;
+    if (event.target.matches(":focus-visible")) onOpenChange(true);
+  };
 
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [mobileOpen]);
+  const handleBlur = (event: FocusEvent) => {
+    if (!event.currentTarget.contains(event.relatedTarget)) onOpenChange(false);
+  };
+
+  const handleKeyDown = (event: KeyboardEvent) => {
+    if (event.key !== "Escape" || !open) return;
+    restoringFocus.current = true;
+    triggerRef.current?.focus();
+    restoringFocus.current = false;
+    onOpenChange(false);
+  };
 
   return (
-    <nav
-      className={cn(
-        "fixed inset-x-0 top-0 z-50 border-b backdrop-blur-xl transition-[background-color,border-color,box-shadow,backdrop-filter] duration-500",
-        isSolid
-          ? "border-white/15 bg-brand-primary/95 shadow-[0_14px_38px_-24px_rgb(0_0_0/0.65)]"
-          : "border-white/20 bg-background/45 shadow-[0_8px_28px_-24px_rgb(0_0_0/0.45)]"
-      )}
-      aria-label="Navegación principal"
+    <li
+      className={styles.group}
+      style={{ "--item": index } as CSSProperties}
+      data-open={open ? "" : undefined}
+      onPointerEnter={handlePointerEnter}
+      onPointerLeave={handlePointerLeave}
+      onFocus={handleFocus}
+      onBlur={handleBlur}
+      onKeyDown={handleKeyDown}
     >
-      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <Link
-          href="/"
-          className="group -ml-1 inline-flex rounded-lg transition-[filter,transform] duration-300 hover:-translate-y-0.5 hover:drop-shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transform-none"
-          aria-label={`${site.name}, ir al inicio`}
-          onClick={() => setMobileOpen(false)}
-        >
-          <span
-            className="relative block h-14 w-40 shrink-0 sm:w-44"
-            aria-hidden="true"
-          >
-            <span
-              className={cn(
-                "pointer-events-none absolute inset-0 transition-opacity duration-300",
-                isSolid ? "opacity-0" : "opacity-100"
-              )}
-            >
-              <BrandLogo logo={site.logo} priority />
-            </span>
-            <span
-              className={cn(
-                "pointer-events-none absolute inset-0 transition-opacity duration-300",
-                isSolid ? "opacity-100" : "opacity-0"
-              )}
-            >
-              <BrandLogo logo={site.chromeLogo} priority />
-            </span>
-          </span>
-        </Link>
-
-        <div className="hidden h-20 items-center gap-0.5 xl:flex">
-          {site.navigation.map((item) => {
-            const active = isNavigationItemActive(item, pathname);
-            const hasChildren = Boolean(item.children?.length);
-
-            return (
-              <div
-                key={item.href}
-                className="group relative flex h-20 items-center"
-                onMouseEnter={() =>
-                  setDismissedHref((current) =>
-                    current === item.href ? null : current
-                  )
-                }
-                onFocus={() =>
-                  setDismissedHref((current) =>
-                    current === item.href ? null : current
-                  )
-                }
-              >
-                <Link
-                  href={item.href}
-                  aria-current={pathname === item.href ? "page" : undefined}
-                  aria-haspopup={hasChildren ? "menu" : undefined}
-                  className={cn(
-                    "relative flex items-center gap-1 rounded-lg px-2.5 py-2 text-[0.8rem] font-semibold transition-[background-color,color,transform] duration-200 hover:-translate-y-px motion-reduce:transform-none",
-                    isSolid
-                      ? active
-                        ? "bg-white/15 text-white"
-                        : "text-white/85 hover:bg-white/10 hover:text-white"
-                      : active
-                        ? "bg-primary/10 text-primary"
-                        : "text-foreground/80 hover:bg-background/70 hover:text-foreground"
-                  )}
-                >
-                  {item.label}
-                  {hasChildren && (
-                    <ChevronDown
-                      className="h-3.5 w-3.5 transition-transform duration-200 group-hover:rotate-180 group-focus-within:rotate-180"
-                      aria-hidden="true"
-                    />
-                  )}
-                  {active && (
-                    <span
-                      className={cn(
-                        "absolute inset-x-2.5 -bottom-0.5 h-0.5 rounded-full",
-                        isSolid ? "bg-white" : "bg-primary"
-                      )}
-                      aria-hidden="true"
-                    />
-                  )}
-                </Link>
-
-                {item.children && item.children.length > 0 && (
-                  <div
-                    className={cn(
-                      "invisible pointer-events-none absolute right-0 top-full w-72 opacity-0 transition-[opacity,visibility] duration-200 group-hover:visible group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:visible group-focus-within:pointer-events-auto group-focus-within:opacity-100 motion-reduce:transition-none",
-                      dismissedHref === item.href &&
-                        "invisible! pointer-events-none! opacity-0!"
-                    )}
-                    role="menu"
-                    aria-label={`Opciones de ${item.label}`}
-                  >
-                    <div className="flex flex-col gap-1.5 overflow-hidden rounded-b-2xl border border-white/15 bg-brand-primary p-3 text-white shadow-xl">
-                      {item.children.map((child) => {
-                        const childActive = pathname === child.href;
-
-                        return (
-                          <Link
-                            key={child.href}
-                            href={child.href}
-                            role="menuitem"
-                            aria-current={childActive ? "page" : undefined}
-                            onClick={() => setDismissedHref(item.href)}
-                            className={cn(
-                              "block min-h-11 rounded-xl px-4 py-3.5 text-sm font-medium leading-snug transition-colors hover:bg-primary-foreground/15 focus-visible:bg-primary-foreground/15",
-                              childActive
-                                ? "bg-white/15 text-white"
-                                : "text-white/85"
-                            )}
-                          >
-                            {child.label}
-                          </Link>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-
-        <div className="flex items-center gap-2">
-          <ThemeToggle />
-          <button
-            type="button"
-            className={cn(
-              "flex h-9 w-9 items-center justify-center rounded-lg border transition-colors xl:hidden",
-              isSolid
-                ? "border-white/25 bg-white/10 text-white hover:bg-white/20"
-                : "border-border bg-background text-foreground hover:bg-muted"
-            )}
-            onClick={() => setMobileOpen((open) => !open)}
-            aria-label={mobileOpen ? "Cerrar menú" : "Abrir menú"}
-            aria-expanded={mobileOpen}
-            aria-controls="mobile-navigation"
-          >
-            {mobileOpen ? (
-              <X className="h-4 w-4" aria-hidden="true" />
-            ) : (
-              <Menu className="h-4 w-4" aria-hidden="true" />
-            )}
-          </button>
-        </div>
-      </div>
-
-      <div
-        id="mobile-navigation"
-        className={cn(
-          "overflow-hidden border-t bg-brand-primary text-white transition-[max-height,opacity] duration-300 xl:hidden",
-          mobileOpen
-            ? "max-h-[calc(100dvh-5rem)] overflow-y-auto border-white/20 opacity-100"
-            : "max-h-0 border-transparent opacity-0"
-        )}
-        aria-hidden={!mobileOpen}
+      <NavigationLink
+        item={item}
+        brand={brand}
+        pathname={pathname}
+        onSelect={() => onOpenChange(false)}
+      />
+      <button
+        ref={triggerRef}
+        type="button"
+        className={styles.groupTrigger}
+        aria-expanded={open}
+        aria-controls={panelId}
+        aria-label={`Opciones de ${item.label}`}
+        onPointerDown={(event) => {
+          pointerType.current = event.pointerType;
+        }}
+        onClick={(event) => {
+          // Con ratón el panel ya está abierto por el paso del cursor: el clic
+          // lo deja abierto en vez de cerrarlo en la cara del visitante.
+          const isMouse = event.detail > 0 && pointerType.current === "mouse";
+          onOpenChange(isMouse ? true : !open);
+        }}
       >
-        <div className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-4 sm:px-6">
-          {site.navigation.map((item) => {
-            const active = isNavigationItemActive(item, pathname);
+        <ChevronDown aria-hidden="true" />
+      </button>
 
-            return (
-              <div key={item.href}>
-                <Link
-                  href={item.href}
-                  aria-current={pathname === item.href ? "page" : undefined}
-                  tabIndex={mobileOpen ? undefined : -1}
-                  onClick={() => setMobileOpen(false)}
-                  className={cn(
-                    "block rounded-lg px-4 py-3 text-sm font-semibold transition-colors",
-                    active
-                      ? "bg-white/15 text-white"
-                      : "text-white/85 hover:bg-white/10 hover:text-white"
-                  )}
-                >
-                  {item.label}
-                </Link>
-
-                {item.children && item.children.length > 0 && (
-                  <div className="ml-5 mt-1 space-y-1 border-l border-white/25 pl-3">
-                    {item.children.map((child) => {
-                      const childActive = pathname === child.href;
-
-                      return (
-                        <Link
-                          key={child.href}
-                          href={child.href}
-                          aria-current={childActive ? "page" : undefined}
-                          tabIndex={mobileOpen ? undefined : -1}
-                          onClick={() => setMobileOpen(false)}
-                          className={cn(
-                            "block rounded-lg px-4 py-2.5 text-sm transition-colors",
-                            childActive
-                              ? "bg-white/15 font-semibold text-white"
-                              : "text-white/80 hover:bg-white/10 hover:text-white"
-                          )}
-                        >
-                          {child.label}
-                        </Link>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </div>
-    </nav>
+      <ul id={panelId} className={styles.panel}>
+        {item.children?.map((child) => (
+          <li key={child.href}>
+            <Link
+              href={child.href}
+              aria-current={pathname === child.href ? "page" : undefined}
+              className={styles.panelLink}
+              onClick={() => onOpenChange(false)}
+            >
+              {child.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </li>
   );
 }

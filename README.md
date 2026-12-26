@@ -58,25 +58,27 @@ apps/
   la-nieve/
     public/               # logo e imágenes exclusivos
     src/app/              # layout y rutas de La Nieve
+    src/components/       # escenas propias de La Nieve
     src/site.config.ts    # identidad, metadata y textos
   unimarka/
     public/               # logo e imágenes exclusivos
     src/app/              # layout y rutas de Unimarka
+    src/components/       # escenas propias de Unimarka
     src/site.config.ts    # identidad, metadata y textos
 packages/
   site-kit/
     src/assets/           # hero y fotografías de valores compartidos
     src/components/       # navegación, footer y UI compartida
     src/config/           # tipos, navegación y contenido corporativo común
-    src/hooks/            # GSAP, Lenis, glow, tilt y scroll
+    src/hooks/            # GSAP, glow, tilt, scroll y encabezado
     src/pages/            # plantillas de cada página
     src/styles/           # Tailwind y tokens de ambas marcas
 scripts/
   dev.mjs                 # orquestador de los dos servidores
-assets/                   # fuentes de marca y documentos originales
+assets/                   # fuentes de marca, documentos originales y la caja 3D
 ```
 
-La implementación compartida vive en `@corporativo/site-kit`; las rutas de cada app son entradas delgadas que inyectan su propia configuración.
+La implementación compartida vive en `@corporativo/site-kit`; las rutas de cada app son entradas delgadas que inyectan su propia configuración y sus escenas.
 
 ## Navegación y rutas
 
@@ -111,13 +113,15 @@ Las rutas anteriores se conservan como redirecciones para no romper enlaces exis
 La portada compartida se organiza en este orden:
 
 1. Hero, basado en el bloque `Together` suministrado. Las dos apps importan la misma imagen física desde `packages/site-kit/src/assets/hero/together-store.png`.
-2. Aliados (`Brands`), con los logotipos locales configurados por marca: 16 de `MarcasNV` para La Nieve y 12 de `MarcasUK` para Unimarka. El carrusel se pausa con hover, continúa desde el mismo punto y respeta `prefers-reduced-motion`.
-3. Estadísticas de ejemplo.
-4. Mapa interactivo de cobertura con departamentos demo.
-5. Canales de clientes.
+2. Entrega, solo en La Nieve: la caja de la foto sale de la portada, gira y se abre en 3D.
+3. Aliados, con los logotipos configurados por marca y las piezas de cada uno.
+4. Mapa de cobertura: departamentos, ciudades con bodega y sus fotos.
+5. Clientes: una foto, una frase y un botón de WhatsApp por tipo de negocio.
 6. Tecnología e innovación continua.
 
-Las cifras, departamentos y pilares incluidos como demostración deben permanecer identificados como tales y ser sustituidos o validados antes de publicar el sitio. La misión, la visión y los cinco valores suministrados se mantienen literalmente en una configuración compartida; ya no se presentan como contenido demo.
+Cada marca cuenta estas secciones a su manera. La guía de las escenas —archivos, reglas, videos de Cultura y pendientes— está en [docs/escenas.md](./docs/escenas.md).
+
+Las cifras y pilares incluidos como demostración deben permanecer identificados como tales y ser sustituidos o validados antes de publicar el sitio. La misión, la visión y los cinco valores suministrados se mantienen literalmente en una configuración compartida; ya no se presentan como contenido demo.
 
 ## Imágenes
 
@@ -152,7 +156,7 @@ apps/unimarka/public/images/cultura-unimarka.png
 
 Estas piezas son provisionales y no incorporan logotipos, empaques identificables ni afirmaciones corporativas.
 
-Los logotipos reales del carrusel y la página de aliados se publican por aplicación, sin mezclar marcas:
+Los logotipos del inicio y de la página de aliados se publican por aplicación, sin mezclar marcas:
 
 ```text
 apps/la-nieve/public/brands/   # 16 copias web desde assets/MarcasNV

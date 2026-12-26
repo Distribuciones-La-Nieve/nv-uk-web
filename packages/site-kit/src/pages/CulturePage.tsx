@@ -1,14 +1,31 @@
+import type { ComponentType } from "react";
 import Image from "next/image";
+import { CULTURE_TIPS, type CultureTip } from "../config/cultureTips";
 import type { SiteConfig } from "../config/types";
 import { CulturePhotoHero } from "../components/CulturePhotoHero";
-import { CultureTopics } from "../components/CultureTopics";
+import { CultureTips } from "../components/CultureTips";
 import { RevealGroup } from "../components/RevealGroup";
+import { cn } from "../lib/cn";
+
+/** Un consejo que se practica en la página, en lugar de verse en video. */
+export interface HandsOnTip {
+  file: string;
+  Scene: ComponentType<Pick<CultureTip, "title" | "detail">>;
+}
 
 /**
  * Editorial route prepared for commercial tips and educational resources.
  */
-export function CulturePage({ site }: { site: SiteConfig }) {
+export function CulturePage({
+  site,
+  handsOn,
+}: {
+  site: SiteConfig;
+  handsOn?: HandsOnTip;
+}) {
   const character = site.id === "la-nieve" ? "Don Tulio" : "Doña Ceci";
+  const tips = CULTURE_TIPS[site.id];
+  const practice = tips.find((tip) => tip.file === handsOn?.file);
   const hasFeaturedImage =
     site.culture.imagePresentation === "featured-before-intro";
 
@@ -23,53 +40,53 @@ export function CulturePage({ site }: { site: SiteConfig }) {
       {hasFeaturedImage && (
         <section
           aria-label={`Collage de ${site.name}`}
-          className="bg-muted/25 px-3 py-6 sm:px-6 sm:py-10 lg:px-8 lg:py-12"
+          className="bg-muted/25 py-6 sm:py-10 lg:py-12"
         >
-          <RevealGroup className="mx-auto max-w-[100rem]">
+          <RevealGroup className="mx-auto max-w-page px-gutter">
             <figure className="overflow-hidden rounded-3xl shadow-card">
               <Image
                 src={site.culture.image.src}
                 alt={site.culture.image.alt}
                 width={site.culture.image.width}
                 height={site.culture.image.height}
-                sizes="(min-width: 1600px) 1536px, calc(100vw - 1.5rem)"
+                sizes="(min-width: 1920px) 1792px, 94vw"
                 className="h-auto w-full object-contain"
-                priority
+                loading="eager"
+                fetchPriority="high"
               />
             </figure>
           </RevealGroup>
         </section>
       )}
 
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
-        <RevealGroup className="mx-auto max-w-3xl text-center">
-          <div>
-            <span className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">
-              Contenido para crecer
-            </span>
-            <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
-              Herramientas prácticas para cada negocio
-            </h2>
-          </div>
-        </RevealGroup>
-      </section>
-
-      <section className="border-y border-border bg-muted/30 py-20 sm:py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-10 max-w-3xl">
-            <span className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">
-              Consejos de {character}
-            </span>
-            <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
-              Un buen consejo hace crecer tu negocio
-            </h2>
-            <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
-              Pasa el cursor sobre una tarjeta y deja que {character} te
+      <section aria-labelledby="tips-title">
+        <RevealGroup
+          className={cn(
+            "mx-auto max-w-page px-gutter pt-14 sm:pt-20",
+            practice && "pb-12 sm:pb-20"
+          )}
+        >
+          {/* La misma composición que abre las otras páginas (`PageIntro`). */}
+          <div className="grid items-end gap-x-16 gap-y-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+            <div>
+              <span className="section-lead">Contenido para crecer</span>
+              <h2 id="tips-title" className="section-title mt-2">
+                Herramientas prácticas para cada negocio
+              </h2>
+            </div>
+            <p className="max-w-[56ch] text-pretty text-lg leading-relaxed text-muted-foreground">
+              Un buen consejo hace crecer tu negocio. Deja que {character} te
               acompañe con una idea para poner en práctica.
             </p>
           </div>
-          <CultureTopics site={site.id} />
-        </div>
+        </RevealGroup>
+        {handsOn && practice && (
+          <handsOn.Scene title={practice.title} detail={practice.detail} />
+        )}
+        <CultureTips
+          site={site}
+          tips={tips.filter((tip) => tip !== practice)}
+        />
       </section>
     </>
   );

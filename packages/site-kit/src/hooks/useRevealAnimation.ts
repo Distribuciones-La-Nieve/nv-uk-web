@@ -20,6 +20,10 @@ export interface UseRevealAnimationOptions {
 /**
  * Reveals an element, or its direct children, when it enters the viewport.
  * Animations are scoped to this hook and disabled when reduced motion is set.
+ *
+ * Lo que ya está en pantalla cuando carga React se queda como está: esconderlo
+ * para volver a mostrarlo se veía como un parpadeo, sobre todo en teléfonos
+ * lentos.
  */
 export function useRevealAnimation<T extends HTMLElement>(
   options: UseRevealAnimationOptions = {}
@@ -43,6 +47,9 @@ export function useRevealAnimation<T extends HTMLElement>(
     const media = gsap.matchMedia();
 
     media.add("(prefers-reduced-motion: no-preference)", () => {
+      const { top, bottom } = element.getBoundingClientRect();
+      if (top < window.innerHeight && bottom > 0) return;
+
       const from: gsap.TweenVars = { opacity: 0 };
       const to: gsap.TweenVars = {
         opacity: 1,

@@ -37,7 +37,7 @@ export {
 export { CORPORATE_TECHNOLOGY } from "./config/technologyContent";
 export { LA_NIEVE_TIMELINE, UNIMARKA_TIMELINE } from "./config/timelineContent";
 export {
-  DEMO_JOBS,
+  CAREER_JOBS,
   getCareerJob,
   type CareerJob,
 } from "./config/careersContent";
@@ -70,13 +70,12 @@ export type {
   SiteValue,
 } from "./config/types";
 
-export { CompanyTimeline } from "./components/CompanyTimeline";
 export { JsonLd } from "./components/JsonLd";
 export { SiteChrome } from "./components/SiteChrome";
-export { HomePage } from "./pages/HomePage";
+export { HomePage, type HomeScenes } from "./pages/HomePage";
 export { AboutPage } from "./pages/AboutPage";
 export { AlliesPage } from "./pages/AlliesPage";
-export { CulturePage } from "./pages/CulturePage";
+export { CulturePage, type HandsOnTip } from "./pages/CulturePage";
 export { SuppliersPage } from "./pages/SuppliersPage";
 export { CareersPage } from "./pages/CareersPage";
 export { CareerApplicationPage } from "./pages/CareerApplicationPage";

@@ -4,7 +4,6 @@ import Image from "next/image";
 import type { SiteConfig, SiteIconName } from "../config/types";
 import { useRevealAnimation } from "../hooks/useRevealAnimation";
 import { cn } from "../lib/cn";
-import { SiteIcon } from "./SiteIcon";
 
 const INNOVATION_IMAGES: Record<
   SiteConfig["id"],
@@ -45,10 +44,7 @@ export function Innovation({ site }: { site: SiteConfig }) {
       />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div ref={introRef} className="mx-auto max-w-3xl text-center">
-          <span className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-4 py-2 text-sm font-bold uppercase tracking-[0.12em] text-primary">
-            <SiteIcon name="sparkles" className="h-4 w-4" />
-            {site.innovation.eyebrow}
-          </span>
+          <span className="section-lead">{site.innovation.eyebrow}</span>
           <h2
             id="home-innovation-title"
             className="mt-5 text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl lg:text-5xl"

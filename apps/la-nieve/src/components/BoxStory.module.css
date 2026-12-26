@@ -1,0 +1,334 @@
+/* Base: portada normal y, debajo, la caja abierta con los dos textos. */
+.story {
+  --backdrop: var(--la-nieve-blue);
+  --margin: var(--gutter);
+
+  position: relative;
+  background: var(--backdrop);
+}
+
+.track {
+  position: relative;
+}
+
+.stage {
+  display: grid;
+  gap: 2.5rem;
+  padding: clamp(3rem, 8vw, 6rem) var(--margin);
+  color: #fff;
+}
+
+.canvas,
+.closed {
+  display: none;
+}
+
+/* Solo aparece con teclado. */
+.skip {
+  position: absolute;
+  z-index: 3;
+  padding: 0.75rem 1.25rem;
+  background: #fff;
+  color: var(--backdrop);
+  font-weight: 700;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.skip:focus-visible {
+  position: fixed;
+  top: calc(var(--header-height) + 1rem);
+  left: 1rem;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.anchor {
+  scroll-margin-top: var(--header-height);
+}
+
+.still {
+  width: 100%;
+  height: auto;
+}
+
+.texts {
+  display: grid;
+  gap: 2.5rem;
+}
+
+.text h2 {
+  max-width: 12ch;
+  color: #fff;
+  font-size: clamp(2.1rem, 4.6vw, 4.75rem);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.text p {
+  max-width: 34ch;
+  margin-top: 1.1rem;
+  color: rgb(255 255 255 / 0.9);
+  font-size: clamp(1.0625rem, 1.25vw, 1.4rem);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.text a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-top: 0.9rem;
+  color: #fff;
+  font-size: clamp(1.0625rem, 1.2vw, 1.3rem);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.35em;
+}
+
+.text a:focus-visible {
+  outline-color: #fff;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .text a:hover {
+    text-decoration-color: var(--la-nieve-sky);
+  }
+}
+
+@media (min-width: 64rem) {
+  .stage {
+    grid-template-columns: 1fr 1.6fr;
+    align-items: center;
+  }
+
+  .still {
+    order: 1;
+  }
+}
+
+/* Con recorrido: el escenario espera quieto detrás de la portada. Todo mide lo
+   mismo desde el primer pintado, haya llegado o no el 3D: por eso puede entrar en
+   cualquier momento sin que la página salte. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .story {
+    /* Altos de pantalla del recorrido: los suma `BoxStory.tsx`. */
+    --length: 2.9;
+  }
+
+  .story:not([data-mode="static"]) .cover {
+    position: relative;
+    z-index: 2;
+  }
+
+  .story:not([data-mode="static"]) .cover > :global(#hero) {
+    min-height: 100svh;
+  }
+
+  .story:not([data-mode="static"]) .track {
+    height: calc(100lvh + var(--length) * 100svh);
+    margin-top: -100svh;
+  }
+
+  .story:not([data-mode="static"]) .stage {
+    position: sticky;
+    top: 0;
+    display: block;
+    height: 100lvh;
+    padding: 0;
+    overflow: clip;
+    /* El resplandor se apaga antes del borde de abajo: si no, se nota un escalón
+       donde empiezan los aliados, que son del mismo azul. */
+    background:
+      linear-gradient(transparent 60%, var(--backdrop)),
+      radial-gradient(
+        var(--glow, 95% 52% at 50% 64%),
+        color-mix(in oklab, var(--backdrop), #6d8ce6 26%),
+        var(--backdrop) 78%
+      );
+  }
+
+  /* Los textos siguen en la página para lectores de pantalla y teclado. */
+  .story:not([data-mode="static"]) .text {
+    position: absolute;
+    top: calc(var(--header-height) + clamp(1.25rem, 3.5svh, 2.5rem));
+    right: var(--margin);
+    left: var(--margin);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(1.5rem);
+    transition:
+      opacity 180ms ease,
+      transform 180ms ease;
+  }
+
+  .story:not([data-mode="static"]) .text[data-active],
+  .story:not([data-mode]) .text:first-child {
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+    /* Espera a que el otro se vaya: al bajar muy rápido no se enciman. */
+    transition:
+      opacity 420ms var(--ease-out-strong) 120ms,
+      transform 720ms var(--ease-out-strong) 120ms;
+  }
+
+  /* Mientras llega el 3D: la caja en imagen, en el mismo sitio en que él la
+     dibuja. Cada una se pide un poco antes de necesitarla, todavía sin verse. */
+  .story:not([data-mode="static"]) .still {
+    position: absolute;
+    top: var(--y);
+    left: var(--x);
+    display: none;
+    width: var(--w);
+    max-width: none;
+    opacity: 0;
+    transform: translate(-50%, -50%);
+    transition: opacity 240ms ease;
+  }
+
+  .story:is([data-near-start], [data-still]) .closed,
+  .story[data-near-end] .open {
+    display: block;
+  }
+
+  .story[data-still="closed"] .closed[data-loaded],
+  .story[data-still="open"] .open {
+    opacity: 1;
+  }
+
+  .story:is([data-mode="late"], [data-mode="live"]) .canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* El 3D aparece encima de la imagen; ella se va cuando ya no se ve. */
+  .story[data-mode="late"] .canvas {
+    animation: relieve 280ms ease;
+  }
+
+  @keyframes relieve {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* Si hay productos que entregar, el lienzo no sube con el escenario: en él viajan
+     hasta la vitrina, que viene debajo. Va fijo desde el principio porque cambiarlo
+     al final contaría como un salto de contenido. */
+  .story[data-delivers] .canvas {
+    position: fixed;
+    height: 100lvh;
+    pointer-events: none;
+  }
+
+  .story[data-handoff] .stage {
+    z-index: 3;
+  }
+
+  .story[data-delivered] .canvas {
+    visibility: hidden;
+  }
+
+  /* La portada se queda fija mientras se retira. Si es más alta que la pantalla,
+     se lee entera antes. */
+  .story[data-mode="live"] .cover {
+    position: sticky;
+    top: calc(-1 * var(--overflow, 0px));
+  }
+
+  /* Se preparan de antemano las tres capas que se mueven, y solo mientras están. */
+  .story[data-mode="live"]
+    .cover:not([data-outside])
+    :global(#hero)
+    > :is(div:first-child, ul),
+  .story[data-mode="live"]
+    .cover:not([data-outside])
+    :global(#hero)
+    > div:first-child
+    > div:last-child {
+    will-change: transform;
+  }
+
+  /* Texto arriba y caja debajo. En pantallas bajas se aprieta un poco para dejarle
+     sitio, en svh: no cambian cuando se esconde la barra del navegador. */
+  @media not all and (min-width: 40rem) and (orientation: landscape) {
+    .story:not([data-mode="static"]) .text h2 {
+      font-size: min(clamp(2.1rem, 6.6vw, 4.75rem), max(1.75rem, 5.2svh));
+    }
+
+    .story:not([data-mode="static"]) .text p {
+      margin-top: min(1.1rem, max(0.65rem, 2.4svh));
+      font-size: min(clamp(1.0625rem, 2.4vw, 1.4rem), max(1rem, 2.6svh));
+    }
+
+    .story:not([data-mode="static"]) .text a {
+      margin-top: min(0.9rem, max(0.25rem, 1.8svh));
+    }
+  }
+}
+
+/* Durante el retiro, la foto la pinta el lienzo y la portada solo tapa. */
+.cover[data-retreat] {
+  pointer-events: none;
+}
+
+.cover[data-retreat] :global(#hero) {
+  overflow: clip;
+  background: none;
+}
+
+/* El azul sigue por debajo de la franja blanca, para cubrir al bajar ella. */
+.cover[data-retreat] :global(#hero) > div:first-child {
+  margin-bottom: calc(-1 * var(--strip, 0px));
+  background: linear-gradient(transparent var(--photo-height), var(--field) 0);
+  overflow: visible;
+}
+
+.cover[data-retreat] :global(#hero) > div:first-child > div:last-child {
+  margin-bottom: var(--strip, 0px);
+}
+
+.cover[data-retreat] :global(#hero) > div:first-child > div:first-child {
+  opacity: 0;
+}
+
+.cover[data-retreat] :global(#hero) > ul {
+  position: relative;
+  background: var(--background);
+}
+
+.cover[data-outside] {
+  opacity: 0;
+}
+
+@media (min-width: 40rem) and (orientation: landscape) {
+  .cover[data-retreat] :global(#hero) > div:first-child {
+    background: linear-gradient(90deg, var(--field) 18.5%, transparent 0);
+  }
+
+  .story {
+    --length: 3.3;
+    --glow: 62% 80% at 66% 52%;
+  }
+}
+
+@media (min-width: 40rem) and (orientation: landscape) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .story:not([data-mode="static"]) .text {
+    top: calc(50svh + var(--header-height) / 2);
+    right: auto;
+    width: 34vw;
+    transform: translateY(calc(-50% + 1.5rem));
+  }
+
+  .story:not([data-mode="static"]) .text[data-active],
+  .story:not([data-mode]) .text:first-child {
+    transform: translateY(-50%);
+  }
+}

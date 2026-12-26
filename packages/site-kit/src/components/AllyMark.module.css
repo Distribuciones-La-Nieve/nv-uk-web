@@ -1,0 +1,15 @@
+.logo {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--ink-ratio);
+}
+
+.logo img {
+  position: absolute;
+  top: calc(var(--ink-y) / var(--ink-height) * -100%);
+  left: calc(var(--ink-x) / var(--ink-width) * -100%);
+  width: calc(100% / var(--ink-width));
+  max-width: none;
+  height: calc(100% / var(--ink-height));
+}

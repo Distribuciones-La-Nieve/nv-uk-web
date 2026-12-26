@@ -1,0 +1,578 @@
+/* Aliados: el azul de la historia sigue a la derecha con la pieza del aliado
+   elegido, y una hoja clara entra por la izquierda con todos los logos. */
+.section {
+  --margin: var(--gutter);
+  --backdrop: var(--la-nieve-blue);
+  --paper: var(--surface);
+  --cell-height: clamp(4.75rem, 22vw, 6.5rem);
+  --edge: polygon(
+    0% 0%,
+    93.8% 0%,
+    94.5% 3.8%,
+    95.2% 7.7%,
+    95.7% 11.5%,
+    96.1% 15.4%,
+    96.3% 19.2%,
+    96.4% 23.1%,
+    96.3% 26.9%,
+    96% 30.8%,
+    95.5% 34.6%,
+    94.8% 38.5%,
+    94% 42.3%,
+    93.1% 46.2%,
+    92.1% 50%,
+    91% 53.8%,
+    89.9% 57.7%,
+    88.8% 61.5%,
+    87.8% 65.4%,
+    86.8% 69.2%,
+    85.9% 73.1%,
+    85.1% 76.9%,
+    84.5% 80.8%,
+    84.1% 84.6%,
+    83.8% 88.5%,
+    83.7% 92.3%,
+    83.8% 96.2%,
+    84.1% 100%,
+    0% 100%
+  );
+
+  position: relative;
+  /* Sube un píxel sobre la historia: en pantallas de densidad fraccionaria
+     asomaba el fondo de la página entre los dos azules. */
+  margin-top: -1px;
+  padding-top: 1px;
+  /* Azul detrás del título y papel detrás de los logos; la vitrina tapa el cambio. */
+  background: linear-gradient(var(--backdrop) 30%, var(--paper) 0);
+}
+
+:global(.dark) .section {
+  --paper: #eaf0f6;
+}
+
+.sheet {
+  display: none;
+}
+
+.sky {
+  fill: var(--la-nieve-sky);
+}
+
+.paper {
+  fill: var(--paper);
+}
+
+.title {
+  max-width: 11em;
+  padding: 2.75rem var(--margin) 1.5rem;
+  color: #fff;
+  font-size: clamp(2.1rem, min(9vw, 9svh), 3.5rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+
+/* --- La pieza del aliado --- */
+/* Fija, es una capa aparte que el navegador a veces redondea un píxel de más y
+   lo llena con este fondo: con el azul se veía una línea debajo de la ola. Por
+   eso es el del papel. El azul va detrás y termina dentro de la ola: así tampoco
+   asoma el papel donde se juntan la foto, el texto y la ola. */
+.showcase {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--paper);
+}
+
+.showcase::before {
+  position: absolute;
+  inset: 0 0 0.75rem;
+  z-index: -1;
+  content: "";
+  background: var(--backdrop);
+}
+
+.viewport {
+  position: relative;
+  aspect-ratio: 1.88;
+  overflow: clip;
+  isolation: isolate;
+  container-type: inline-size;
+  background: var(--backdrop);
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+}
+
+.wave,
+.foam {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 125%;
+}
+
+.lens {
+  width: 100cqw;
+  height: 100%;
+}
+
+.lens img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 22%;
+}
+
+.logoOnly {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding-inline: 27%;
+  background: #fff;
+}
+
+.foam {
+  display: none;
+  background: var(--la-nieve-sky);
+  clip-path: var(--edge);
+}
+
+/* La ola entra desde el muro y descubre la foto, que no se mueve de sitio:
+   lo que avanza el recorte lo retrocede su contenido. */
+.layer[data-entering] .foam {
+  display: block;
+  animation: advance-foam 950ms cubic-bezier(0.62, 0.04, 0.26, 1) both;
+  animation-play-state: var(--playback);
+}
+
+.layer[data-entering] .wave {
+  clip-path: var(--edge);
+  animation: advance 950ms cubic-bezier(0.62, 0.04, 0.26, 1) both;
+  animation-play-state: var(--playback);
+}
+
+.layer[data-entering] .lens {
+  animation: recede 950ms cubic-bezier(0.62, 0.04, 0.26, 1) both;
+  animation-play-state: var(--playback);
+}
+
+/* La caja entrega los dos primeros productos (BoxStory pone `data-arrival`):
+   mientras vuelan no hay foto; al posarse aparecen ellos y la ola trae el resto.
+   El recorte sale de colgate-palmolive.png y coincide con vuelo.js. */
+.delivered {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 22%;
+  visibility: hidden;
+  clip-path: polygon(
+    45.05% 58.32%,
+    45.31% 56.73%,
+    45.9% 55.62%,
+    46.88% 55.13%,
+    67.45% 55.26%,
+    68.36% 55.75%,
+    68.88% 56.97%,
+    69.08% 58.81%,
+    69.14% 83.65%,
+    76.3% 84.02%,
+    77.54% 85.12%,
+    77.6% 98.22%,
+    77.34% 98.65%,
+    43.88% 98.65%,
+    43.68% 98.22%,
+    43.68% 85.12%,
+    45.05% 84.02%,
+    44.99% 83.29%,
+    44.95% 67.86%
+  );
+}
+
+.viewport[data-arrival="landed"] .delivered {
+  visibility: visible;
+}
+
+.viewport[data-arrival] .layer[data-awaits] > :is(.wave, .foam) {
+  display: block;
+  clip-path: var(--edge);
+}
+
+.viewport:is([data-arrival="leaving"], [data-arrival="flying"])
+  .layer[data-awaits]
+  > .wave {
+  transform: translate3d(-126cqw, 0, 0);
+}
+
+.viewport:is([data-arrival="leaving"], [data-arrival="flying"])
+  .layer[data-awaits]
+  > .foam {
+  transform: translate3d(-122cqw, 0, 0);
+}
+
+.viewport:is([data-arrival="leaving"], [data-arrival="flying"])
+  .layer[data-awaits]
+  .lens {
+  transform: translate3d(126cqw, 0, 0);
+}
+
+.viewport[data-arrival="landed"] .layer[data-awaits] > .foam {
+  transform: translate3d(8cqw, 0, 0);
+}
+
+.viewport[data-arrival] .layer[data-awaits] > :is(.wave, .foam),
+.viewport[data-arrival] .layer[data-awaits] .lens {
+  transition: transform 240ms ease-out;
+}
+
+.viewport[data-arrival="landed"] .layer[data-awaits] > :is(.wave, .foam),
+.viewport[data-arrival="landed"] .layer[data-awaits] .lens {
+  transition: transform 1100ms cubic-bezier(0.62, 0.04, 0.26, 1);
+}
+
+/* Con el título encima de la foto, los productos lo cruzan: aparece cuando pasaron. */
+@media not all and (min-width: 60rem) and (orientation: landscape) {
+  .title {
+    transition: opacity 320ms ease;
+  }
+
+  .section:has([data-arrival="leaving"]) .title {
+    opacity: 0;
+    transition-duration: 120ms;
+  }
+}
+
+/* Lleva la cuenta: cuando termina, las capas de abajo ya no hacen falta. */
+.layer[data-entering] {
+  animation: tally 950ms linear both;
+  animation-play-state: var(--playback);
+}
+
+.layer {
+  --playback: paused;
+}
+
+.layer[data-ready] {
+  --playback: running;
+}
+
+@keyframes advance {
+  from {
+    transform: translate3d(-126cqw, 0, 0);
+  }
+}
+
+@keyframes advance-foam {
+  from {
+    transform: translate3d(-118cqw, 0, 0);
+  }
+
+  to {
+    transform: translate3d(8cqw, 0, 0);
+  }
+}
+
+@keyframes recede {
+  from {
+    transform: translate3d(126cqw, 0, 0);
+  }
+}
+
+@keyframes tally {
+  from {
+    outline-color: transparent;
+  }
+}
+
+.detail {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.25rem 1rem;
+  align-items: center;
+  min-height: 8.25rem;
+  padding: 0.9rem var(--margin) 0;
+  align-content: start;
+}
+
+.note {
+  display: contents;
+}
+
+.note h3 {
+  color: #fff;
+  font-size: clamp(1.4rem, min(6vw, 6svh), 1.9rem);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.note p {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  max-width: 32em;
+  color: rgb(255 255 255 / 0.92);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.curve {
+  display: block;
+  width: 100%;
+  height: 3rem;
+  margin-bottom: -1px;
+  overflow: visible;
+}
+
+/* --- El muro de logos --- */
+.hint {
+  padding: 1.25rem var(--margin) 0;
+  color: var(--la-nieve-navy);
+  font-size: 1.0625rem;
+  line-height: 1.45;
+}
+
+/* Todos los logos ocupan la misma superficie: la importancia la da el orden, no
+   el tamaño. */
+.wall {
+  --columns: 3;
+
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--columns), 1fr);
+  grid-auto-rows: var(--cell-height);
+  padding: 0.75rem var(--margin) 2.5rem;
+}
+
+.button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+.button:focus-visible {
+  outline: 3px solid var(--backdrop);
+  outline-offset: -3px;
+}
+
+.logo {
+  display: block;
+  width: calc(var(--logo) * var(--cell-height) * 0.7);
+  max-width: 84%;
+  transition: transform 220ms var(--ease-out-strong);
+}
+
+.button:active .logo {
+  transform: scale(0.96);
+}
+
+.allLink {
+  display: grid;
+  place-content: center;
+  width: 100%;
+  height: 100%;
+  padding-inline: 0.5rem;
+  color: var(--la-nieve-blue);
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+}
+
+/* La marca del elegido se desliza de un logo a otro. */
+.marker {
+  --x: var(--column);
+  --y: var(--row);
+
+  position: absolute;
+  top: 0.75rem;
+  left: var(--margin);
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  width: calc((100% - 2 * var(--margin)) / var(--columns));
+  height: var(--cell-height);
+  pointer-events: none;
+  transform: translate(calc(var(--x) * 100%), calc(var(--y) * 100%));
+  transition: transform 480ms var(--ease-in-out-strong);
+}
+
+.marker svg {
+  width: 3.75rem;
+  height: 0.6rem;
+  fill: var(--la-nieve-sky);
+}
+
+@media (min-width: 40rem) {
+  .wall {
+    --cell-height: 7rem;
+    --columns: 5;
+  }
+
+  .marker {
+    --x: var(--wide-column);
+    --y: var(--wide-row);
+  }
+
+  .note p {
+    font-size: 1.125rem;
+  }
+}
+
+@media (max-height: 34rem) and (max-width: 59.99rem) {
+  .showcase {
+    position: relative;
+  }
+}
+
+@media (min-width: 60rem) and (orientation: landscape) {
+  .section {
+    --cell-height: clamp(4.25rem, 10.4svh, 6.75rem);
+    --top: clamp(5.5rem, 15svh, 9.5rem);
+    --photo: 96svh;
+
+    display: grid;
+    grid-template-rows: auto auto auto 1fr;
+    grid-template-columns: 36.5% 1fr;
+    column-gap: 13.5%;
+    padding: var(--top) 0 0;
+    background: var(--backdrop);
+  }
+
+  .sheet {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: calc(100% + 1px);
+  }
+
+  .title {
+    position: relative;
+    grid-row: 1;
+    grid-column: 1;
+    max-width: none;
+    padding: 0 0 clamp(0.5rem, 1.4svh, 0.9rem) var(--margin);
+    color: var(--la-nieve-navy);
+    font-size: clamp(1.9rem, min(3vw, 5.6svh), 3.4rem);
+  }
+
+  /* La curva cruza bajo el texto al 80 % del alto de la sección. Contando desde
+     arriba, la pieza y su texto son cuatro partes y se deja libre una quinta: así
+     queda siempre por debajo, tenga el texto los renglones que tenga. */
+  .showcase {
+    position: relative;
+    top: auto;
+    display: grid;
+    grid-template-rows: 4fr 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    grid-row: 1 / -1;
+    grid-column: 2;
+    align-self: start;
+    margin-top: calc(-1 * var(--top));
+    background: none;
+  }
+
+  .piece {
+    padding: calc(var(--top) + 1svh) 0 0.75rem;
+  }
+
+  .showcase::before {
+    content: none;
+  }
+
+  .viewport {
+    width: min(100%, var(--photo));
+    margin-left: auto;
+  }
+
+  /* En ventanas bajas la pieza se angosta y el texto empieza donde empieza ella. */
+  .detail {
+    min-height: 7rem;
+    padding: clamp(1rem, 2.8svh, 1.6rem) var(--margin) 0
+      max(9%, 100% - var(--photo));
+  }
+
+  .viewport[data-arrival] {
+    background: none;
+  }
+
+  .note h3 {
+    font-size: clamp(1.6rem, min(2.3vw, 4.3svh), 2.6rem);
+  }
+
+  .note p {
+    font-size: clamp(1.0625rem, 1.3vw, 1.45rem);
+  }
+
+  .curve {
+    display: none;
+  }
+
+  .hint {
+    position: relative;
+    grid-row: 2;
+    grid-column: 1;
+    padding: 0 0 clamp(0.4rem, 1.4svh, 1rem) var(--margin);
+    font-size: clamp(1.0625rem, 1.2vw, 1.3rem);
+  }
+
+  .wall {
+    --cell-height: inherit;
+    --columns: 3;
+
+    grid-row: 3;
+    grid-column: 1;
+    padding: 0 0 clamp(4.5rem, 12svh, 7.5rem) var(--margin);
+  }
+
+  .marker {
+    --x: var(--column);
+    --y: var(--row);
+
+    top: 0;
+    width: calc((100% - var(--margin)) / var(--columns));
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .button:hover .logo {
+    transform: translateY(-3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer[data-entering] .foam {
+    display: none;
+  }
+
+  .layer[data-entering] .wave,
+  .layer[data-entering] .lens {
+    clip-path: none;
+    animation: none;
+  }
+
+  .layer[data-entering] {
+    animation: appear 220ms ease both;
+    animation-play-state: var(--playback);
+  }
+
+  .logo,
+  .marker {
+    transition: none;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}

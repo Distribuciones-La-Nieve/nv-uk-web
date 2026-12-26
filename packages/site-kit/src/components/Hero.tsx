@@ -1,115 +1,146 @@
-"use client";
-
+import type { CSSProperties } from "react";
 import Image from "next/image";
+import { SUPPLIER_ACTION, getCustomerAction } from "../config/contactActions";
 import type { SiteConfig } from "../config/types";
-import { useGlowTracking } from "../hooks/useGlowTracking";
-import { useRevealAnimation } from "../hooks/useRevealAnimation";
-import { cn } from "../lib/cn";
+import { ActionLink } from "./ActionLink";
+import styles from "./Hero.module.css";
 import { SiteIcon } from "./SiteIcon";
+import { UnimarkaBubbles } from "./UnimarkaBubbles";
 
 /**
- * Primary home hero. It preserves the supplied Together composition while
- * giving the block a semantic, reusable name for both corporate sites. The
- * hero is fully static on scroll; only the entrance reveal (on first view)
- * and the pointer-follow glow are animated.
+ * Portada: el azul de la marca recorta la única foto, y sobre él van el título
+ * y las dos acciones que busca un visitante, hacerse cliente o proveedor. En La
+ * Nieve el corte es una curva de su logotipo; en Unimarka, el círculo de la U
+ * con sus burbujas.
+ *
+ * El título aparece por líneas y la foto se asienta con animaciones CSS que
+ * corren desde el primer pintado, sin esperar a JavaScript. El encuadre de la
+ * foto depende de la marca y de la forma de la pantalla: está en
+ * `Hero.module.css`.
  */
 export function Hero({ site }: { site: SiteConfig }) {
-  const textRef = useRevealAnimation<HTMLDivElement>({
-    type: "fadeRight",
-    stagger: 0.1,
-    triggerStart: "top 92%",
-  });
-  const imageRef = useRevealAnimation<HTMLDivElement>({
-    type: "fadeLeft",
-    triggerStart: "top 92%",
-  });
-  const glowRef = useGlowTracking<HTMLDivElement>({
-    intensity: 0.1,
-    size: 700,
-  });
+  const { home } = site;
+  const { image } = home;
+  const customerAction = getCustomerAction(site);
+  const titleLines = home.titleLines ?? [home.title];
+  const isUnimarka = site.id === "unimarka";
+  // La foto cubre su espacio: si es más apaisada que él, manda el alto. Va en
+  // `vh` y no en `svh`: con `svh`, Chrome pedía en celulares la versión de
+  // computador y después la correcta. Los `33rem` son los `29rem` de la hoja de
+  // estilos más la barra del navegador.
+  const ratio = image.width / image.height;
+  const wideSize = `max(${isUnimarka ? 74 : 58}vw, ${Math.round(84 * ratio)}vh)`;
+  const tabletSize = `${Math.max(100, Math.round(62 * ratio))}vw`;
+  const phoneSize = `max(100vw, min(${Math.round(38 * ratio)}vh, ${Math.round(100 * ratio)}vh - ${Math.round(33 * ratio)}rem))`;
+  const sizes = [
+    `(min-width: 40rem) and (orientation: landscape) ${wideSize}`,
+    `(min-width: 40rem) ${tabletSize}`,
+    // En celulares de triple resolución basta con el doble: no se nota y la
+    // portada aparece antes.
+    `(min-resolution: 2.5dppx) calc(${phoneSize} * 0.67)`,
+    phoneSize,
+  ].join(", ");
 
   return (
     <section
       id="hero"
       aria-labelledby="home-hero-title"
-      className="relative min-h-[100svh] overflow-hidden px-4 pb-20 pt-32 sm:px-6 lg:px-8 lg:pb-24 lg:pt-28"
+      className={styles.hero}
     >
-      <div className="mesh-gradient absolute inset-0" aria-hidden="true" />
-      <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
-        <div className="absolute -left-36 top-1/4 h-96 w-96 rounded-full bg-primary/15 blur-3xl" />
-        <div className="absolute -right-32 bottom-1/4 h-80 w-80 rounded-full bg-secondary/15 blur-3xl" />
-      </div>
-      <div
-        ref={glowRef}
-        className="pointer-events-none absolute inset-0"
-        aria-hidden="true"
-      />
+      <div className={styles.stage}>
+        <div className={styles.photo}>
+          <Image
+            src={image.src}
+            alt={image.alt}
+            fill
+            loading="eager"
+            fetchPriority="high"
+            sizes={sizes}
+          />
+        </div>
 
-      <div className="relative mx-auto grid min-h-[calc(100svh-11rem)] max-w-7xl gap-14 lg:grid-cols-2 lg:items-center">
-        <div ref={imageRef} className="relative order-2 lg:order-1">
-          <div
-            className={cn(
-              "relative aspect-square overflow-hidden rounded-3xl border border-primary/20 shadow-2xl shadow-primary/15",
-              site.home.image.treatment === "character" &&
-                "bg-gradient-to-br from-primary/15 via-background to-secondary/20"
+        {isUnimarka ? (
+          <span className={styles.disc} aria-hidden="true">
+            <UnimarkaBubbles className={styles.bubbles} />
+          </span>
+        ) : (
+          <>
+            <svg
+              className={styles.curveSide}
+              viewBox="0 0 100 100"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <path
+                className={styles.curveEdge}
+                d="M30 0H36C30 34 35 74 63 100H44C24 78 22 36 30 0Z"
+              />
+              <path
+                className={styles.curveField}
+                d="M0 0H36C27.5 36 30 78 50 100H0Z"
+              />
+            </svg>
+            <svg
+              className={styles.curveBelow}
+              viewBox="0 0 100 100"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <path
+                className={styles.curveEdge}
+                d="M0 56C32 74 72 68 100 14V64C78 94 38 96 0 80Z"
+              />
+              <path
+                className={styles.curveField}
+                d="M0 71C38 87 78 85 100 54V100H0Z"
+              />
+            </svg>
+          </>
+        )}
+
+        <div className={styles.content}>
+          <h1 id="home-hero-title" className={styles.title}>
+            {titleLines.map((line, index) => (
+              <span
+                key={line}
+                className={styles.line}
+                style={{ "--line": index } as CSSProperties}
+              >
+                <span>
+                  {line}
+                  {index < titleLines.length - 1 && " "}
+                </span>
+              </span>
+            ))}
+          </h1>
+          <p className={styles.text}>
+            <strong>{home.eyebrow}.</strong> {home.description}
+          </p>
+          <div className={styles.actions}>
+            {customerAction && (
+              <ActionLink href={customerAction.href} variant="paper">
+                {customerAction.label}
+              </ActionLink>
             )}
-          >
-            <Image
-              src={site.home.image.src}
-              alt={site.home.image.alt}
-              fill
-              loading="eager"
-              quality={92}
-              sizes="(min-width: 1280px) 1100px, (min-width: 1024px) 90vw, 180vw"
-              className={cn(
-                site.home.image.treatment === "character"
-                  ? "object-contain p-8 sm:p-12"
-                  : "object-cover"
-              )}
-              style={{ objectPosition: site.home.image.objectPosition }}
-            />
+            <ActionLink
+              href={SUPPLIER_ACTION.href}
+              variant="outline"
+              className={styles.outlineOnField}
+            >
+              {SUPPLIER_ACTION.label}
+            </ActionLink>
           </div>
         </div>
-
-        <div ref={textRef} className="order-1 lg:order-2">
-          <span className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">
-            {site.home.eyebrow}
-          </span>
-          <h1
-            id="home-hero-title"
-            className="mt-3 text-balance text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl lg:text-6xl"
-          >
-            {site.home.title}
-          </h1>
-          <p className="mt-5 text-pretty text-lg leading-relaxed text-muted-foreground">
-            {site.home.description}
-          </p>
-
-          <ul className="mt-8 flex flex-col gap-6">
-            {site.home.points.map((point) => (
-              <li key={point.title} className="flex gap-4">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-md shadow-primary/20">
-                  <SiteIcon name={point.icon} className="h-5 w-5" />
-                </span>
-                <div
-                  className={cn(
-                    !point.description && "flex min-h-11 items-center"
-                  )}
-                >
-                  <h2 className="text-lg font-bold text-foreground">
-                    {point.title}
-                  </h2>
-                  {point.description && (
-                    <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                      {point.description}
-                    </p>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
       </div>
+
+      <ul className={styles.points}>
+        {home.points.map((point) => (
+          <li key={point.title}>
+            <SiteIcon name={point.icon} className={styles.pointIcon} />
+            {point.title}
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

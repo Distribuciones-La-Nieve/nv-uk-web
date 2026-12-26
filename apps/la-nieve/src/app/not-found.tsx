@@ -9,15 +9,10 @@ export default function NotFound() {
   return (
     <section
       aria-labelledby="not-found-title"
-      className="mx-auto flex min-h-[70svh] max-w-3xl flex-col items-center justify-center px-4 py-24 text-center sm:px-6"
+      className="mx-auto flex min-h-[80svh] max-w-4xl flex-col items-center justify-center px-gutter pb-12 pt-[calc(var(--header-height)+2rem)] text-center"
     >
-      <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">
-        Error 404
-      </p>
-      <h1
-        id="not-found-title"
-        className="mt-3 text-balance text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl"
-      >
+      <p className="section-lead">Error 404</p>
+      <h1 id="not-found-title" className="page-title mt-2">
         Página no encontrada
       </h1>
       <p className="mt-5 max-w-xl text-pretty text-lg leading-relaxed text-muted-foreground">

@@ -60,7 +60,7 @@ const unimarkaBrandLogos = [
   brandLogo("Quala", "/brands/quala.png", 400, 400, 100, 1.25),
   brandLogo("Reckitt", "/brands/reckitt.png", 3840, 2160, 150),
   brandLogo("Providencia", "/brands/providencia.png", 400, 300, 126, 1.4),
-  brandLogo("Amerincandy", "/brands/americandy.png", 1024, 422, 180),
+  brandLogo("Americandy", "/brands/americandy.png", 1024, 422, 180),
   brandLogo("La Soberana", "/brands/la-soberana.png", 250, 150, 144, 1.4),
   brandLogo("PQP", "/brands/pqp.png", 503, 187, 176),
   brandLogo(
@@ -169,21 +169,23 @@ export const siteConfig = {
   legalName: "Unimarka",
   slogan: "Lo hacemos de corazón",
   logo: {
-    src: "/brand/logo-horizontal.png",
+    src: "/brand/logo-horizontal-20261222.png",
     alt: "Logotipo de Unimarka",
-    width: 543,
-    height: 209,
+    width: 1480,
+    height: 512,
     display: "wide",
   },
   chromeLogo: {
-    src: "/brand/logo-white.png",
+    // Versión para fondos oscuros del logotipo de diciembre de 2026: lo azul
+    // pasa a blanco y las burbujas y el lema conservan su color.
+    src: "/brand/logo-white-20261222.png",
     alt: "Logotipo blanco de Unimarka",
-    width: 543,
-    height: 209,
+    width: 1480,
+    height: 512,
     display: "wide",
   },
-  favicon: "/brand/favicon.png",
-  themeColor: "#BD202D",
+  favicon: "/brand/favicon-unimarka-20261223.png",
+  themeColor: "#24558F",
   // Producción: definir NEXT_PUBLIC_SITE_URL en el entorno de despliegue (ver
   // docs/deployment.md). Sin esa variable, se usa el origen de desarrollo
   // local para que metadataBase, canonicals, sitemap y robots sigan siendo
@@ -216,6 +218,7 @@ export const siteConfig = {
   home: {
     eyebrow: "Calidad, servicio e innovación",
     title: "Conectamos productos, empresas y experiencias",
+    titleLines: ["Conectamos", "productos, empresas", "y experiencias"],
     description:
       "En Unimarka ofrecemos soluciones de comercialización y distribución para productos de consumo masivo, institucionales y licores",
     image: {
@@ -224,7 +227,6 @@ export const siteConfig = {
       width: 1699,
       height: 926,
       treatment: "photo",
-      objectPosition: "56% 50%",
     },
     points: [
       {
@@ -290,7 +292,7 @@ export const siteConfig = {
   },
   channels: {
     eyebrow: "Clientes por canal",
-    title: "Soluciones para cada tipo de negocio",
+    title: "Cada negocio tiene su propio mundo",
     description:
       "La arquitectura organiza la información comercial en los seis canales definidos para el sitio.",
     items: [
@@ -298,37 +300,36 @@ export const siteConfig = {
         icon: "store",
         title: "Tiendas",
         description:
-          "Espacio para presentar el acompañamiento dirigido al comercio de cercanía.",
+          "Productos de consumo masivo para la tienda que atiende al barrio todos los días.",
       },
       {
         icon: "building",
         title: "Minimercados y Supermercados",
         description:
-          "Información para establecimientos con surtidos y dinámicas de compra diversas.",
+          "Marcas de consumo masivo para surtir cada góndola de tu negocio.",
       },
       {
         icon: "package-check",
         title: "Mayoristas",
         description:
-          "Contenido comercial destinado a operaciones de compra y distribución mayorista.",
+          "Distribución para negocios que compran y venden al por mayor.",
       },
       {
         icon: "briefcase",
         title: "Institucional",
         description:
-          "Un canal preparado para comunicar soluciones orientadas a organizaciones.",
+          "Productos institucionales para empresas y organizaciones.",
       },
       {
         icon: "wine",
         title: "Bares y Licoreras",
-        description:
-          "Sección destinada a las necesidades propias de estos establecimientos.",
+        description: "Licores y vinos para tu bar o tu licorera.",
       },
       {
         icon: "users",
         title: "Otros",
         description:
-          "Un punto de entrada para perfiles comerciales que no pertenecen a los canales anteriores.",
+          "¿Tu negocio es distinto? Cuéntanos cómo es y qué necesitas.",
       },
     ],
   },
@@ -622,7 +623,6 @@ export const siteConfig = {
         height: 1739,
         treatment: "photo",
         objectPosition: "32% 0%",
-        verticalOffset: "5rem",
       },
       {
         src: "/images/culture/people/hero-persona-2.jpg",
@@ -631,7 +631,6 @@ export const siteConfig = {
         height: 1653,
         treatment: "photo",
         objectPosition: "69% 0%",
-        verticalOffset: "5rem",
       },
       {
         src: "/images/culture/people/hero-persona-3.jpg",
@@ -640,7 +639,6 @@ export const siteConfig = {
         height: 1758,
         treatment: "photo",
         objectPosition: "61% 0%",
-        verticalOffset: "5rem",
       },
     ],
     topics: [
@@ -690,8 +688,9 @@ export const siteConfig = {
     title: "Conversemos por nuestros canales oficiales",
     description:
       "Encuentra aquí los canales oficiales de atención de Unimarka.",
-    // Correo y teléfono verificados en redesciales.txt.
-    email: "servicioalcliente@unimarka.com",
+    // Teléfono de redesciales.txt. El correo termina en .co: confirmado por la
+    // empresa el 2026-12-25 (ese archivo todavía dice .com).
+    email: "servicioalcliente@unimarka.co",
     phone: "320-341-4212",
     pendingMessage:
       "Para comunicarte, utiliza el teléfono, correo o redes sociales disponibles en esta página.",
@@ -781,9 +780,10 @@ export const siteConfig = {
   },
   // LinkedIn no aparece en redesciales.txt para Unimarka; se retira del footer sin dejar espacio vacío.
   socialNetworks: ["instagram", "facebook"],
-  // Fuente: C:\Devs\web\la-nieve-web\redesciales.txt (sección "Unimarka").
+  // Fuente: C:\Devs\web\la-nieve-web\redesciales.txt (sección "Unimarka"), menos el
+  // correo, como en `contact`.
   footerContact: {
-    email: "servicioalcliente@unimarka.com",
+    email: "servicioalcliente@unimarka.co",
     location:
       "Cra 22 N 5B-114 BG A15 Parque Comercial La Primavera Villavicencio – Meta",
   },

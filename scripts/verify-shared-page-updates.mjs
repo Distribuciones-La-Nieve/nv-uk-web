@@ -36,7 +36,8 @@ for (const app of ["la-nieve", "unimarka"]) {
     assert.doesNotMatch(legalPage, /whatsapp-personaje/);
   }
 
-  assert.match(careers, /Demostración: no son vacantes reales/);
+  assert.match(careers, /envia-tu-curriculum/);
+  assert.doesNotMatch(careers, /-demo\/postulacion/);
   assert.match(filing, /Hechos y razones/);
   assert.match(filing, /Explique su requerimiento/);
   assert.doesNotMatch(filing, /Apoderado o representante/);

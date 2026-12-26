@@ -1,0 +1,84 @@
+.action {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  border: 1.5px solid transparent;
+  border-radius: var(--shape-action);
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  text-decoration: none;
+  transition:
+    transform 160ms var(--ease-out-strong),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+
+.action:active {
+  transform: scale(0.97);
+}
+
+.regular {
+  min-height: 3.25rem;
+  padding: 0.75rem 1.6rem;
+  font-size: 1.1875rem;
+}
+
+.bar {
+  min-height: 2.75rem;
+  padding: 0.5rem 1.15rem;
+  font-size: 1.0625rem;
+  white-space: nowrap;
+}
+
+.glyph {
+  flex: none;
+  width: 1.2em;
+  height: 1.2em;
+}
+
+.solid {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.outline {
+  border-color: color-mix(in srgb, var(--foreground) 45%, transparent);
+  color: var(--foreground);
+}
+
+.paper {
+  background: #fff;
+  color: var(--brand-primary);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .solid:hover {
+    background: color-mix(in srgb, var(--primary) 84%, #000);
+  }
+
+  :global(.dark) .solid:hover {
+    background: color-mix(in srgb, var(--primary) 82%, #fff);
+  }
+
+  .outline:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  .paper:hover {
+    background: var(--brand-ink);
+    color: #fff;
+  }
+}
+
+@media (forced-colors: active) {
+  .action {
+    border-color: LinkText;
+  }
+}

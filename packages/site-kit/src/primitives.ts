@@ -18,10 +18,6 @@ export {
 } from "./components/ThemeProvider";
 export { ThemeToggle, type ThemeToggleProps } from "./components/ThemeToggle";
 export {
-  LenisProvider,
-  type LenisProviderProps,
-} from "./components/LenisProvider";
-export {
   ScrollProgress,
   type ScrollProgressProps,
 } from "./components/ScrollProgress";

@@ -7,6 +7,7 @@ import type { SiteConfig } from "../config/types";
 import { RevealGroup } from "../components/RevealGroup";
 import { ContactChannels } from "../components/ContactChannels";
 import { TurnstileWidget } from "../components/TurnstileWidget";
+import { FIELD_CLASS, SELECT_CLASS } from "../lib/fieldClass";
 import {
   createClientRequestId,
   isValidEmail,
@@ -16,9 +17,6 @@ import {
 } from "../lib/formValidation";
 
 type SupplierType = "merchandise" | "services";
-
-const fieldClassName =
-  "mt-2 min-h-12 min-w-0 w-full rounded-xl border border-input bg-background px-4 py-3 text-foreground shadow-sm transition-[border-color,box-shadow] placeholder:text-muted-foreground/75 hover:border-primary/40 focus:border-primary focus:ring-2 focus:ring-primary/20";
 
 const PRODUCT_CATEGORIES = [
   "Alimentos y bebidas",
@@ -49,20 +47,16 @@ function SupplierIntroduction({
 
   return (
     <div>
-      <span className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">
-        {site.suppliers.eyebrow}
-      </span>
-      <h1 className="mt-3 text-balance text-4xl font-black tracking-tight text-foreground sm:text-5xl">
-        {site.suppliers.title}
-      </h1>
-      <p className="mt-6 text-lg font-bold text-foreground">
+      <span className="section-lead">{site.suppliers.eyebrow}</span>
+      <h1 className="page-title mt-2">{site.suppliers.title}</h1>
+      <p className="mt-5 text-lg font-bold text-foreground">
         Quiero ser proveedor de {isMerchandise ? "mercancía" : "servicios"}.
       </p>
-      <p className="mt-4 max-w-xl text-pretty leading-relaxed text-muted-foreground">
+      <p className="mt-3 max-w-xl leading-relaxed text-muted-foreground">
         Te damos la bienvenida al formulario de inscripción inicial para hacer
         parte de nuestra comunidad de proveedores de {site.name}.
       </p>
-      <p className="mt-4 max-w-xl text-pretty leading-relaxed text-muted-foreground">
+      <p className="mt-3 max-w-xl leading-relaxed text-muted-foreground">
         Al diligenciar este formulario aceptas nuestra política de protección de
         datos personales, disponible en la sección de{" "}
         <Link
@@ -151,14 +145,14 @@ export function SuppliersPage({ site }: { site: SiteConfig }) {
   }
 
   return (
-    <section className="bg-background px-4 pb-20 pt-32 sm:px-6 sm:pb-24 sm:pt-36 lg:px-8">
-      <div className="mx-auto grid max-w-7xl items-start gap-10 lg:grid-cols-[minmax(18rem,0.78fr)_minmax(0,1.22fr)] lg:gap-14 xl:gap-20">
+    <section className="bg-background pb-16 pt-[calc(var(--header-height)+clamp(1.75rem,6svh,3.5rem))] sm:pb-24">
+      {/* En celular el formulario va antes que los otros canales. */}
+      <div className="mx-auto grid max-w-page grid-cols-1 items-start gap-8 px-gutter lg:grid-cols-[minmax(0,1fr)_clamp(30rem,46vw,54rem)] lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:gap-y-10 xl:gap-x-16">
         <RevealGroup>
           <SupplierIntroduction site={site} supplierType={supplierType} />
-          <ContactChannels site={site} />
         </RevealGroup>
 
-        <RevealGroup>
+        <RevealGroup className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
           <form
             onSubmit={handleSubmit}
             aria-labelledby="suppliers-form-title"
@@ -170,7 +164,7 @@ export function SuppliersPage({ site }: { site: SiteConfig }) {
             </h2>
 
             <div
-              className="grid gap-3 sm:grid-cols-2"
+              className="grid grid-cols-2 gap-2 sm:gap-3"
               role="tablist"
               aria-label="Tipo de proveedor"
             >
@@ -181,7 +175,7 @@ export function SuppliersPage({ site }: { site: SiteConfig }) {
                 aria-controls="supplier-fields"
                 onClick={() => selectSupplierType("merchandise")}
                 className={
-                  "min-h-12 rounded-full px-5 text-sm font-bold transition-[background-color,color,transform,box-shadow] hover:-translate-y-0.5 motion-reduce:transform-none " +
+                  "min-h-14 cursor-pointer rounded-2xl px-3 py-2 text-sm font-bold leading-tight transition-[background-color,color,transform,box-shadow] hover:-translate-y-0.5 motion-reduce:transform-none sm:min-h-12 sm:rounded-full sm:px-5 " +
                   (supplierType === "merchandise"
                     ? "bg-primary text-primary-foreground shadow-sm"
                     : "bg-background/90 text-foreground hover:bg-background")
@@ -196,7 +190,7 @@ export function SuppliersPage({ site }: { site: SiteConfig }) {
                 aria-controls="supplier-fields"
                 onClick={() => selectSupplierType("services")}
                 className={
-                  "min-h-12 rounded-full px-5 text-sm font-bold transition-[background-color,color,transform,box-shadow] hover:-translate-y-0.5 motion-reduce:transform-none " +
+                  "min-h-14 cursor-pointer rounded-2xl px-3 py-2 text-sm font-bold leading-tight transition-[background-color,color,transform,box-shadow] hover:-translate-y-0.5 motion-reduce:transform-none sm:min-h-12 sm:rounded-full sm:px-5 " +
                   (supplierType === "services"
                     ? "bg-primary text-primary-foreground shadow-sm"
                     : "bg-background/90 text-foreground hover:bg-background")
@@ -211,12 +205,12 @@ export function SuppliersPage({ site }: { site: SiteConfig }) {
             <div
               id="supplier-fields"
               role="tabpanel"
-              className="mt-7 grid gap-5 sm:grid-cols-2"
+              className="mt-7 grid grid-cols-1 gap-5 sm:grid-cols-2"
             >
               <label className="text-sm font-semibold text-foreground sm:col-span-2">
                 Razón social
                 <input
-                  className={fieldClassName}
+                  className={FIELD_CLASS}
                   type="text"
                   name="companyName"
                   autoComplete="organization"
@@ -229,7 +223,7 @@ export function SuppliersPage({ site }: { site: SiteConfig }) {
               <label className="text-sm font-semibold text-foreground sm:col-span-2">
                 NIT
                 <input
-                  className={fieldClassName}
+                  className={FIELD_CLASS}
                   type="text"
                   name="nit"
                   inputMode="numeric"
@@ -248,7 +242,7 @@ export function SuppliersPage({ site }: { site: SiteConfig }) {
               <label className="text-sm font-semibold text-foreground sm:col-span-2">
                 Nombre del contacto
                 <input
-                  className={fieldClassName}
+                  className={FIELD_CLASS}
                   type="text"
                   name="contactName"
                   autoComplete="name"
@@ -266,7 +260,7 @@ export function SuppliersPage({ site }: { site: SiteConfig }) {
               <label className="text-sm font-semibold text-foreground">
                 Teléfono
                 <input
-                  className={fieldClassName}
+                  className={FIELD_CLASS}
                   type="tel"
                   name="phone"
                   autoComplete="tel"
@@ -286,7 +280,7 @@ export function SuppliersPage({ site }: { site: SiteConfig }) {
               <label className="text-sm font-semibold text-foreground">
                 Correo electrónico
                 <input
-                  className={fieldClassName}
+                  className={FIELD_CLASS}
                   type="email"
                   name="email"
                   autoComplete="email"
@@ -309,7 +303,7 @@ export function SuppliersPage({ site }: { site: SiteConfig }) {
                   <label className="text-sm font-semibold text-foreground sm:col-span-2">
                     ¿Qué categoría de productos ofrece?
                     <select
-                      className={fieldClassName}
+                      className={SELECT_CLASS}
                       name="productCategory"
                       defaultValue=""
                       required
@@ -328,7 +322,7 @@ export function SuppliersPage({ site }: { site: SiteConfig }) {
                   <label className="text-sm font-semibold text-foreground sm:col-span-2">
                     ¿Cuáles son las marcas que ofrece?
                     <input
-                      className={fieldClassName}
+                      className={FIELD_CLASS}
                       type="text"
                       name="brands"
                       placeholder="Indica las marcas que representa"
@@ -340,7 +334,7 @@ export function SuppliersPage({ site }: { site: SiteConfig }) {
                   <label className="text-sm font-semibold text-foreground sm:col-span-2">
                     ¿Qué tipo de productos ofrece?
                     <textarea
-                      className={`${fieldClassName} min-h-28 resize-y`}
+                      className={`${FIELD_CLASS} min-h-28 resize-y`}
                       name="productTypes"
                       placeholder="Describe brevemente los productos"
                       maxLength={1000}
@@ -351,7 +345,7 @@ export function SuppliersPage({ site }: { site: SiteConfig }) {
                   <label className="text-sm font-semibold text-foreground sm:col-span-2">
                     ¿Tiene o ha tenido presencia en el mercado colombiano?
                     <select
-                      className={fieldClassName}
+                      className={SELECT_CLASS}
                       name="marketPresence"
                       defaultValue=""
                       required
@@ -368,7 +362,7 @@ export function SuppliersPage({ site }: { site: SiteConfig }) {
                     ¿Es competencia de alguna de las marcas representadas por{" "}
                     {site.name}?
                     <select
-                      className={fieldClassName}
+                      className={SELECT_CLASS}
                       name="isCompetitor"
                       defaultValue=""
                       required
@@ -385,7 +379,7 @@ export function SuppliersPage({ site }: { site: SiteConfig }) {
                     ¿A qué segmento comercial desea que se realice la
                     distribución?
                     <select
-                      className={fieldClassName}
+                      className={SELECT_CLASS}
                       name="distributionSegment"
                       defaultValue=""
                       required
@@ -406,7 +400,7 @@ export function SuppliersPage({ site }: { site: SiteConfig }) {
                   <label className="text-sm font-semibold text-foreground sm:col-span-2">
                     Describa los servicios ofrecidos por su compañía
                     <textarea
-                      className={`${fieldClassName} min-h-32 resize-y`}
+                      className={`${FIELD_CLASS} min-h-32 resize-y`}
                       name="servicesDescription"
                       placeholder="Describe los servicios ofrecidos"
                       maxLength={2000}
@@ -417,7 +411,7 @@ export function SuppliersPage({ site }: { site: SiteConfig }) {
                   <label className="text-sm font-semibold text-foreground sm:col-span-2">
                     Ubicación de su compañía
                     <textarea
-                      className={`${fieldClassName} min-h-28 resize-y`}
+                      className={`${FIELD_CLASS} min-h-28 resize-y`}
                       name="companyLocation"
                       placeholder="Ciudad de la oficina principal y ciudades donde presta el servicio"
                       maxLength={500}
@@ -428,7 +422,7 @@ export function SuppliersPage({ site }: { site: SiteConfig }) {
                   <label className="text-sm font-semibold text-foreground sm:col-span-2">
                     Página web
                     <input
-                      className={fieldClassName}
+                      className={FIELD_CLASS}
                       type="url"
                       name="websiteUrl"
                       inputMode="url"
@@ -445,7 +439,7 @@ export function SuppliersPage({ site }: { site: SiteConfig }) {
                 <span className="mt-1 block text-xs font-normal text-muted-foreground">
                   Archivo opcional en PDF, DOC, DOCX, PPT o PPTX. Máximo 10 MB.
                 </span>
-                <span className="mt-2 flex min-h-12 items-center gap-3 rounded-xl border border-dashed border-primary/35 bg-background px-4 py-3">
+                <span className="mt-2 flex min-h-12 items-center gap-3 rounded-xl border border-dashed border-input bg-background px-4 py-3">
                   <FileUp
                     className="h-5 w-5 shrink-0 text-primary"
                     aria-hidden="true"
@@ -459,11 +453,11 @@ export function SuppliersPage({ site }: { site: SiteConfig }) {
                 </span>
               </label>
 
-              <label className="flex items-start gap-3 text-sm leading-relaxed text-foreground sm:col-span-2">
+              <label className="flex min-h-11 items-start gap-3 py-2 text-sm leading-relaxed text-foreground sm:col-span-2">
                 <input
                   type="checkbox"
                   name="data-policy-acceptance"
-                  className="mt-1 h-4 w-4 shrink-0 accent-primary"
+                  className="mt-0.5 h-5 w-5 shrink-0 accent-primary"
                   required
                 />
                 <span>
@@ -520,6 +514,12 @@ export function SuppliersPage({ site }: { site: SiteConfig }) {
               {isSubmitting ? "Enviando…" : "Enviar registro"}
             </button>
           </form>
+        </RevealGroup>
+
+        {/* En computador acompaña al formulario, que es mucho más alto, si la
+            ventana alcanza para mostrar todos los canales. */}
+        <RevealGroup className="lg:top-[calc(var(--header-height)+1rem)] lg:[@media(min-height:38rem)]:sticky">
+          <ContactChannels site={site} />
         </RevealGroup>
       </div>
     </section>

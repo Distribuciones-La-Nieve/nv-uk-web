@@ -31,6 +31,7 @@ import {
 import type { SiteConfig } from "../config/types";
 import { TurnstileWidget } from "../components/TurnstileWidget";
 import { cn } from "../lib/cn";
+import { FIELD_CLASS, SELECT_CLASS } from "../lib/fieldClass";
 import {
   createClientRequestId,
   isValidEmail,
@@ -39,6 +40,7 @@ import {
   sanitizePhone,
   validatePqrsFields,
 } from "../lib/formValidation";
+import { scrollToElement } from "../lib/scrollToElement";
 
 type TipoSolicitante = "natural" | "juridica";
 
@@ -112,10 +114,13 @@ function formatBytes(bytes: number) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-const fieldClassName =
-  "mt-2 min-h-12 min-w-0 w-full rounded-xl border border-input bg-background px-4 py-3 text-foreground shadow-sm transition-[border-color,box-shadow] placeholder:text-muted-foreground/75 hover:border-primary/35 focus:border-primary focus:ring-2 focus:ring-primary/20";
+const ERROR_FIELD_CLASS = "border-destructive focus:border-destructive";
 
-const errorFieldClassName = "border-destructive focus:border-destructive";
+/** El título flota para quedar dentro del recuadro y no cortando su borde. */
+const FIELDSET_CLASS =
+  "rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-8 [&>legend+*]:clear-both";
+const LEGEND_CLASS =
+  "float-left mb-4 w-full font-display text-xl font-bold text-card-foreground";
 
 const NUMERIC_FORM_FIELDS = new Set([
   "numeroDocumento",
@@ -314,12 +319,17 @@ export function PqrsFilingPage({ site }: { site: SiteConfig }) {
     return { ...next, ...validatePqrsFields({ ...form }) };
   }
 
+  /** El primero que se ve en el formulario, no el primero que se validó. */
   function focusFirstError(nextErrors: Record<string, string>) {
-    const firstKey = Object.keys(nextErrors)[0];
-    if (!firstKey) return;
-    const node = fieldRefs.current[firstKey];
-    node?.focus();
-    node?.scrollIntoView({ behavior: "smooth", block: "center" });
+    const [first] = Object.keys(nextErrors)
+      .map((key) => fieldRefs.current[key])
+      .filter((field) => field != null)
+      .sort((a, b) =>
+        a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1
+      );
+    if (!first) return;
+    first.focus({ preventScroll: true });
+    scrollToElement(first, "center");
   }
 
   function handleReview(event: FormEvent) {
@@ -334,9 +344,7 @@ export function PqrsFilingPage({ site }: { site: SiteConfig }) {
     }
 
     setShowReview(true);
-    requestAnimationFrame(() => {
-      reviewRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
+    requestAnimationFrame(() => scrollToElement(reviewRef.current, "start"));
   }
 
   async function handleSend() {
@@ -425,848 +433,858 @@ export function PqrsFilingPage({ site }: { site: SiteConfig }) {
 
   return (
     <>
-      <header className="relative overflow-hidden border-b border-border bg-muted/30 pb-14 pt-32 sm:pb-16 sm:pt-36">
+      <header className="relative overflow-hidden border-b border-border bg-muted/30 pb-10 pt-[calc(var(--header-height)+clamp(0.75rem,3svh,2.25rem))] sm:pb-14">
         <div
           className="mesh-gradient absolute inset-0 opacity-80"
           aria-hidden="true"
         />
-        <div className="relative mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        <div className="relative mx-auto max-w-page px-gutter">
           <Link
             href="/legal/pqrs"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-primary transition-colors hover:text-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary transition-colors hover:text-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
             Volver a la página informativa de PQRS
           </Link>
 
-          <span className="mt-6 block text-sm font-semibold uppercase tracking-[0.16em] text-primary">
-            PQRS
-          </span>
-          <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-            Envío de PQRS
-          </h1>
-          <p className="mt-3 max-w-2xl text-lg leading-relaxed text-muted-foreground">
+          <span className="section-lead mt-3">PQRS</span>
+          <h1 className="page-title mt-2">Envío de PQRS</h1>
+          <p className="mt-4 max-w-[56ch] text-lg leading-relaxed text-muted-foreground sm:text-xl sm:leading-relaxed">
             Presenta tu petición, queja, reclamo o solicitud
           </p>
-
-          <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-border bg-card p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="text-sm text-muted-foreground">Dirigido a</p>
-              <p className="text-lg font-bold text-card-foreground">
-                {site.legalName}
-              </p>
-            </div>
-            <div className="flex items-center gap-2 rounded-xl bg-primary/10 px-4 py-2.5 text-sm font-semibold text-primary">
-              <Info className="h-4 w-4 shrink-0" aria-hidden="true" />
-              La respuesta se enviará exclusivamente por correo electrónico.
-            </div>
-          </div>
         </div>
       </header>
 
-      <section className="mx-auto max-w-5xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
-        <p className="mb-8 text-sm text-muted-foreground">
-          {PQRS_SUBMISSION_NOTE}
-        </p>
-        <form onSubmit={handleReview} noValidate className="space-y-8">
-          {/* A. Tipo de solicitud */}
-          <fieldset className="rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-8">
-            <legend className="px-1 text-lg font-bold text-card-foreground">
-              Tipo de solicitud
-            </legend>
-            <label className="mt-4 block text-sm font-semibold text-card-foreground">
-              Selecciona una opción
-              <select
-                ref={(el) => {
-                  fieldRefs.current.tipoSolicitud = el;
-                }}
-                className={cn(
-                  fieldClassName,
-                  errors.tipoSolicitud && errorFieldClassName
-                )}
-                value={form.tipoSolicitud}
-                onChange={(event) =>
-                  update("tipoSolicitud", event.target.value)
-                }
-                aria-invalid={Boolean(errors.tipoSolicitud)}
-                aria-describedby={
-                  errors.tipoSolicitud ? "tipoSolicitud-error" : undefined
-                }
-              >
-                {requestTypes.map((type) => (
-                  <option key={type} value={type}>
-                    {type}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <FieldError
-              id="tipoSolicitud-error"
-              message={errors.tipoSolicitud}
-            />
-            <label className="mt-4 block text-sm font-semibold text-card-foreground">
-              Relación con la empresa
-              <select
-                className={fieldClassName}
-                value={form.relacion}
-                onChange={(e) => update("relacion", e.target.value)}
-                ref={(el) => {
-                  fieldRefs.current.relacion = el;
-                }}
-                aria-invalid={Boolean(errors.relacion)}
-                aria-describedby="relacion-error"
-              >
-                <option value="">Selecciona una opción</option>
-                {PQRS_RELATIONSHIPS.map((relationship) => (
-                  <option key={relationship}>{relationship}</option>
-                ))}
-              </select>
-              <FieldError id="relacion-error" message={errors.relacion} />
-            </label>
-          </fieldset>
+      <section className="mx-auto grid max-w-page items-start gap-6 px-gutter py-8 sm:py-14 lg:grid-cols-[minmax(0,56rem)_18rem] lg:gap-12 xl:grid-cols-[minmax(0,56rem)_26rem] xl:gap-16">
+        {/* En pantallas anchas acompaña al formulario desde la derecha. */}
+        <aside className="grid gap-4 rounded-2xl border border-border bg-card p-5 shadow-sm sm:grid-cols-2 sm:items-center lg:sticky lg:top-28 lg:col-start-2 lg:row-start-1 lg:grid-cols-1 lg:p-6">
+          <div>
+            <p className="text-sm text-muted-foreground">Dirigido a</p>
+            <p className="text-lg font-bold text-card-foreground">
+              {site.legalName}
+            </p>
+          </div>
+          <p className="flex items-start gap-2.5 rounded-xl bg-primary/10 px-4 py-3 text-sm font-semibold leading-snug text-primary">
+            <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            La respuesta se enviará exclusivamente por correo electrónico.
+          </p>
+        </aside>
 
-          {/* B. Tipo de solicitante y datos condicionales */}
-          <fieldset className="rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-8">
-            <legend className="px-1 text-lg font-bold text-card-foreground">
-              Tipo de solicitante
-            </legend>
-
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              {(
-                [
-                  { value: "natural", label: "Persona natural" },
-                  { value: "juridica", label: "Persona jurídica" },
-                ] as const
-              ).map((option) => (
-                <label
-                  key={option.value}
+        <div className="min-w-0 lg:col-start-1 lg:row-start-1">
+          <p className="mb-6 text-sm leading-relaxed text-muted-foreground">
+            {PQRS_SUBMISSION_NOTE}
+          </p>
+          <form
+            onSubmit={handleReview}
+            noValidate
+            className="space-y-5 sm:space-y-6"
+          >
+            {/* A. Tipo de solicitud */}
+            <fieldset className={FIELDSET_CLASS}>
+              <legend className={LEGEND_CLASS}>Tipo de solicitud</legend>
+              <label className="mt-4 block text-sm font-semibold text-card-foreground">
+                Selecciona una opción
+                <select
+                  ref={(el) => {
+                    fieldRefs.current.tipoSolicitud = el;
+                  }}
                   className={cn(
-                    "flex min-h-12 cursor-pointer items-center justify-center rounded-xl border px-4 py-3 text-center text-sm font-semibold transition-colors",
-                    form.tipoSolicitante === option.value
-                      ? "border-primary bg-primary text-primary-foreground"
-                      : "border-border bg-background text-foreground hover:border-primary/40"
+                    SELECT_CLASS,
+                    errors.tipoSolicitud && ERROR_FIELD_CLASS
+                  )}
+                  value={form.tipoSolicitud}
+                  onChange={(event) =>
+                    update("tipoSolicitud", event.target.value)
+                  }
+                  aria-invalid={Boolean(errors.tipoSolicitud)}
+                  aria-describedby={
+                    errors.tipoSolicitud ? "tipoSolicitud-error" : undefined
+                  }
+                >
+                  {requestTypes.map((type) => (
+                    <option key={type} value={type}>
+                      {type}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <FieldError
+                id="tipoSolicitud-error"
+                message={errors.tipoSolicitud}
+              />
+              <label className="mt-4 block text-sm font-semibold text-card-foreground">
+                Relación con la empresa
+                <select
+                  className={SELECT_CLASS}
+                  value={form.relacion}
+                  onChange={(e) => update("relacion", e.target.value)}
+                  ref={(el) => {
+                    fieldRefs.current.relacion = el;
+                  }}
+                  aria-invalid={Boolean(errors.relacion)}
+                  aria-describedby="relacion-error"
+                >
+                  <option value="">Selecciona una opción</option>
+                  {PQRS_RELATIONSHIPS.map((relationship) => (
+                    <option key={relationship}>{relationship}</option>
+                  ))}
+                </select>
+                <FieldError id="relacion-error" message={errors.relacion} />
+              </label>
+            </fieldset>
+
+            {/* B. Tipo de solicitante y datos condicionales */}
+            <fieldset className={FIELDSET_CLASS}>
+              <legend className={LEGEND_CLASS}>Tipo de solicitante</legend>
+
+              <div className="grid grid-cols-2 gap-3">
+                {(
+                  [
+                    { value: "natural", label: "Persona natural" },
+                    { value: "juridica", label: "Persona jurídica" },
+                  ] as const
+                ).map((option) => (
+                  <label
+                    key={option.value}
+                    className={cn(
+                      "flex min-h-12 cursor-pointer items-center justify-center rounded-xl border px-3 py-3 text-center text-sm font-semibold transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring",
+                      form.tipoSolicitante === option.value
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-input bg-background text-foreground hover:border-primary"
+                    )}
+                  >
+                    <input
+                      type="radio"
+                      name="tipoSolicitante"
+                      value={option.value}
+                      checked={form.tipoSolicitante === option.value}
+                      onChange={() => update("tipoSolicitante", option.value)}
+                      className="sr-only"
+                    />
+                    {option.label}
+                  </label>
+                ))}
+              </div>
+
+              {form.tipoSolicitante === "natural" && (
+                <div className="mt-6 grid gap-5 sm:grid-cols-2">
+                  <label className="text-sm font-semibold text-card-foreground">
+                    Nombres
+                    <input
+                      ref={(el) => {
+                        fieldRefs.current.nombres = el;
+                      }}
+                      className={cn(
+                        FIELD_CLASS,
+                        errors.nombres && ERROR_FIELD_CLASS
+                      )}
+                      type="text"
+                      autoComplete="given-name"
+                      value={form.nombres}
+                      onChange={(e) => update("nombres", e.target.value)}
+                      aria-invalid={Boolean(errors.nombres)}
+                    />
+                    <FieldError id="nombres-error" message={errors.nombres} />
+                  </label>
+                  <label className="text-sm font-semibold text-card-foreground">
+                    Apellidos
+                    <input
+                      ref={(el) => {
+                        fieldRefs.current.apellidos = el;
+                      }}
+                      className={cn(
+                        FIELD_CLASS,
+                        errors.apellidos && ERROR_FIELD_CLASS
+                      )}
+                      type="text"
+                      autoComplete="family-name"
+                      value={form.apellidos}
+                      onChange={(e) => update("apellidos", e.target.value)}
+                      aria-invalid={Boolean(errors.apellidos)}
+                    />
+                    <FieldError
+                      id="apellidos-error"
+                      message={errors.apellidos}
+                    />
+                  </label>
+                  <label className="text-sm font-semibold text-card-foreground">
+                    Tipo de documento
+                    <select
+                      className={SELECT_CLASS}
+                      value={form.tipoDocumento}
+                      onChange={(e) => update("tipoDocumento", e.target.value)}
+                    >
+                      {PQRS_DOCUMENT_TYPES.map((type) => (
+                        <option key={type} value={type}>
+                          {type}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="text-sm font-semibold text-card-foreground">
+                    Número de documento
+                    <input
+                      ref={(el) => {
+                        fieldRefs.current.numeroDocumento = el;
+                      }}
+                      className={cn(
+                        FIELD_CLASS,
+                        errors.numeroDocumento && ERROR_FIELD_CLASS
+                      )}
+                      type="text"
+                      inputMode="numeric"
+                      pattern="[0-9]*"
+                      maxLength={30}
+                      value={form.numeroDocumento}
+                      onChange={(e) =>
+                        update("numeroDocumento", e.target.value)
+                      }
+                      aria-invalid={Boolean(errors.numeroDocumento)}
+                    />
+                    <FieldError
+                      id="numeroDocumento-error"
+                      message={errors.numeroDocumento}
+                    />
+                  </label>
+                </div>
+              )}
+
+              {form.tipoSolicitante === "juridica" && (
+                <div className="mt-6 grid gap-5 sm:grid-cols-2">
+                  <label className="text-sm font-semibold text-card-foreground">
+                    Razón social
+                    <input
+                      ref={(el) => {
+                        fieldRefs.current.razonSocial = el;
+                      }}
+                      className={cn(
+                        FIELD_CLASS,
+                        errors.razonSocial && ERROR_FIELD_CLASS
+                      )}
+                      type="text"
+                      autoComplete="organization"
+                      value={form.razonSocial}
+                      onChange={(e) => update("razonSocial", e.target.value)}
+                      aria-invalid={Boolean(errors.razonSocial)}
+                    />
+                    <FieldError
+                      id="razonSocial-error"
+                      message={errors.razonSocial}
+                    />
+                  </label>
+                  <label className="text-sm font-semibold text-card-foreground">
+                    NIT
+                    <input
+                      ref={(el) => {
+                        fieldRefs.current.nit = el;
+                      }}
+                      className={cn(
+                        FIELD_CLASS,
+                        errors.nit && ERROR_FIELD_CLASS
+                      )}
+                      type="text"
+                      inputMode="numeric"
+                      pattern="[0-9]*"
+                      maxLength={30}
+                      value={form.nit}
+                      onChange={(e) => update("nit", e.target.value)}
+                      aria-invalid={Boolean(errors.nit)}
+                    />
+                    <FieldError id="nit-error" message={errors.nit} />
+                  </label>
+                  <label className="text-sm font-semibold text-card-foreground">
+                    Nombres del representante
+                    <input
+                      ref={(el) => {
+                        fieldRefs.current.repNombres = el;
+                      }}
+                      className={cn(
+                        FIELD_CLASS,
+                        errors.repNombres && ERROR_FIELD_CLASS
+                      )}
+                      type="text"
+                      value={form.repNombres}
+                      onChange={(e) => update("repNombres", e.target.value)}
+                      aria-invalid={Boolean(errors.repNombres)}
+                    />
+                    <FieldError
+                      id="repNombres-error"
+                      message={errors.repNombres}
+                    />
+                  </label>
+                  <label className="text-sm font-semibold text-card-foreground">
+                    Apellidos del representante
+                    <input
+                      ref={(el) => {
+                        fieldRefs.current.repApellidos = el;
+                      }}
+                      className={cn(
+                        FIELD_CLASS,
+                        errors.repApellidos && ERROR_FIELD_CLASS
+                      )}
+                      type="text"
+                      value={form.repApellidos}
+                      onChange={(e) => update("repApellidos", e.target.value)}
+                      aria-invalid={Boolean(errors.repApellidos)}
+                    />
+                    <FieldError
+                      id="repApellidos-error"
+                      message={errors.repApellidos}
+                    />
+                  </label>
+                  <label className="text-sm font-semibold text-card-foreground">
+                    Tipo de documento del representante
+                    <select
+                      className={SELECT_CLASS}
+                      value={form.repTipoDocumento}
+                      onChange={(e) =>
+                        update("repTipoDocumento", e.target.value)
+                      }
+                    >
+                      {PQRS_DOCUMENT_TYPES.map((type) => (
+                        <option key={type} value={type}>
+                          {type}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="text-sm font-semibold text-card-foreground">
+                    Número de documento del representante
+                    <input
+                      ref={(el) => {
+                        fieldRefs.current.repNumeroDocumento = el;
+                      }}
+                      className={cn(
+                        FIELD_CLASS,
+                        errors.repNumeroDocumento && ERROR_FIELD_CLASS
+                      )}
+                      type="text"
+                      inputMode="numeric"
+                      pattern="[0-9]*"
+                      maxLength={30}
+                      value={form.repNumeroDocumento}
+                      onChange={(e) =>
+                        update("repNumeroDocumento", e.target.value)
+                      }
+                      aria-invalid={Boolean(errors.repNumeroDocumento)}
+                    />
+                    <FieldError
+                      id="repNumeroDocumento-error"
+                      message={errors.repNumeroDocumento}
+                    />
+                  </label>
+                </div>
+              )}
+            </fieldset>
+
+            {/* C. Datos de contacto */}
+            <fieldset className={FIELDSET_CLASS}>
+              <legend className={LEGEND_CLASS}>Datos de contacto</legend>
+              <div className="mt-4 grid gap-5 sm:grid-cols-2">
+                <label className="text-sm font-semibold text-card-foreground">
+                  Correo electrónico
+                  <input
+                    ref={(el) => {
+                      fieldRefs.current.email = el;
+                    }}
+                    className={cn(
+                      FIELD_CLASS,
+                      errors.email && ERROR_FIELD_CLASS
+                    )}
+                    type="email"
+                    autoComplete="email"
+                    inputMode="email"
+                    value={form.email}
+                    onChange={(e) => update("email", e.target.value)}
+                    pattern="[^\s@]+@[^\s@]+\.[^\s@]+"
+                    title="Ingresa un correo electrónico válido"
+                    aria-invalid={Boolean(errors.email)}
+                  />
+                  <FieldError id="email-error" message={errors.email} />
+                </label>
+                <label className="text-sm font-semibold text-card-foreground">
+                  Confirmar correo electrónico
+                  <input
+                    ref={(el) => {
+                      fieldRefs.current.emailConfirm = el;
+                    }}
+                    className={cn(
+                      FIELD_CLASS,
+                      errors.emailConfirm && ERROR_FIELD_CLASS
+                    )}
+                    type="email"
+                    inputMode="email"
+                    value={form.emailConfirm}
+                    onChange={(e) => update("emailConfirm", e.target.value)}
+                    pattern="[^\s@]+@[^\s@]+\.[^\s@]+"
+                    title="Ingresa un correo electrónico válido"
+                    aria-invalid={Boolean(errors.emailConfirm)}
+                  />
+                  <FieldError
+                    id="emailConfirm-error"
+                    message={errors.emailConfirm}
+                  />
+                </label>
+                <label className="text-sm font-semibold text-card-foreground sm:col-span-2">
+                  Número telefónico (opcional, dato complementario)
+                  <input
+                    ref={(el) => {
+                      fieldRefs.current.telefono = el;
+                    }}
+                    className={FIELD_CLASS}
+                    type="tel"
+                    autoComplete="tel"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
+                    maxLength={15}
+                    value={form.telefono}
+                    onChange={(e) =>
+                      update("telefono", sanitizePhone(e.target.value))
+                    }
+                  />
+                  <FieldError id="telefono-error" message={errors.telefono} />
+                </label>
+              </div>
+              <p className="mt-5 flex items-center gap-2 rounded-xl bg-primary/5 px-4 py-3 text-sm font-semibold text-primary">
+                <Info className="h-4 w-4 shrink-0" aria-hidden="true" />
+                Medio de respuesta: correo electrónico
+              </p>
+            </fieldset>
+
+            {/* E. Contenido de la solicitud */}
+            <fieldset className={FIELDSET_CLASS}>
+              <legend className={LEGEND_CLASS}>
+                Contenido de la solicitud
+              </legend>
+
+              <label className="mt-4 block text-sm font-semibold text-card-foreground">
+                Asunto
+                <input
+                  ref={(el) => {
+                    fieldRefs.current.asunto = el;
+                  }}
+                  className={cn(
+                    FIELD_CLASS,
+                    errors.asunto && ERROR_FIELD_CLASS
+                  )}
+                  type="text"
+                  maxLength={150}
+                  value={form.asunto}
+                  onChange={(e) => update("asunto", e.target.value)}
+                  aria-invalid={Boolean(errors.asunto)}
+                  aria-describedby={asuntoCounterId}
+                />
+                <span
+                  id={asuntoCounterId}
+                  className="mt-1 block text-right text-xs text-muted-foreground"
+                >
+                  {form.asunto.length}/150
+                </span>
+                <FieldError id="asunto-error" message={errors.asunto} />
+              </label>
+
+              <label className="mt-4 block text-sm font-semibold text-card-foreground">
+                Explique su requerimiento
+                <input
+                  ref={(el) => {
+                    fieldRefs.current.causal = el;
+                  }}
+                  className={cn(
+                    FIELD_CLASS,
+                    errors.causal && ERROR_FIELD_CLASS
+                  )}
+                  maxLength={200}
+                  value={form.causal}
+                  onChange={(e) => update("causal", e.target.value)}
+                  aria-invalid={Boolean(errors.causal)}
+                  aria-describedby="causal-help causal-error"
+                />
+                <span
+                  id="causal-help"
+                  className="mt-2 block text-xs text-muted-foreground"
+                >
+                  Describe brevemente el requerimiento en tus palabras.
+                </span>
+                <FieldError id="causal-error" message={errors.causal} />
+              </label>
+
+              <label className="mt-4 block text-sm font-semibold text-card-foreground">
+                Hechos y razones
+                <textarea
+                  ref={(el) => {
+                    fieldRefs.current.hechos = el;
+                  }}
+                  className={cn(
+                    FIELD_CLASS,
+                    "min-h-40 resize-y",
+                    errors.hechos && ERROR_FIELD_CLASS
+                  )}
+                  maxLength={4000}
+                  placeholder={requestContent.narrative}
+                  value={form.hechos}
+                  onChange={(e) => update("hechos", e.target.value)}
+                  aria-invalid={Boolean(errors.hechos)}
+                  aria-describedby={hechosCounterId}
+                />
+                <span
+                  id={hechosCounterId}
+                  className="mt-1 block text-right text-xs text-muted-foreground"
+                >
+                  {form.hechos.length}/4000
+                </span>
+                <FieldError id="hechos-error" message={errors.hechos} />
+              </label>
+
+              <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+                {requestContent.narrative} Describe los hechos de forma clara,
+                cronológica y evita incluir información sensible que no sea
+                necesaria para resolver la solicitud.
+              </p>
+            </fieldset>
+
+            {/* F. Documentos anexos */}
+            <fieldset className={FIELDSET_CLASS}>
+              <legend className={LEGEND_CLASS}>Documentos anexos</legend>
+
+              <label
+                className="flex min-h-28 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-input bg-surface p-5 text-center transition-colors hover:border-primary has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring"
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  handleFilesSelected(e.dataTransfer.files);
+                }}
+              >
+                <FileUp className="h-6 w-6 text-primary" aria-hidden="true" />
+                <span className="text-sm font-semibold text-foreground">
+                  Arrastra tus archivos aquí o haz clic para seleccionarlos
+                </span>
+                <span className="text-xs text-muted-foreground">
+                  {PQRS_ATTACHMENT_RULES.acceptedExtensions.join(", ")} · máx.{" "}
+                  {formatBytes(PQRS_ATTACHMENT_RULES.maxFileSizeBytes)} por
+                  archivo · hasta {PQRS_ATTACHMENT_RULES.maxFiles} archivos
+                </span>
+                <input
+                  type="file"
+                  multiple
+                  accept={PQRS_ATTACHMENT_RULES.acceptAttribute}
+                  className="sr-only"
+                  onChange={(e) => handleFilesSelected(e.target.files)}
+                />
+              </label>
+
+              {attachmentError && (
+                <p
+                  role="alert"
+                  className="mt-2 flex items-start gap-1.5 text-sm font-semibold text-destructive"
+                >
+                  <AlertCircle
+                    className="mt-0.5 h-4 w-4 shrink-0"
+                    aria-hidden="true"
+                  />
+                  {attachmentError}
+                </p>
+              )}
+
+              {attachments.length > 0 && (
+                <ul className="mt-4 space-y-2">
+                  {attachments.map((file, index) => (
+                    <li
+                      key={`${file.name}-${index}`}
+                      className="flex items-center justify-between gap-3 rounded-xl border border-border bg-background px-4 py-2.5 text-sm"
+                    >
+                      <span className="flex min-w-0 items-center gap-2">
+                        <Paperclip
+                          className="h-4 w-4 shrink-0 text-muted-foreground"
+                          aria-hidden="true"
+                        />
+                        <span className="truncate font-medium text-foreground">
+                          {file.name}
+                        </span>
+                        <span className="shrink-0 text-xs text-muted-foreground">
+                          {formatBytes(file.size)}
+                        </span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => removeAttachment(index)}
+                        aria-label={`Quitar ${file.name}`}
+                        className="-my-1.5 -mr-3 grid h-11 w-11 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        <X className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </fieldset>
+
+            {/* Términos generales (referencia, pendiente de revisión jurídica) */}
+            <aside className="flex items-start gap-3 rounded-2xl border border-dashed border-border bg-surface p-5 text-sm leading-relaxed text-muted-foreground">
+              <Info
+                className="mt-0.5 h-5 w-5 shrink-0 text-primary"
+                aria-hidden="true"
+              />
+              <p>{PQRS_RESPONSE_TERMS_NOTE}</p>
+            </aside>
+
+            {/* G. Autorizaciones y declaraciones */}
+            <fieldset className={FIELDSET_CLASS}>
+              <legend className={LEGEND_CLASS}>
+                Autorizaciones y declaraciones
+              </legend>
+
+              <div className="mt-4 space-y-4">
+                <label
+                  className={cn(
+                    "flex items-start gap-3 rounded-2xl border p-4 text-sm leading-relaxed",
+                    errors.aceptaTratamiento
+                      ? "border-destructive"
+                      : "border-border"
                   )}
                 >
                   <input
-                    type="radio"
-                    name="tipoSolicitante"
-                    value={option.value}
-                    checked={form.tipoSolicitante === option.value}
-                    onChange={() => update("tipoSolicitante", option.value)}
-                    className="sr-only"
-                  />
-                  {option.label}
-                </label>
-              ))}
-            </div>
-
-            {form.tipoSolicitante === "natural" && (
-              <div className="mt-6 grid gap-5 sm:grid-cols-2">
-                <label className="text-sm font-semibold text-card-foreground">
-                  Nombres
-                  <input
                     ref={(el) => {
-                      fieldRefs.current.nombres = el;
+                      fieldRefs.current.aceptaTratamiento = el;
                     }}
-                    className={cn(
-                      fieldClassName,
-                      errors.nombres && errorFieldClassName
-                    )}
-                    type="text"
-                    value={form.nombres}
-                    onChange={(e) => update("nombres", e.target.value)}
-                    aria-invalid={Boolean(errors.nombres)}
-                  />
-                  <FieldError id="nombres-error" message={errors.nombres} />
-                </label>
-                <label className="text-sm font-semibold text-card-foreground">
-                  Apellidos
-                  <input
-                    ref={(el) => {
-                      fieldRefs.current.apellidos = el;
-                    }}
-                    className={cn(
-                      fieldClassName,
-                      errors.apellidos && errorFieldClassName
-                    )}
-                    type="text"
-                    value={form.apellidos}
-                    onChange={(e) => update("apellidos", e.target.value)}
-                    aria-invalid={Boolean(errors.apellidos)}
-                  />
-                  <FieldError id="apellidos-error" message={errors.apellidos} />
-                </label>
-                <label className="text-sm font-semibold text-card-foreground">
-                  Tipo de documento
-                  <select
-                    className={fieldClassName}
-                    value={form.tipoDocumento}
-                    onChange={(e) => update("tipoDocumento", e.target.value)}
-                  >
-                    {PQRS_DOCUMENT_TYPES.map((type) => (
-                      <option key={type} value={type}>
-                        {type}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="text-sm font-semibold text-card-foreground">
-                  Número de documento
-                  <input
-                    ref={(el) => {
-                      fieldRefs.current.numeroDocumento = el;
-                    }}
-                    className={cn(
-                      fieldClassName,
-                      errors.numeroDocumento && errorFieldClassName
-                    )}
-                    type="text"
-                    inputMode="numeric"
-                    pattern="[0-9]*"
-                    maxLength={30}
-                    value={form.numeroDocumento}
-                    onChange={(e) => update("numeroDocumento", e.target.value)}
-                    aria-invalid={Boolean(errors.numeroDocumento)}
-                  />
-                  <FieldError
-                    id="numeroDocumento-error"
-                    message={errors.numeroDocumento}
-                  />
-                </label>
-              </div>
-            )}
-
-            {form.tipoSolicitante === "juridica" && (
-              <div className="mt-6 grid gap-5 sm:grid-cols-2">
-                <label className="text-sm font-semibold text-card-foreground">
-                  Razón social
-                  <input
-                    ref={(el) => {
-                      fieldRefs.current.razonSocial = el;
-                    }}
-                    className={cn(
-                      fieldClassName,
-                      errors.razonSocial && errorFieldClassName
-                    )}
-                    type="text"
-                    value={form.razonSocial}
-                    onChange={(e) => update("razonSocial", e.target.value)}
-                    aria-invalid={Boolean(errors.razonSocial)}
-                  />
-                  <FieldError
-                    id="razonSocial-error"
-                    message={errors.razonSocial}
-                  />
-                </label>
-                <label className="text-sm font-semibold text-card-foreground">
-                  NIT
-                  <input
-                    ref={(el) => {
-                      fieldRefs.current.nit = el;
-                    }}
-                    className={cn(
-                      fieldClassName,
-                      errors.nit && errorFieldClassName
-                    )}
-                    type="text"
-                    inputMode="numeric"
-                    pattern="[0-9]*"
-                    maxLength={30}
-                    value={form.nit}
-                    onChange={(e) => update("nit", e.target.value)}
-                    aria-invalid={Boolean(errors.nit)}
-                  />
-                  <FieldError id="nit-error" message={errors.nit} />
-                </label>
-                <label className="text-sm font-semibold text-card-foreground">
-                  Nombres del representante
-                  <input
-                    ref={(el) => {
-                      fieldRefs.current.repNombres = el;
-                    }}
-                    className={cn(
-                      fieldClassName,
-                      errors.repNombres && errorFieldClassName
-                    )}
-                    type="text"
-                    value={form.repNombres}
-                    onChange={(e) => update("repNombres", e.target.value)}
-                    aria-invalid={Boolean(errors.repNombres)}
-                  />
-                  <FieldError
-                    id="repNombres-error"
-                    message={errors.repNombres}
-                  />
-                </label>
-                <label className="text-sm font-semibold text-card-foreground">
-                  Apellidos del representante
-                  <input
-                    ref={(el) => {
-                      fieldRefs.current.repApellidos = el;
-                    }}
-                    className={cn(
-                      fieldClassName,
-                      errors.repApellidos && errorFieldClassName
-                    )}
-                    type="text"
-                    value={form.repApellidos}
-                    onChange={(e) => update("repApellidos", e.target.value)}
-                    aria-invalid={Boolean(errors.repApellidos)}
-                  />
-                  <FieldError
-                    id="repApellidos-error"
-                    message={errors.repApellidos}
-                  />
-                </label>
-                <label className="text-sm font-semibold text-card-foreground">
-                  Tipo de documento del representante
-                  <select
-                    className={fieldClassName}
-                    value={form.repTipoDocumento}
-                    onChange={(e) => update("repTipoDocumento", e.target.value)}
-                  >
-                    {PQRS_DOCUMENT_TYPES.map((type) => (
-                      <option key={type} value={type}>
-                        {type}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="text-sm font-semibold text-card-foreground">
-                  Número de documento del representante
-                  <input
-                    ref={(el) => {
-                      fieldRefs.current.repNumeroDocumento = el;
-                    }}
-                    className={cn(
-                      fieldClassName,
-                      errors.repNumeroDocumento && errorFieldClassName
-                    )}
-                    type="text"
-                    inputMode="numeric"
-                    pattern="[0-9]*"
-                    maxLength={30}
-                    value={form.repNumeroDocumento}
+                    type="checkbox"
+                    className="mt-1 h-5 w-5 shrink-0 accent-primary"
+                    checked={form.aceptaTratamiento}
                     onChange={(e) =>
-                      update("repNumeroDocumento", e.target.value)
+                      update("aceptaTratamiento", e.target.checked)
                     }
-                    aria-invalid={Boolean(errors.repNumeroDocumento)}
+                    aria-invalid={Boolean(errors.aceptaTratamiento)}
                   />
-                  <FieldError
-                    id="repNumeroDocumento-error"
-                    message={errors.repNumeroDocumento}
+                  <span>
+                    Autorizo de manera previa, expresa e informada el
+                    tratamiento de mis datos personales por parte de{" "}
+                    {site.legalName} para la recepción, gestión, respuesta y
+                    seguimiento de esta solicitud, de acuerdo con la{" "}
+                    <Link
+                      href="/legal/tratamiento-de-datos"
+                      className="font-semibold text-primary underline decoration-primary/40 hover:text-primary/80"
+                    >
+                      Política de Tratamiento de Datos Personales
+                    </Link>
+                    , que declaro haber leído. Esta autorización no cubre
+                    finalidades comerciales adicionales.
+                    <FieldError
+                      id="aceptaTratamiento-error"
+                      message={errors.aceptaTratamiento}
+                    />
+                  </span>
+                </label>
+
+                <label
+                  className={cn(
+                    "flex items-start gap-3 rounded-2xl border p-4 text-sm leading-relaxed",
+                    errors.aceptaRespuestaCorreo
+                      ? "border-destructive"
+                      : "border-border"
+                  )}
+                >
+                  <input
+                    ref={(el) => {
+                      fieldRefs.current.aceptaRespuestaCorreo = el;
+                    }}
+                    type="checkbox"
+                    className="mt-1 h-5 w-5 shrink-0 accent-primary"
+                    checked={form.aceptaRespuestaCorreo}
+                    onChange={(e) =>
+                      update("aceptaRespuestaCorreo", e.target.checked)
+                    }
+                    aria-invalid={Boolean(errors.aceptaRespuestaCorreo)}
                   />
+                  <span>
+                    Acepto recibir requerimientos, comunicaciones y respuesta
+                    exclusivamente en el correo electrónico registrado.
+                    <FieldError
+                      id="aceptaRespuestaCorreo-error"
+                      message={errors.aceptaRespuestaCorreo}
+                    />
+                  </span>
+                </label>
+
+                <label
+                  className={cn(
+                    "flex items-start gap-3 rounded-2xl border p-4 text-sm leading-relaxed",
+                    errors.aceptaVeracidad
+                      ? "border-destructive"
+                      : "border-border"
+                  )}
+                >
+                  <input
+                    ref={(el) => {
+                      fieldRefs.current.aceptaVeracidad = el;
+                    }}
+                    type="checkbox"
+                    className="mt-1 h-5 w-5 shrink-0 accent-primary"
+                    checked={form.aceptaVeracidad}
+                    onChange={(e) =>
+                      update("aceptaVeracidad", e.target.checked)
+                    }
+                    aria-invalid={Boolean(errors.aceptaVeracidad)}
+                  />
+                  <span>
+                    Declaro que la información suministrada es clara y veraz, y
+                    que los documentos anexados corresponden a la solicitud
+                    presentada.
+                    <FieldError
+                      id="aceptaVeracidad-error"
+                      message={errors.aceptaVeracidad}
+                    />
+                  </span>
                 </label>
               </div>
-            )}
-          </fieldset>
+            </fieldset>
 
-          {/* C. Datos de contacto */}
-          <fieldset className="rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-8">
-            <legend className="px-1 text-lg font-bold text-card-foreground">
-              Datos de contacto
-            </legend>
-            <div className="mt-4 grid gap-5 sm:grid-cols-2">
-              <label className="text-sm font-semibold text-card-foreground">
-                Correo electrónico
-                <input
-                  ref={(el) => {
-                    fieldRefs.current.email = el;
-                  }}
-                  className={cn(
-                    fieldClassName,
-                    errors.email && errorFieldClassName
-                  )}
-                  type="email"
-                  autoComplete="email"
-                  inputMode="email"
-                  value={form.email}
-                  onChange={(e) => update("email", e.target.value)}
-                  pattern="[^\s@]+@[^\s@]+\.[^\s@]+"
-                  title="Ingresa un correo electrónico válido"
-                  aria-invalid={Boolean(errors.email)}
-                />
-                <FieldError id="email-error" message={errors.email} />
-              </label>
-              <label className="text-sm font-semibold text-card-foreground">
-                Confirmar correo electrónico
-                <input
-                  ref={(el) => {
-                    fieldRefs.current.emailConfirm = el;
-                  }}
-                  className={cn(
-                    fieldClassName,
-                    errors.emailConfirm && errorFieldClassName
-                  )}
-                  type="email"
-                  inputMode="email"
-                  value={form.emailConfirm}
-                  onChange={(e) => update("emailConfirm", e.target.value)}
-                  pattern="[^\s@]+@[^\s@]+\.[^\s@]+"
-                  title="Ingresa un correo electrónico válido"
-                  aria-invalid={Boolean(errors.emailConfirm)}
-                />
-                <FieldError
-                  id="emailConfirm-error"
-                  message={errors.emailConfirm}
-                />
-              </label>
-              <label className="text-sm font-semibold text-card-foreground sm:col-span-2">
-                Número telefónico (opcional, dato complementario)
-                <input
-                  ref={(el) => {
-                    fieldRefs.current.telefono = el;
-                  }}
-                  className={fieldClassName}
-                  type="tel"
-                  autoComplete="tel"
-                  inputMode="numeric"
-                  pattern="[0-9]*"
-                  maxLength={15}
-                  value={form.telefono}
-                  onChange={(e) =>
-                    update("telefono", sanitizePhone(e.target.value))
-                  }
-                />
-                <FieldError id="telefono-error" message={errors.telefono} />
-              </label>
+            <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
+              <button
+                type="submit"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-primary bg-primary px-6 py-3 font-semibold text-primary-foreground transition-[transform,box-shadow] hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transform-none"
+              >
+                Revisar antes de enviar
+              </button>
             </div>
-            <p className="mt-5 flex items-center gap-2 rounded-xl bg-primary/5 px-4 py-3 text-sm font-semibold text-primary">
-              <Info className="h-4 w-4 shrink-0" aria-hidden="true" />
-              Medio de respuesta: correo electrónico
-            </p>
-          </fieldset>
+          </form>
 
-          {/* E. Contenido de la solicitud */}
-          <fieldset className="rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-8">
-            <legend className="px-1 text-lg font-bold text-card-foreground">
-              Contenido de la solicitud
-            </legend>
-
-            <label className="mt-4 block text-sm font-semibold text-card-foreground">
-              Asunto
-              <input
-                ref={(el) => {
-                  fieldRefs.current.asunto = el;
-                }}
-                className={cn(
-                  fieldClassName,
-                  errors.asunto && errorFieldClassName
-                )}
-                type="text"
-                maxLength={150}
-                value={form.asunto}
-                onChange={(e) => update("asunto", e.target.value)}
-                aria-invalid={Boolean(errors.asunto)}
-                aria-describedby={asuntoCounterId}
-              />
-              <span
-                id={asuntoCounterId}
-                className="mt-1 block text-right text-xs text-muted-foreground"
-              >
-                {form.asunto.length}/150
-              </span>
-              <FieldError id="asunto-error" message={errors.asunto} />
-            </label>
-
-            <label className="mt-4 block text-sm font-semibold text-card-foreground">
-              Explique su requerimiento
-              <input
-                ref={(el) => {
-                  fieldRefs.current.causal = el;
-                }}
-                className={cn(
-                  fieldClassName,
-                  errors.causal && errorFieldClassName
-                )}
-                maxLength={200}
-                value={form.causal}
-                onChange={(e) => update("causal", e.target.value)}
-                aria-invalid={Boolean(errors.causal)}
-                aria-describedby="causal-help causal-error"
-              />
-              <span
-                id="causal-help"
-                className="mt-2 block text-xs text-muted-foreground"
-              >
-                Describe brevemente el requerimiento en tus palabras.
-              </span>
-              <FieldError id="causal-error" message={errors.causal} />
-            </label>
-
-            <label className="mt-4 block text-sm font-semibold text-card-foreground">
-              Hechos y razones
-              <textarea
-                ref={(el) => {
-                  fieldRefs.current.hechos = el;
-                }}
-                className={cn(
-                  fieldClassName,
-                  "min-h-40 resize-y",
-                  errors.hechos && errorFieldClassName
-                )}
-                maxLength={4000}
-                placeholder={requestContent.narrative}
-                value={form.hechos}
-                onChange={(e) => update("hechos", e.target.value)}
-                aria-invalid={Boolean(errors.hechos)}
-                aria-describedby={hechosCounterId}
-              />
-              <span
-                id={hechosCounterId}
-                className="mt-1 block text-right text-xs text-muted-foreground"
-              >
-                {form.hechos.length}/4000
-              </span>
-              <FieldError id="hechos-error" message={errors.hechos} />
-            </label>
-
-            <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-              {requestContent.narrative} Describe los hechos de forma clara,
-              cronológica y evita incluir información sensible que no sea
-              necesaria para resolver la solicitud.
-            </p>
-          </fieldset>
-
-          {/* F. Documentos anexos */}
-          <fieldset className="rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-8">
-            <legend className="px-1 text-lg font-bold text-card-foreground">
-              Documentos anexos
-            </legend>
-
-            <label
-              className="mt-4 flex min-h-28 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border bg-surface p-6 text-center transition-colors hover:border-primary/40"
-              onDragOver={(e) => e.preventDefault()}
-              onDrop={(e) => {
-                e.preventDefault();
-                handleFilesSelected(e.dataTransfer.files);
-              }}
+          {/* Revisión final */}
+          {showReview && (
+            <div
+              ref={reviewRef}
+              className="mt-8 scroll-mt-28 rounded-3xl border border-primary/30 bg-primary/5 p-5 shadow-card sm:p-8"
+              aria-live="polite"
             >
-              <FileUp className="h-6 w-6 text-primary" aria-hidden="true" />
-              <span className="text-sm font-semibold text-foreground">
-                Arrastra tus archivos aquí o haz clic para seleccionarlos
-              </span>
-              <span className="text-xs text-muted-foreground">
-                {PQRS_ATTACHMENT_RULES.acceptedExtensions.join(", ")} · máx.{" "}
-                {formatBytes(PQRS_ATTACHMENT_RULES.maxFileSizeBytes)} por
-                archivo · hasta {PQRS_ATTACHMENT_RULES.maxFiles} archivos
-              </span>
-              <input
-                type="file"
-                multiple
-                accept={PQRS_ATTACHMENT_RULES.acceptAttribute}
-                className="sr-only"
-                onChange={(e) => handleFilesSelected(e.target.files)}
-              />
-            </label>
+              <div className="flex items-center gap-3">
+                <CheckCircle2
+                  className="h-6 w-6 text-primary"
+                  aria-hidden="true"
+                />
+                <h2 className="text-xl font-bold text-foreground">
+                  Revisa tu solicitud antes de enviarla
+                </h2>
+              </div>
 
-            {attachmentError && (
+              <dl className="mt-6 grid gap-4 sm:grid-cols-2">
+                <div>
+                  <dt className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
+                    Tipo de solicitud
+                  </dt>
+                  <dd className="mt-1 text-foreground">{form.tipoSolicitud}</dd>
+                </div>
+                <div>
+                  <dt className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
+                    Solicitante
+                  </dt>
+                  <dd className="mt-1 text-foreground">{solicitanteResumen}</dd>
+                </div>
+                <div>
+                  <dt className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
+                    Documento
+                  </dt>
+                  <dd className="mt-1 text-foreground">{documentoResumen}</dd>
+                </div>
+                <div>
+                  <dt className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
+                    Correo de respuesta
+                  </dt>
+                  <dd className="mt-1 text-foreground">{form.email}</dd>
+                </div>
+                <div className="sm:col-span-2">
+                  <dt className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
+                    Asunto
+                  </dt>
+                  <dd className="mt-1 text-foreground">{form.asunto}</dd>
+                </div>
+                <div className="sm:col-span-2">
+                  <dt className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
+                    Relación y requerimiento
+                  </dt>
+                  <dd className="mt-1 whitespace-pre-line text-foreground">
+                    {form.relacion}: {form.causal}
+                  </dd>
+                </div>
+                <div className="sm:col-span-2">
+                  <dt className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
+                    Hechos y razones
+                  </dt>
+                  <dd className="mt-1 whitespace-pre-line text-foreground">
+                    {form.hechos}
+                  </dd>
+                </div>
+                <div className="sm:col-span-2">
+                  <dt className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
+                    Documentos anexos
+                  </dt>
+                  <dd className="mt-1 text-foreground">
+                    {attachments.length > 0
+                      ? attachments.map((f) => f.name).join(", ")
+                      : "Ninguno"}
+                  </dd>
+                </div>
+                <div className="sm:col-span-2">
+                  <dt className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
+                    Autorizaciones aceptadas
+                  </dt>
+                  <dd className="mt-1 text-foreground">
+                    Tratamiento de datos, respuesta por correo electrónico y
+                    declaración de veracidad.
+                  </dd>
+                </div>
+              </dl>
+
+              <TurnstileWidget
+                action="pqrs"
+                resetSignal={turnstileResetSignal}
+              />
+
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                <button
+                  type="button"
+                  onClick={() => setShowReview(false)}
+                  className="inline-flex min-h-12 items-center justify-center rounded-xl border border-border bg-background px-6 py-3 font-semibold text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  Corregir información
+                </button>
+                <button
+                  type="button"
+                  disabled={
+                    !site.pqrs.filing.backendAvailable ||
+                    isSubmitting ||
+                    submissionStatus === "success"
+                  }
+                  onClick={handleSend}
+                  className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 font-semibold text-primary-foreground transition-[filter,transform] hover:-translate-y-0.5 hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  <Send className="h-4 w-4" aria-hidden="true" />
+                  {isSubmitting
+                    ? "Enviando…"
+                    : submissionStatus === "success"
+                      ? "Solicitud enviada"
+                      : "Enviar solicitud"}
+                </button>
+              </div>
+
               <p
-                role="alert"
-                className="mt-2 flex items-start gap-1.5 text-sm font-semibold text-destructive"
+                className={cn(
+                  "mt-4 flex items-start gap-2 text-sm leading-relaxed",
+                  submissionStatus === "error"
+                    ? "text-destructive"
+                    : submissionStatus === "success"
+                      ? "text-primary"
+                      : "text-muted-foreground"
+                )}
+                aria-live="polite"
               >
-                <AlertCircle
+                <ShieldAlert
                   className="mt-0.5 h-4 w-4 shrink-0"
                   aria-hidden="true"
                 />
-                {attachmentError}
+                {submissionMessage ||
+                  "La información se enviará de forma segura al correo de atención de la empresa."}
               </p>
-            )}
-
-            {attachments.length > 0 && (
-              <ul className="mt-4 space-y-2">
-                {attachments.map((file, index) => (
-                  <li
-                    key={`${file.name}-${index}`}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-border bg-background px-4 py-2.5 text-sm"
-                  >
-                    <span className="flex min-w-0 items-center gap-2">
-                      <Paperclip
-                        className="h-4 w-4 shrink-0 text-muted-foreground"
-                        aria-hidden="true"
-                      />
-                      <span className="truncate font-medium text-foreground">
-                        {file.name}
-                      </span>
-                      <span className="shrink-0 text-xs text-muted-foreground">
-                        {formatBytes(file.size)}
-                      </span>
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => removeAttachment(index)}
-                      aria-label={`Quitar ${file.name}`}
-                      className="shrink-0 rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                      <X className="h-4 w-4" aria-hidden="true" />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </fieldset>
-
-          {/* Términos generales (referencia, pendiente de revisión jurídica) */}
-          <aside className="flex items-start gap-3 rounded-2xl border border-dashed border-border bg-surface p-5 text-sm leading-relaxed text-muted-foreground">
-            <Info
-              className="mt-0.5 h-5 w-5 shrink-0 text-primary"
-              aria-hidden="true"
-            />
-            <p>{PQRS_RESPONSE_TERMS_NOTE}</p>
-          </aside>
-
-          {/* G. Autorizaciones y declaraciones */}
-          <fieldset className="rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-8">
-            <legend className="px-1 text-lg font-bold text-card-foreground">
-              Autorizaciones y declaraciones
-            </legend>
-
-            <div className="mt-4 space-y-4">
-              <label
-                className={cn(
-                  "flex items-start gap-3 rounded-2xl border p-4 text-sm leading-relaxed",
-                  errors.aceptaTratamiento
-                    ? "border-destructive"
-                    : "border-border"
-                )}
-              >
-                <input
-                  ref={(el) => {
-                    fieldRefs.current.aceptaTratamiento = el;
-                  }}
-                  type="checkbox"
-                  className="mt-1 h-5 w-5 shrink-0 accent-primary"
-                  checked={form.aceptaTratamiento}
-                  onChange={(e) =>
-                    update("aceptaTratamiento", e.target.checked)
-                  }
-                  aria-invalid={Boolean(errors.aceptaTratamiento)}
-                />
-                <span>
-                  Autorizo de manera previa, expresa e informada el tratamiento
-                  de mis datos personales por parte de {site.legalName} para la
-                  recepción, gestión, respuesta y seguimiento de esta solicitud,
-                  de acuerdo con la{" "}
-                  <Link
-                    href="/legal/tratamiento-de-datos"
-                    className="font-semibold text-primary underline decoration-primary/40 hover:text-primary/80"
-                  >
-                    Política de Tratamiento de Datos Personales
-                  </Link>
-                  , que declaro haber leído. Esta autorización no cubre
-                  finalidades comerciales adicionales.
-                  <FieldError
-                    id="aceptaTratamiento-error"
-                    message={errors.aceptaTratamiento}
-                  />
-                </span>
-              </label>
-
-              <label
-                className={cn(
-                  "flex items-start gap-3 rounded-2xl border p-4 text-sm leading-relaxed",
-                  errors.aceptaRespuestaCorreo
-                    ? "border-destructive"
-                    : "border-border"
-                )}
-              >
-                <input
-                  ref={(el) => {
-                    fieldRefs.current.aceptaRespuestaCorreo = el;
-                  }}
-                  type="checkbox"
-                  className="mt-1 h-5 w-5 shrink-0 accent-primary"
-                  checked={form.aceptaRespuestaCorreo}
-                  onChange={(e) =>
-                    update("aceptaRespuestaCorreo", e.target.checked)
-                  }
-                  aria-invalid={Boolean(errors.aceptaRespuestaCorreo)}
-                />
-                <span>
-                  Acepto recibir requerimientos, comunicaciones y respuesta
-                  exclusivamente en el correo electrónico registrado.
-                  <FieldError
-                    id="aceptaRespuestaCorreo-error"
-                    message={errors.aceptaRespuestaCorreo}
-                  />
-                </span>
-              </label>
-
-              <label
-                className={cn(
-                  "flex items-start gap-3 rounded-2xl border p-4 text-sm leading-relaxed",
-                  errors.aceptaVeracidad
-                    ? "border-destructive"
-                    : "border-border"
-                )}
-              >
-                <input
-                  ref={(el) => {
-                    fieldRefs.current.aceptaVeracidad = el;
-                  }}
-                  type="checkbox"
-                  className="mt-1 h-5 w-5 shrink-0 accent-primary"
-                  checked={form.aceptaVeracidad}
-                  onChange={(e) => update("aceptaVeracidad", e.target.checked)}
-                  aria-invalid={Boolean(errors.aceptaVeracidad)}
-                />
-                <span>
-                  Declaro que la información suministrada es clara y veraz, y
-                  que los documentos anexados corresponden a la solicitud
-                  presentada.
-                  <FieldError
-                    id="aceptaVeracidad-error"
-                    message={errors.aceptaVeracidad}
-                  />
-                </span>
-              </label>
             </div>
-          </fieldset>
-
-          <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
-            <button
-              type="submit"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-primary bg-primary px-6 py-3 font-semibold text-primary-foreground transition-[transform,box-shadow] hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transform-none"
-            >
-              Revisar antes de enviar
-            </button>
-          </div>
-        </form>
-
-        {/* Revisión final */}
-        {showReview && (
-          <div
-            ref={reviewRef}
-            className="mt-10 scroll-mt-28 rounded-3xl border border-primary/30 bg-primary/5 p-6 shadow-card sm:p-8"
-            aria-live="polite"
-          >
-            <div className="flex items-center gap-3">
-              <CheckCircle2
-                className="h-6 w-6 text-primary"
-                aria-hidden="true"
-              />
-              <h2 className="text-xl font-bold text-foreground">
-                Revisa tu solicitud antes de enviarla
-              </h2>
-            </div>
-
-            <dl className="mt-6 grid gap-4 sm:grid-cols-2">
-              <div>
-                <dt className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
-                  Tipo de solicitud
-                </dt>
-                <dd className="mt-1 text-foreground">{form.tipoSolicitud}</dd>
-              </div>
-              <div>
-                <dt className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
-                  Solicitante
-                </dt>
-                <dd className="mt-1 text-foreground">{solicitanteResumen}</dd>
-              </div>
-              <div>
-                <dt className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
-                  Documento
-                </dt>
-                <dd className="mt-1 text-foreground">{documentoResumen}</dd>
-              </div>
-              <div>
-                <dt className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
-                  Correo de respuesta
-                </dt>
-                <dd className="mt-1 text-foreground">{form.email}</dd>
-              </div>
-              <div className="sm:col-span-2">
-                <dt className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
-                  Asunto
-                </dt>
-                <dd className="mt-1 text-foreground">{form.asunto}</dd>
-              </div>
-              <div className="sm:col-span-2">
-                <dt className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
-                  Relación y requerimiento
-                </dt>
-                <dd className="mt-1 whitespace-pre-line text-foreground">
-                  {form.relacion}: {form.causal}
-                </dd>
-              </div>
-              <div className="sm:col-span-2">
-                <dt className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
-                  Hechos y razones
-                </dt>
-                <dd className="mt-1 whitespace-pre-line text-foreground">
-                  {form.hechos}
-                </dd>
-              </div>
-              <div className="sm:col-span-2">
-                <dt className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
-                  Documentos anexos
-                </dt>
-                <dd className="mt-1 text-foreground">
-                  {attachments.length > 0
-                    ? attachments.map((f) => f.name).join(", ")
-                    : "Ninguno"}
-                </dd>
-              </div>
-              <div className="sm:col-span-2">
-                <dt className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
-                  Autorizaciones aceptadas
-                </dt>
-                <dd className="mt-1 text-foreground">
-                  Tratamiento de datos, respuesta por correo electrónico y
-                  declaración de veracidad.
-                </dd>
-              </div>
-            </dl>
-
-            <TurnstileWidget action="pqrs" resetSignal={turnstileResetSignal} />
-
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <button
-                type="button"
-                onClick={() => setShowReview(false)}
-                className="inline-flex min-h-12 items-center justify-center rounded-xl border border-border bg-background px-6 py-3 font-semibold text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                Corregir información
-              </button>
-              <button
-                type="button"
-                disabled={
-                  !site.pqrs.filing.backendAvailable ||
-                  isSubmitting ||
-                  submissionStatus === "success"
-                }
-                onClick={handleSend}
-                className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 font-semibold text-primary-foreground transition-[filter,transform] hover:-translate-y-0.5 hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                <Send className="h-4 w-4" aria-hidden="true" />
-                {isSubmitting
-                  ? "Enviando…"
-                  : submissionStatus === "success"
-                    ? "Solicitud enviada"
-                    : "Enviar solicitud"}
-              </button>
-            </div>
-
-            <p
-              className={cn(
-                "mt-4 flex items-start gap-2 text-sm leading-relaxed",
-                submissionStatus === "error"
-                  ? "text-destructive"
-                  : submissionStatus === "success"
-                    ? "text-primary"
-                    : "text-muted-foreground"
-              )}
-              aria-live="polite"
-            >
-              <ShieldAlert
-                className="mt-0.5 h-4 w-4 shrink-0"
-                aria-hidden="true"
-              />
-              {submissionMessage ||
-                "La información se enviará de forma segura al correo de atención de la empresa."}
-            </p>
-          </div>
-        )}
+          )}
+        </div>
       </section>
     </>
   );

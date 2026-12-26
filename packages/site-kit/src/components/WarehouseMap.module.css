@@ -14,6 +14,10 @@
   width: 100%;
   height: 100%;
 }
+/* El filtro nocturno solo aplica en modo oscuro. */
+:global(html:not(.dark)) .coverage {
+  filter: none;
+}
 .pin {
   position: absolute;
   width: 32px;
@@ -93,6 +97,24 @@
   cursor: pointer;
   border-radius: 50%;
   background: #f1f5f9;
+}
+/* Modo oscuro: la ficha de cada bodega usa los colores del tema. */
+:global(.dark) .root {
+  color: var(--popover-foreground);
+}
+:global(.dark) .preview {
+  background: var(--popover);
+  border-color: var(--border);
+  box-shadow: 0 10px 35px rgb(var(--shadow-rgb) / 0.5);
+}
+:global(.dark) .caption span {
+  color: var(--muted-foreground);
+}
+:global(.dark) .caption button {
+  background: var(--muted);
+}
+:global(.dark) .pin:focus-visible {
+  outline-color: var(--ring);
 }
 @media (prefers-reduced-motion: reduce) {
   .pinVisual {

@@ -101,7 +101,7 @@ function TipCard({
     <article
       className={`${styles.card} ${playing ? styles.playing : ""}`}
       tabIndex={0}
-      aria-label={`${tip.title}. Pasa el cursor o enfoca la tarjeta para reproducir el video.`}
+      aria-label={`${tip.title}. Toca, enfoca o pasa el cursor por la tarjeta para reproducir el video.`}
       onMouseEnter={() => playVideo()}
       onMouseLeave={pauseVideo}
       onFocus={() => playVideo()}
@@ -131,7 +131,7 @@ function TipCard({
         />
         {!playing && (
           <span className={styles.playHint} aria-hidden="true">
-            Pasa el cursor para reproducir
+            Reproducir consejo
           </span>
         )}
       </div>

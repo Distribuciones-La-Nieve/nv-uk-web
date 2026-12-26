@@ -1,0 +1,710 @@
+/* Encabezado. Colores y formas salen de las fichas `--header-*` y `--shape-*`
+   de cada marca en globals.css. */
+.header {
+  --bar-ink: var(--header-ink);
+  --bar-pad: var(--gutter);
+  --logo-width: 5.75rem;
+
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  height: var(--header-height);
+  color: var(--bar-ink);
+  font-family: var(--font-display);
+  transition: transform 280ms var(--ease-out-strong);
+}
+
+/* Se aparta al leer hacia abajo, salvo que el teclado esté dentro. */
+.header[data-hidden]:not(:has(:focus-visible)) {
+  transform: translateY(-101%);
+  transition-duration: 220ms;
+}
+
+:global(.brand-unimarka) .header {
+  --logo-width: 7.3rem;
+
+  /* Centro del círculo de la U dentro del logotipo. */
+  --u-x: calc(0.1291 * var(--logo-width));
+  --u-y: calc(50% + 0.0362 * var(--logo-width));
+  --u-radius: 0px;
+}
+
+.header[data-scrolled] {
+  --bar-ink: var(--header-scrolled-ink);
+  --header-mark: var(--header-scrolled-mark);
+  --ring: #fff;
+}
+
+:global(.brand-unimarka) .header[data-scrolled] {
+  --u-radius: 100vw;
+}
+
+/* Sincronía. Cada pieza cambia de color cuando el borde la cruza: de derecha a
+   izquierda en La Nieve y desde la U en Unimarka. Son los momentos de la curva
+   de la ola según la posición de la pieza; `[data-scrolled]` es la bajada y lo
+   demás, la vuelta arriba. */
+.header {
+  --logo-delay: 107ms;
+  --theme-delay: 132ms;
+}
+
+.header[data-scrolled] {
+  --logo-delay: 240ms;
+  --theme-delay: 198ms;
+}
+
+:global(.brand-unimarka) .header {
+  --theme-delay: 134ms;
+  --menu-delay: 134ms;
+}
+
+:global(.brand-unimarka) .header[data-scrolled] {
+  --theme-delay: 195ms;
+  --menu-delay: 250ms;
+}
+
+@media (min-width: 48rem) {
+  .header {
+    --logo-delay: 86ms;
+  }
+
+  .header[data-scrolled] {
+    --logo-delay: 275ms;
+  }
+
+  :global(.brand-unimarka) .header {
+    --action-delay: 145ms;
+    --menu-delay: 113ms;
+  }
+
+  :global(.brand-unimarka) .header[data-scrolled] {
+    --action-delay: 233ms;
+    --menu-delay: 283ms;
+  }
+}
+
+@media (min-width: 80rem) {
+  .header {
+    --logo-delay: 77ms;
+    --ink-start: 105ms;
+    --ink-step: 6.5ms;
+    --theme-delay: 156ms;
+  }
+
+  .header[data-scrolled] {
+    --logo-delay: 287ms;
+    --ink-start: 237ms;
+    --ink-step: -9.7ms;
+    --theme-delay: 165ms;
+  }
+
+  :global(.brand-unimarka) .header {
+    --ink-start: 170ms;
+    --ink-step: -8.7ms;
+    --theme-delay: 108ms;
+    --action-delay: 116ms;
+  }
+
+  :global(.brand-unimarka) .header[data-scrolled] {
+    --ink-start: 148ms;
+    --ink-step: 11.5ms;
+    --theme-delay: 234ms;
+    --action-delay: 279ms;
+  }
+}
+
+/* En pantallas muy anchas los enlaces quedan más juntos hacia la derecha. */
+@media (min-width: 110rem) {
+  .header {
+    --ink-start: 122ms;
+    --ink-step: 5ms;
+  }
+
+  .header[data-scrolled] {
+    --ink-start: 212ms;
+    --ink-step: -7.3ms;
+  }
+
+  :global(.brand-unimarka) .header {
+    --ink-start: 152ms;
+    --ink-step: -6ms;
+  }
+
+  :global(.brand-unimarka) .header[data-scrolled] {
+    --ink-start: 171ms;
+    --ink-step: 8.3ms;
+  }
+}
+
+/* Superficie: fondo, ola y cuerno. Recorta lo que sobresale para que el panel
+   de Legal, que vive fuera, sí pueda colgar de la barra. */
+.surface {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--header-surface);
+  box-shadow: inset 0 -1px 0 var(--border);
+}
+
+.header::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  box-shadow: 0 0.75rem 1.75rem -1rem rgb(var(--shadow-rgb) / 0.5);
+  opacity: 0;
+  transition: opacity 240ms ease;
+}
+
+.header[data-scrolled]::before {
+  opacity: 1;
+}
+
+.wave {
+  position: absolute;
+  inset: 0;
+  background: var(--header-scrolled-surface);
+  transform: translateX(calc(100% + var(--header-height) * 1.2));
+  transition: transform 320ms var(--ease-in-out-strong);
+}
+
+.header[data-scrolled] .wave {
+  transform: none;
+  transition-duration: 460ms;
+}
+
+.waveEdge {
+  position: absolute;
+  top: 0;
+  right: calc(100% - 1px);
+  width: auto;
+  max-width: none;
+  height: 100%;
+  fill: var(--header-scrolled-surface);
+}
+
+/* Unimarka: el círculo de la U crece hasta llenar la barra. */
+:global(.brand-unimarka) .wave {
+  clip-path: circle(
+    var(--u-radius) at calc(var(--bar-pad) + var(--u-x)) var(--u-y)
+  );
+  transform: none;
+  transition: clip-path 320ms var(--ease-in-out-strong);
+}
+
+:global(.brand-unimarka) .header[data-scrolled] .wave {
+  transition-duration: 460ms;
+}
+
+/* El cuerno del manual, recortado como en la parte trasera del furgón. El ancho
+   coloca su borde izquierdo justo antes de los botones que van encima. */
+.livery {
+  position: absolute;
+  inset-block: 0;
+  right: 0;
+  width: 28.2rem;
+}
+
+.liveryArt {
+  position: absolute;
+  top: -16.8rem;
+  left: 0;
+  width: auto;
+  max-width: none;
+  height: 40rem;
+}
+
+.inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding-inline: var(--bar-pad);
+}
+
+.logo {
+  position: relative;
+  flex: none;
+  width: var(--logo-width);
+  height: 2.8rem;
+  margin-right: auto;
+}
+
+.logoColor,
+.logoWhite {
+  position: absolute;
+  inset: 0;
+  transition: opacity 40ms linear var(--logo-delay);
+}
+
+.logoWhite {
+  opacity: 0;
+}
+
+:global(.dark) .logoColor,
+.header[data-scrolled] .logoColor {
+  opacity: 0;
+}
+
+:global(.dark) .logoWhite,
+.header[data-scrolled] .logoWhite {
+  opacity: 1;
+}
+
+/* En Unimarka el logotipo blanco viaja dentro del mismo círculo y tapa al de
+   color con el azul de la barra: los dos nunca se ven mezclados. */
+:global(.brand-unimarka:not(.dark)) .header .logoColor {
+  opacity: 1;
+}
+
+:global(.brand-unimarka:not(.dark)) .header .logoWhite {
+  background: var(--header-scrolled-surface);
+  opacity: 1;
+  clip-path: circle(var(--u-radius) at var(--u-x) var(--u-y));
+  transition: clip-path 320ms var(--ease-in-out-strong);
+}
+
+:global(.brand-unimarka:not(.dark)) .header[data-scrolled] .logoWhite {
+  transition-duration: 460ms;
+}
+
+.nav,
+.action {
+  display: none;
+}
+
+.theme {
+  --ink-delay: var(--theme-delay);
+
+  margin-right: 0.5rem;
+}
+
+/* El cuerno entra inclinado por debajo de los botones: en La Nieve el icono se
+   aparta lo justo para no pisarlo. */
+:global(.brand-la-nieve) .theme {
+  margin-right: 1.25rem;
+}
+
+/* Botón del menú: siempre con su palabra, no solo con el icono. */
+.menuButton {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.95rem;
+  cursor: pointer;
+  background: #fff;
+  border-radius: var(--shape-action);
+  color: var(--brand-primary);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.1;
+  transition:
+    transform 160ms var(--ease-out-strong),
+    background-color 0s linear var(--menu-delay, 0s),
+    box-shadow 0s linear var(--menu-delay, 0s),
+    color 0s linear var(--menu-delay, 0s);
+}
+
+:global(.brand-unimarka) .menuButton {
+  background: var(--brand-primary);
+  color: #fff;
+}
+
+:global(.brand-unimarka) .header[data-scrolled] .menuButton {
+  background: #fff;
+  color: var(--brand-primary);
+}
+
+.menuButton:active {
+  transform: scale(0.97);
+}
+
+/* En teléfonos angostos primero ceden el logotipo y los espacios. */
+@media (max-width: 22.99rem) {
+  :global(.brand-unimarka) .header {
+    --logo-width: 6.4rem;
+  }
+
+  .theme {
+    margin-right: 0.25rem;
+  }
+
+  .menuButton {
+    padding-inline: 0.75rem;
+  }
+
+  .livery {
+    width: 27.8rem;
+  }
+}
+
+.menuIcon {
+  width: 1.05rem;
+  height: 0.55rem;
+  border-block: 2px solid currentColor;
+}
+
+@media (min-width: 48rem) {
+  .action {
+    position: relative;
+    display: block;
+    margin-right: 1.1rem;
+  }
+
+  :global(.brand-la-nieve) .theme {
+    margin-right: 1.6rem;
+  }
+
+  .livery {
+    width: calc(var(--bar-pad) + 54.4rem);
+  }
+
+  .liveryArt {
+    top: -29.6rem;
+    height: 68rem;
+  }
+}
+
+/* Barra completa: caben los siete enlaces, el icono de tema y el botón. */
+@media (min-width: 80rem) {
+  .menuButton {
+    display: none;
+  }
+
+  .header {
+    --logo-width: 7.2rem;
+  }
+
+  :global(.brand-unimarka) .header {
+    --logo-width: 9.1rem;
+  }
+
+  .logo {
+    height: 3.5rem;
+  }
+
+  .nav {
+    --link-gap: clamp(0.45rem, 2.3vw - 1.4rem, 1rem);
+
+    display: block;
+    height: 100%;
+    margin-right: clamp(0.5rem, 1.6vw, 2rem);
+  }
+
+  .list {
+    display: flex;
+    align-items: stretch;
+    height: 100%;
+  }
+
+  .list > li {
+    --ink-delay: calc(var(--ink-start) + var(--item) * var(--ink-step));
+
+    display: flex;
+    align-items: center;
+  }
+
+  .link {
+    display: block;
+    padding: 0.7rem var(--link-gap);
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.3;
+    white-space: nowrap;
+    text-decoration: none;
+  }
+
+  /* Cada rótulo cambia de color justo cuando el borde de color lo cruza. */
+  .link,
+  .groupTrigger {
+    transition: color 45ms linear var(--ink-delay);
+  }
+
+  .link[data-active] {
+    font-weight: 700;
+  }
+
+  :global(.brand-unimarka) .link[data-active] {
+    font-weight: 600;
+  }
+
+  :global(.brand-la-nieve) .theme {
+    margin-right: 1.75rem;
+  }
+
+  .action {
+    margin-right: 0;
+  }
+
+  .livery {
+    width: calc(var(--bar-pad) + 47.4rem);
+  }
+
+  /* Legal: el rótulo y su botón forman un solo bloque con el panel. */
+  .group {
+    position: relative;
+  }
+
+  .group .link {
+    padding-right: 0.2rem;
+  }
+
+  .groupTrigger {
+    display: grid;
+    width: 1.75rem;
+    height: 2.75rem;
+    cursor: pointer;
+    place-items: center;
+  }
+
+  .groupTrigger > svg {
+    width: 1rem;
+    height: 1rem;
+    transition: transform 200ms var(--ease-out-strong);
+  }
+
+  .group[data-open] .groupTrigger > svg {
+    transform: rotate(180deg);
+  }
+
+  .panel {
+    position: absolute;
+    top: 100%;
+    left: calc(var(--link-gap) - 1.6rem);
+    display: grid;
+    width: max-content;
+    min-width: 15rem;
+    padding: 0.6rem;
+    visibility: hidden;
+    background: var(--header-surface);
+    border-radius: 0 0 1.75rem 0.35rem;
+    box-shadow:
+      0 0 0 1px var(--border),
+      0 1.5rem 2.5rem -1.25rem rgb(var(--shadow-rgb) / 0.55);
+    opacity: 0;
+    transform: translateY(-0.4rem);
+    transform-origin: 2.5rem top;
+    transition:
+      opacity 120ms ease,
+      transform 120ms ease,
+      visibility 0s linear 120ms;
+  }
+
+  .header[data-scrolled] .panel {
+    background: var(--header-scrolled-surface);
+    box-shadow: 0 1.5rem 2.5rem -1.25rem rgb(var(--shadow-rgb) / 0.75);
+  }
+
+  :global(.brand-unimarka) .panel {
+    top: calc(100% + 0.4rem);
+    border-radius: 1.5rem;
+  }
+
+  /* Puente invisible para llegar al panel sin salir del grupo. */
+  :global(.brand-unimarka) .panel::before {
+    position: absolute;
+    right: 0;
+    bottom: 100%;
+    left: 0;
+    height: 0.5rem;
+    content: "";
+  }
+
+  .group[data-open] .panel {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 180ms ease,
+      transform 200ms var(--ease-out-strong),
+      visibility 0s;
+  }
+
+  /* Con teclado abre al instante: quien navega así no espera animaciones. */
+  .group:has(:focus-visible) .panel {
+    transition: none;
+  }
+
+  .panelLink {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    border-radius: 0.3rem;
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.25;
+    text-decoration: none;
+  }
+
+  :global(.brand-unimarka) .panelLink {
+    border-radius: 999px;
+  }
+
+  .panelLink[aria-current] {
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: var(--header-mark);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.35em;
+  }
+}
+
+/* Con más ancho la barra respira y sube al tamaño de texto de la página. */
+@media (min-width: 90rem) {
+  :global(.brand-la-nieve) .link,
+  :global(.brand-la-nieve) .panelLink {
+    font-size: 1.0625rem;
+  }
+}
+
+@media (min-width: 80rem) and (hover: hover) and (pointer: fine) {
+  .panelLink:hover {
+    background: color-mix(in srgb, currentColor 11%, transparent);
+  }
+}
+
+/* Junto al botón principal, el del menú de Unimarka pasa a segundo plano. */
+@media (min-width: 48rem) {
+  :global(.brand-unimarka) .menuButton,
+  :global(.brand-unimarka) .header[data-scrolled] .menuButton {
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px
+      color-mix(in srgb, var(--bar-ink) 50%, transparent);
+    color: var(--bar-ink);
+  }
+}
+
+.shortLabel {
+  display: none;
+}
+
+/* Sobre la barra marina los botones de Unimarka se invierten de una vez: con un
+   fundido, el texto y su fondo pasarían por el mismo tono. */
+:global(.brand-unimarka) .actionLink {
+  transition:
+    transform 160ms var(--ease-out-strong),
+    box-shadow 180ms ease,
+    background-color 0s linear var(--action-delay),
+    color 0s linear var(--action-delay);
+}
+
+:global(.brand-unimarka) .header[data-scrolled] .actionLink {
+  background: #fff;
+  color: var(--brand-primary);
+}
+
+/* Unimarka: el botón es el círculo de la U y las burbujas suben desde él. */
+.bubbles {
+  --bubble-unit: 0.44px;
+
+  top: calc(50% + 2px);
+  right: 1.375rem;
+}
+
+@media (min-width: 48rem) {
+  :global(.brand-unimarka) .action {
+    margin-right: 3.6rem;
+  }
+}
+
+@media (min-width: 80rem) {
+  :global(.brand-unimarka) .action {
+    margin-right: 3.1rem;
+  }
+
+  :global(.brand-unimarka) .theme {
+    margin-right: 0.75rem;
+  }
+}
+
+/* Los rótulos de Unimarka son más largos: hasta 1440 px ceden la letra y los
+   márgenes, y hasta 1360 px el botón dice «Ser cliente». */
+@media (min-width: 80rem) and (max-width: 89.99rem) {
+  :global(.brand-unimarka) .header {
+    --bar-pad: 2.25rem;
+  }
+
+  :global(.brand-unimarka) .nav {
+    margin-right: 0.9rem;
+  }
+
+  :global(.brand-unimarka) .link {
+    font-size: 0.9375rem;
+  }
+}
+
+@media (min-width: 80rem) and (max-width: 85rem) {
+  :global(.brand-unimarka) .actionLink {
+    padding-inline: 1.05rem;
+  }
+
+  :global(.brand-unimarka) .actionLink > svg,
+  :global(.brand-unimarka) .fullLabel {
+    display: none;
+  }
+
+  :global(.brand-unimarka) .shortLabel {
+    display: inline;
+  }
+}
+
+@media (min-width: 90rem) and (max-width: 99.99rem) {
+  :global(.brand-unimarka) .nav {
+    --link-gap: 0.5rem;
+  }
+}
+
+.bubbles > span {
+  transition: transform 260ms var(--ease-out-strong);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .action:hover .bubbles > span {
+    transform: translateY(-0.16rem);
+  }
+
+  /* El velo va aparte del fondo, que lleva el retraso del cambio de color. */
+  :global(.brand-unimarka) .header .actionLink:hover {
+    background: var(--primary);
+    box-shadow: inset 0 0 0 4rem rgb(0 0 0 / 0.16);
+  }
+
+  :global(.brand-unimarka.dark) .header .actionLink:hover {
+    box-shadow: inset 0 0 0 4rem rgb(255 255 255 / 0.2);
+  }
+
+  :global(.brand-unimarka) .header[data-scrolled] .actionLink:hover {
+    background: #fff;
+    box-shadow: inset 0 0 0 4rem
+      color-mix(in srgb, var(--brand-primary) 14%, transparent);
+  }
+
+  .action:hover .bubbles > span:nth-child(2) {
+    transition-delay: 40ms;
+  }
+
+  .action:hover .bubbles > span:nth-child(3) {
+    transition-delay: 85ms;
+  }
+
+  .action:hover .bubbles > span:nth-child(4) {
+    transition-delay: 120ms;
+  }
+}
+
+@media (forced-colors: active) {
+  .surface {
+    border-bottom: 1px solid CanvasText;
+  }
+
+  .livery {
+    display: none;
+  }
+
+  .panel {
+    border: 1px solid CanvasText;
+  }
+}

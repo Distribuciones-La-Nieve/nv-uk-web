@@ -70,6 +70,12 @@ export interface SiteLogoConfig {
   readonly display: "cropped-square" | "wide";
 }
 
+export interface SiteLiveryConfig {
+  readonly src: string;
+  readonly width: number;
+  readonly height: number;
+}
+
 export interface SiteFeature {
   readonly title: string;
   readonly description: string;
@@ -85,8 +91,6 @@ export interface SiteCultureHeroImage extends SiteImageConfig {
   readonly fit?: "contain" | "cover";
   /** Acercamiento sutil para ajustar el encuadre dentro del panel inclinado. */
   readonly visualScale?: number;
-  /** Desplaza la foto completa sin alterar el punto focal del recorte. */
-  readonly verticalOffset?: string;
   readonly transformOrigin?: string;
 }
 
@@ -117,7 +121,11 @@ export interface SiteStatGroup {
 export interface SiteAlly {
   readonly name: string;
   readonly image?: SiteImageConfig;
-  /** Preferred visual width in CSS pixels inside shared logo displays. */
+  /**
+   * Preferred visual width in CSS pixels. Only the retired `Brands` component
+   * reads it, and the same goes for `visualScale`: the home and the allies page
+   * give every logo the same area from its measures in `allyLogoBounds.ts`.
+   */
   readonly displayWidth?: number;
   /**
    * Uniform visual scale (default 1) applied to the rendered logo to
@@ -209,6 +217,8 @@ export interface SiteConfig {
   readonly slogan: string;
   readonly logo: SiteLogoConfig;
   readonly chromeLogo: SiteLogoConfig;
+  /** Pieza gráfica del manual que el encabezado y el menú muestran recortada, como en los vehículos de la marca. */
+  readonly livery?: SiteLiveryConfig;
   readonly favicon?: string;
   readonly themeColor: string;
   /** Absolute production origin (no trailing slash), sourced from an environment variable per app. Drives `metadataBase`, canonicals, sitemap and robots. */
@@ -218,12 +228,15 @@ export interface SiteConfig {
   readonly metadata: SiteMetadataConfig;
   readonly navigation: readonly SiteNavigationItem[];
   readonly home: SitePageCopy & {
+    /** Título partido en las líneas con que se lee y aparece la portada. Juntas deben formar `title`. */
+    readonly titleLines?: readonly string[];
     readonly image: SiteImageConfig;
     readonly points: readonly SiteFeature[];
   };
   readonly stats: SitePageCopy & {
-    /** Imagen estática de cobertura nacional; con null se muestra el espacio preparado para incorporarla después. */
+    /** Legacy: el mapa del inicio ahora se dibuja con `colombiaMap.ts`. Se conserva solo como referencia. */
     readonly image: SiteImageConfig | null;
+    /** Cifras entregadas por la empresa. El inicio ya no las lee: cuenta los departamentos y las ciudades del mapa. */
     readonly groups: readonly SiteStatGroup[];
   };
   /** Legacy: alimentaba el mapa interactivo (CoverageMap), retirado del home en 2026-07. Se conserva solo como referencia. */

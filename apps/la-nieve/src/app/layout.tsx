@@ -8,6 +8,7 @@ import {
 } from "@corporativo/site-kit";
 import "@corporativo/site-kit/styles.css";
 import { siteConfig } from "@/site.config";
+import { brandFontVariables } from "./fonts";
 
 export const metadata: Metadata = createSiteMetadata(siteConfig);
 
@@ -22,7 +23,7 @@ export default function RootLayout({
   return (
     <html
       lang="es"
-      className={`brand-${siteConfig.id}`}
+      className={`brand-${siteConfig.id} ${brandFontVariables}`}
       suppressHydrationWarning
     >
       <body>
