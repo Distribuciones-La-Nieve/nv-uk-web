@@ -1,6 +1,6 @@
-// Imágenes fijas de la caja, con el fondo transparente: abierta, como termina la historia, y cerrada, como empieza.
-// La abierta es para quien navega sin animaciones; las dos esperan al 3D cuando alguien baja antes de que llegue.
-// Con CAJA=productos salen la abierta de los productos y la cerrada, que es igual en las dos versiones.
+// Imágenes fijas de la caja, con el fondo transparente: como está en la foto, cerrada y abierta.
+// Con ellas la historia se dibuja en plano mientras llega el 3D. La abierta es también para quien navega sin animaciones.
+// Con CAJA=productos salen las tres; sin él, solo la abierta de los cartones: las otras dos son iguales en ambas versiones.
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { join, normalize } from "node:path";
@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { chromium } from "playwright-core";
 import sharp from "sharp";
+import { FOTO } from "./camara.js";
 
 const PUBLICO = fileURLToPath(
   new URL("../../../apps/la-nieve/public/box-story/", import.meta.url)
@@ -16,9 +17,10 @@ const DESTINO = process.env.DESTINO ?? PUBLICO;
 const conProductos = process.env.CAJA === "productos";
 /** Píxeles en los que la sombra del piso se desvanece antes del borde. */
 const DESVANECE = 110;
+const GRADOS = Math.PI / 180;
 /**
- * Desde dónde se mira, en grados y metros. `frente` es la parte del ancho de la imagen que ocupa el
- * frente de la caja (45 cm): con ella `BoxStory.tsx` pone la imagen donde el 3D dibujaría la caja.
+ * Desde dónde se mira, en grados y metros. `frente` es la parte del ancho de la imagen que ocuparían
+ * 45 cm, el frente de la caja: con ella `boxGeometry.ts` pone la imagen donde el 3D dibujaría la caja.
  */
 // El último encuadre de la historia; el de celular, que es donde más se ve.
 const ABIERTA = {
@@ -44,7 +46,23 @@ const CERRADA = {
   centro: 0.5,
   cam: { giro: 30, alto: 15.5, dist: 2.9, mira: 0 },
 };
-const VISTAS = conProductos ? [ABIERTA, CERRADA] : [ABIERTA];
+// La toma de la fotografía: al pasar la ola, la caja queda donde estaba en la foto.
+const EN_LA_FOTO = {
+  archivo: "caja-en-la-foto.webp",
+  ancho: 720,
+  alto: 460,
+  t: 0,
+  logo: 0,
+  frente: 0.6,
+  centro: 0.5,
+  cam: {
+    ...FOTO,
+    giro: FOTO.giro / GRADOS,
+    alto: FOTO.alto / GRADOS,
+    mira: 0,
+  },
+};
+const VISTAS = conProductos ? [ABIERTA, CERRADA, EN_LA_FOTO] : [ABIERTA];
 
 const { outputFiles } = await build({
   stdin: {
@@ -70,18 +88,20 @@ const PAGINA = `<!doctype html>
   const escena = await (${conProductos}
     ? creaEscena(lienzo, "/productos", { comun: "", contenido: PRODUCTOS_EN_CAJA })
     : creaEscena(lienzo, ""));
-  const grados = Math.PI / 180;
+  const grados = ${GRADOS};
   window.dibuja = ({ ancho, alto, t, logo, frente, centro, cam }) => {
+    const { dist, alabeo = 0, tx = 0, tz = 0 } = cam;
+    const f = ((frente * ancho) / 0.45) * dist;
     lienzo.style.cssText = \`width: \${ancho}px; height: \${alto}px\`;
     escena.tamano(ancho, alto, 2);
     escena.dibuja({
       t,
       foto: 0,
       logo,
-      f: ((frente * ancho) / 0.45) * cam.dist,
-      cx: ancho / 2,
-      cy: alto * centro,
-      cam: { giro: cam.giro * grados, alto: cam.alto * grados, alabeo: 0, tx: 0, tz: 0, dist: cam.dist, mira: [0, 0, cam.mira] },
+      f,
+      cx: ancho / 2 - (f * tx) / dist,
+      cy: alto * centro + (f * tz) / dist,
+      cam: { giro: cam.giro * grados, alto: cam.alto * grados, alabeo, tx, tz, dist, mira: [0, 0, cam.mira] },
     });
   };
   window.listo = true;

@@ -1,4 +1,4 @@
-import { cp, access, mkdir, writeFile } from "node:fs/promises";
+import { cp, access, mkdir, readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -43,4 +43,32 @@ await cp(
   { recursive: true }
 );
 
-console.log(`[hostinger] Servidor y recursos listos: server.js -> apps/${app}/server.js`);
+// Next 16.3.6 lee cada foto original atado a la conexión de quien la pidió primero.
+// Si esa persona cierra la página en ese instante, la imagen queda esperando para
+// todos hasta reiniciar el servidor. Esto la desliga, igual que Next 16.5: al
+// actualizar a esa versión se puede borrar.
+const optimizer = path.join(
+  standaloneRoot,
+  "node_modules/next/dist/server/image-optimizer.js"
+);
+const optimizerCode = await readFile(optimizer, "utf8");
+const sharedSocket =
+  /const mocked = \(0, _mockrequest\.createRequestResponseMocks\)\(\{[^}]*socket: _req\.socket,[^}]*\}\);/;
+if (sharedSocket.test(optimizerCode)) {
+  await writeFile(
+    optimizer,
+    optimizerCode.replace(
+      sharedSocket,
+      "$&\n        mocked.res.socket = null;"
+    ),
+    "utf8"
+  );
+} else {
+  console.warn(
+    "[hostinger] Esta versión de Next ya no usa el arreglo de imágenes"
+  );
+}
+
+console.log(
+  `[hostinger] Servidor y recursos listos: server.js -> apps/${app}/server.js`
+);

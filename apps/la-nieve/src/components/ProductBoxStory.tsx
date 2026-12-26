@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { BoxStory, CLOSED_BOX, loadStory, type BoxContents } from "./BoxStory";
+import { BoxStory, loadStory, type BoxContents } from "./BoxStory";
 
 /**
  * Nueve productos de los cinco aliados principales, modelados en
@@ -10,7 +10,6 @@ import { BoxStory, CLOSED_BOX, loadStory, type BoxContents } from "./BoxStory";
  */
 const PRODUCTS: BoxContents = {
   load: () => loadStory("/box-story/productos/historia.js"),
-  closed: CLOSED_BOX,
   open: {
     src: "/box-story/productos/caja-abierta.webp",
     alt: "Caja de La Nieve abierta con productos de Colgate-Palmolive, Alpina, Nestlé, Electrolit y Purina",

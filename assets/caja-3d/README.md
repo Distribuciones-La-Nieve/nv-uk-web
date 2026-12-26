@@ -114,11 +114,14 @@ node web/empaqueta.mjs
 node web/fija.mjs
 ```
 
-`fija.mjs` saca dos imágenes: la caja abierta, para quien no ve el 3D, y la caja
-cerrada (`caja-cerrada.webp`), que cubre a quien baja antes de que el 3D cargue.
-Si cambian los encuadres de la historia, hay que ajustar los de esas imágenes en
-`apps/la-nieve/src/components/` (`boxStills.ts`, `BoxStory.tsx` y
-`ProductBoxStory.tsx`), para que una releve a la otra sin que se note.
+`fija.mjs` saca tres imágenes: la caja como está en la foto (`caja-en-la-foto.webp`),
+cerrada (`caja-cerrada.webp`) y abierta. Con ellas se dibuja la historia mientras llega
+el 3D; la abierta es también para quien navega sin animaciones. Si cambian los
+encuadres de la historia, hay que ajustar los de esas imágenes en
+`apps/la-nieve/src/components/` (`flatStory.ts`, `BoxStory.tsx` y
+`ProductBoxStory.tsx`), para que una releve a la otra sin que se note. Si cambian el
+recorrido de la foto o la ola (`recorrido.js`, `escena.js`), hay que cambiarlos también
+en `boxGeometry.ts`.
 
 Si la imagen de una etiqueta cambia de tamaño, haz además el paso 4. El 5 solo hace
 falta si cambian mucho sus colores: la luz lleva el reflejo de unos productos en

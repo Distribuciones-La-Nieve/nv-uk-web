@@ -1218,3 +1218,39 @@ De ahí salieron dos ajustes que no se habían pedido:
 - Tres verificadores ya fallaban antes de esta sesión: `verify-pqrs` (falta `mysql2`), `verify-unimarka-assets` y `verify-shared-page-updates`.
 - `images.minimumCacheTTL` está en su valor inicial, cuatro horas: después de ese tiempo, el primer visitante espera a que cada imagen se prepare otra vez.
 - Propuesta sin respuesta, porque cambia el diseño: los valores de Somos con su texto siempre a la vista, sin el giro.
+
+## Sesión: la historia de la caja desde el primer desplazamiento (2026-12-26)
+
+- Estado: corregido y probado en las compilaciones de producción. Sin commit ni despliegue.
+- Pedido: en `lanieve.co`, al bajar desde la portada no se veía el acercamiento a las manos. Cambiaba toda la escena; al subir sí aparecía.
+
+### Causa
+
+El acercamiento solo existía en 3D. Quien bajaba antes de que llegara veía subir la portada y, detrás, la caja ya cerrada. En el sitio publicado el 3D tardaba 2 segundos en un computador y 10,8 en un celular con mala señal. Las pruebas del 25 de diciembre revisaron que la historia siempre se viera, pero no que se vieran las manos.
+
+### Qué cambió
+
+- La historia empieza con un dibujo plano hecho con la foto de la portada (`flatStory.ts` y `boxGeometry.ts`, que reemplaza a `boxStills.ts`). El 3D lo releva cuando llega. El detalle está en `docs/escenas.md`.
+- Imagen nueva: `box-story/caja-en-la-foto.webp`, la caja sola, vista como en la foto. Sale de `assets/caja-3d/web/fija.mjs`.
+- El 3D espera a que la persona haga una pausa para sus pasos pesados (`pausa`, en `escena.js`).
+
+### Ajustes que no se habían pedido
+
+- **Fotos que no cargaban.** Era el pendiente de Next.js anotado el 22 de diciembre: si quien pide primero un tamaño de imagen cierra la página en ese instante, ese tamaño no le responde a nadie hasta reiniciar el servidor. El 26 estaba pasando en `lanieve.co` con la foto de portada de 1080 px, la que piden los computadores de 1440 a 1680 px de ancho y los celulares más grandes. `prepare-hostinger-standalone.mjs` aplica la misma corrección de Next 16.5 a la copia que va al servidor, en las dos marcas.
+- **Girar el celular.** En el inicio de La Nieve llevaba al principio de la página. `CustomerDestinations` rehacía sus disparadores al girar y GSAP olvidaba la posición; ahora se crean una vez. Las otras 14 páginas ya la conservaban.
+- Sin WebGL 2 la historia se ve completa, en plano. Antes quedaba una imagen fija.
+
+### Evidencia de validación
+
+- Dibujo plano contra 3D en diez tamaños y en oscuro: hasta que la caja empieza a girar, como mucho 0,04 % de píxeles distintos. En los motores de Safari y Firefox, la misma escena.
+- 3D soltado en once puntos de la historia: antes del giro el cambio es de 0,00 %; después aparece en 0,28 s, y al final coincide con la llegada normal.
+- Bajar apenas carga la página, bajar antes de que responda, recargar a mitad, teclado, «menos movimiento», sin JavaScript, ahorro de datos y pérdida del 3D, incluso mientras llega: revisados. El paso de los productos a los aliados sigue igual.
+- 3D llegando en pleno gesto, en un celular simulado con el procesador a un cuarto: de 6 a 13 cuadros lentos pasan a entre 1 y 3.
+- Imágenes: de 89 visitas cortadas a propósito, 23 dejaban la suya trabada. Con el arreglo, ninguna de 182.
+- Tipos de negocio: mismo estado que el sitio publicado en 26 posiciones, bajando y subiendo, en celular, celular acostado, portátil y con «menos movimiento».
+- Lighthouse móvil del inicio: 99 y 2,04 s, igual que antes. CLS 0. Respuesta más lenta a un toque: 88 ms en el celular simulado y 128 en el portátil, al cambiar el tema.
+- Sin probar en un celular real.
+
+### Pendientes
+
+- Actualizar Next.js a 16.5. Exige cambiar la comprobación de `react-dom/server` en `prepare-hostinger-standalone.mjs`; después, el arreglo de imágenes se puede borrar.
