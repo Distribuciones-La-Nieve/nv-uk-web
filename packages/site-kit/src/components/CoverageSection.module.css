@@ -1,6 +1,5 @@
 .section {
   --margin: var(--gutter);
-  --uncovered: color-mix(in oklab, var(--foreground) 15%, var(--surface));
 
   position: relative;
   overflow: clip;
@@ -12,6 +11,9 @@
   --zone-1: var(--la-nieve-blue);
   --zone-2: var(--la-nieve-gradient-navy);
   --zone-3: var(--la-nieve-turquoise);
+  /* El color del texto al 15 % sobre el fondo. Va ya mezclado: un navegador viejo
+     no sabe hacerlo y pintaría el mapa de negro. */
+  --uncovered: #d2d8e0;
   --trip: 1100ms cubic-bezier(0.65, 0, 0.15, 1);
   --arrive: 1900ms cubic-bezier(0.45, 0, 0.15, 1);
   --cover-from: ellipse(34% 70% at -34% 30%);
@@ -22,6 +24,7 @@
   --zone-1: var(--unimarka-blue-light);
   --zone-2: var(--unimarka-primary-active);
   --zone-3: var(--unimarka-red);
+  --uncovered: #d4dae0;
   --trip: 820ms
     linear(
       0,
@@ -62,13 +65,15 @@
 }
 
 :global(.dark) .laNieve {
-  --zone-1: color-mix(in oklab, var(--la-nieve-blue), #9fb4ff 42%);
-  --zone-2: color-mix(in oklab, var(--la-nieve-gradient-navy), #a9c4e6 58%);
+  --zone-1: #5569ba;
+  --zone-2: #6781a2;
   --zone-3: var(--la-nieve-sky);
+  --uncovered: #2e3c4c;
 }
 
 :global(.dark) .unimarka {
-  --zone-2: color-mix(in oklab, var(--unimarka-primary-active), #a8cbf2 34%);
+  --zone-2: #507cb0;
+  --uncovered: #2d3a4b;
 }
 
 .canvas {

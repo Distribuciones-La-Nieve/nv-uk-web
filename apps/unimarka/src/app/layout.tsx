@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import {
   JsonLd,
+  LoadGuard,
   SiteChrome,
   buildOrganizationAndWebsiteJsonLd,
   createSiteMetadata,
@@ -26,6 +27,9 @@ export default function RootLayout({
       className={`brand-${siteConfig.id} ${brandFontVariables}`}
       suppressHydrationWarning
     >
+      <head>
+        <LoadGuard />
+      </head>
       <body>
         <JsonLd data={buildOrganizationAndWebsiteJsonLd(siteConfig)} />
         <SiteChrome site={siteConfig}>{children}</SiteChrome>

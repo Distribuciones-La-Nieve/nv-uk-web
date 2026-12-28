@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useRef, type CSSProperties } from "react";
 import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -11,6 +11,7 @@ import {
   type CameraEntry,
   type Point,
   type SiteConfig,
+  useSafeEffect,
 } from "@corporativo/site-kit/scenes";
 import styles from "./TechnologyScreens.module.css";
 
@@ -93,15 +94,19 @@ export function TechnologyScreens({ site }: { site: SiteConfig }) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const { title, description, items } = site.innovation;
 
-  useEffect(() => {
+  useSafeEffect(() => {
     const track = trackRef.current;
     const viewport = viewportRef.current;
-    if (!track || !viewport) return;
+    const stage = viewport?.parentElement;
+    if (!track || !viewport || !stage) return;
 
     const media = gsap.matchMedia();
     media.add(
       "(scripting: enabled) and (prefers-reduced-motion: no-preference)",
       () => {
+        // Si el código llegó tarde, `LoadGuard` ya la dejó como sin JavaScript
+        if (getComputedStyle(stage).position !== "sticky") return;
+
         const planes = gsap.utils.toArray<HTMLElement>(
           "[data-plane]",
           viewport

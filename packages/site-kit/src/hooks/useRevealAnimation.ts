@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useRef, type RefObject } from "react";
+import { useRef, type RefObject } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { releaseMotion } from "../lib/releaseMotion";
+import { useSafeEffect } from "./useSafeEffect";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -37,7 +39,7 @@ export function useRevealAnimation<T extends HTMLElement>(
     stagger = 0,
   } = options;
 
-  useEffect(() => {
+  useSafeEffect(() => {
     const element = ref.current;
     if (!element) return;
 
@@ -95,7 +97,7 @@ export function useRevealAnimation<T extends HTMLElement>(
       });
     });
 
-    return () => media.revert();
+    return () => releaseMotion(media, element);
   }, [delay, duration, stagger, triggerStart, type]);
 
   return ref;

@@ -1,17 +1,12 @@
 "use client";
 
-import {
-  useEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type PointerEvent,
-} from "react";
+import { useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { SiteAdvertisingCampaign } from "../config/types";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
 import styles from "./AdvertisingShowcase.module.css";
+import { useSafeEffect } from "../hooks/useSafeEffect";
 
 const SLIDE_DURATION_MS = 10_000;
 
@@ -49,7 +44,7 @@ export function AdvertisingShowcase({
     !prefersReducedMotion &&
     loadedIds.has(campaigns[next].id);
 
-  useEffect(() => {
+  useSafeEffect(() => {
     if (!advancing) return;
 
     const timer = window.setTimeout(

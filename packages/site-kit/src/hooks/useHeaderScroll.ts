@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useSafeEffect } from "./useSafeEffect";
 
 export interface HeaderScrollState {
   /** El visitante ya empezó a bajar: el encabezado toma su color de marca. */
@@ -32,7 +33,7 @@ export function useHeaderScroll({
     hidden: false,
   });
 
-  useEffect(() => {
+  useSafeEffect(() => {
     let frame: number | null = null;
     let lastY = Math.max(0, window.scrollY);
 

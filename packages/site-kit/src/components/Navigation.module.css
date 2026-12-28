@@ -704,6 +704,16 @@
     display: none;
   }
 
+  /* El logo conserva el color de su barra: solo, se pierde en el de Windows */
+  .logo {
+    background: var(--header-surface);
+    forced-color-adjust: none;
+  }
+
+  .header[data-scrolled] .logo {
+    background: var(--header-scrolled-surface);
+  }
+
   .panel {
     border: 1px solid CanvasText;
   }

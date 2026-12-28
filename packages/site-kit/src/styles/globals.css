@@ -447,6 +447,8 @@
   /* El pie va justo después del contenido; si la página es más corta que la
      ventana, `main` crece y el pie queda al fondo. */
   body {
+    /* Sin esto, Safari 16 en Linux no pinta los textos */
+    position: relative;
     display: flex;
     flex-direction: column;
     min-height: 100vh;
@@ -706,6 +708,37 @@
   ::-webkit-scrollbar-thumb:hover {
     background: color-mix(in srgb, var(--muted-foreground) 62%, transparent);
     background-clip: padding-box;
+  }
+}
+
+/* Windows 7 y 8 se quedaron en Chrome 109 y los iPhone viejos en iOS 15: no
+   saben mezclar colores, y un fondo apenas teñido les sale con el color entero y
+   tapa el texto. Si una página usa otro tinte de estos, se agrega aquí. */
+@supports not (color: color-mix(in lab, red, red)) {
+  ::selection {
+    color: var(--primary-foreground);
+  }
+
+  @layer utilities {
+    .bg-primary\/5,
+    .bg-primary\/10,
+    .bg-secondary\/10,
+    .bg-amber-500\/15,
+    .hover\:bg-primary\/5:hover,
+    .hover\:bg-primary\/10:hover,
+    .hover\:bg-destructive\/10:hover,
+    .file\:bg-primary\/10::file-selector-button {
+      background-color: var(--muted);
+    }
+
+    .bg-primary-foreground\/10,
+    .bg-primary-foreground\/15 {
+      background-color: transparent;
+    }
+
+    .mesh-gradient {
+      background-image: none;
+    }
   }
 }
 

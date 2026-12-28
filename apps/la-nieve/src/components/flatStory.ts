@@ -3,14 +3,11 @@ import gsap from "gsap";
 import {
   BEATS,
   elapsed,
-  mix,
   placeBox,
   placePhoto,
-  smooth,
   wavePath,
   type BoxImage,
-  type BoxPlace,
-  type BoxShot,
+  type BoxOpening,
   type Scene,
   type Viewport,
 } from "./boxGeometry";
@@ -19,40 +16,41 @@ const BASE = "/box-story";
 const PHOTO = `${BASE}/foto.webp`;
 /** Celeste del borde de la ola: `--la-nieve-sky`, el mismo que usa el 3D. */
 const SKY = "#6dc6d9";
+/** Cuánto se tienen que diferenciar dos tomas para fundirlas, si la caja está quieta. */
+const LEAP = 0.12;
+
+/** La caja en un momento de la apertura: de 0, como está en la foto, a 1, abierta. */
+interface Pose extends BoxImage {
+  readonly at: number;
+}
 
 /** La caja vista desde donde se tomó la foto: así la deja la ola. */
-const IN_PHOTO: BoxImage = {
+const IN_PHOTO: Pose = {
   src: `${BASE}/caja-en-la-foto.webp`,
   width: 1440,
   height: 920,
   front: 0.6,
+  at: 0,
 };
-/** La caja en el primer encuadre de la historia. */
-const CLOSED: BoxShot = {
-  src: `${BASE}/caja-cerrada.webp`,
-  width: 1440,
-  height: 1160,
-  front: 0.64,
-  side: { size: 0.74, x: 0.62, y: 0.57 },
-  stack: { size: 0.86, x: 0.5, y: 0.62, above: 0.56, below: 0.5 },
-};
-/** Desde qué avance se ve cada toma: al levantarse la tapa y entre los dos textos. */
-const RISES_AT = 0.335;
-const OPENS_AT = 0.66;
-
-type Name = "inPhoto" | "closed" | "open";
-const NAMES: readonly Name[] = ["inPhoto", "closed", "open"];
 
 /** Trae una imagen y la deja lista para dibujar sin frenar la página. */
 async function fetchImage(url: string, signal: AbortSignal) {
   const response = await fetch(url, {
     // Sin esto, el servidor de imágenes responde en JPEG, que no tiene transparencia
     headers: { Accept: "image/webp" },
-    priority: "high",
     signal,
   });
   if (!response.ok) throw new Error(`${url}: ${response.status}`);
-  return createImageBitmap(await response.blob());
+  const file = await response.blob();
+  try {
+    return await createImageBitmap(file);
+  } catch {
+    // Puede que el navegador muestre ese formato en la página pero no lo abra así
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    return createImageBitmap(image);
+  }
 }
 
 /** La versión más liviana que se ve nítida con ese ancho en píxeles. */
@@ -74,12 +72,15 @@ function pickVersion({ src, width, height }: BoxImage, needed: number) {
 
 /**
  * La historia de la caja dibujada en plano, sin el 3D: la foto crece hacia las
- * manos, la ola se la lleva y queda la caja, cerrada y luego abierta. Se ve desde
- * el primer desplazamiento, porque empieza con la foto que ya está en la portada,
- * y el 3D la releva cuando llega.
+ * manos, la ola se la lleva y queda la caja, que gira y se abre con el scroll. Se
+ * ve desde el primer desplazamiento, porque empieza con la foto que ya está en la
+ * portada, y el 3D la releva cuando llega.
+ *
+ * La apertura es una secuencia de imágenes tomadas del 3D, como las de una
+ * película. Son livianas porque solo se ven en movimiento y por poco tiempo.
  *
  * @param hero La foto de la portada: se dibuja mientras llega la nítida.
- * @param open La caja abierta, con lo que lleva dentro.
+ * @param open La caja abierta, nítida.
  * @param repaint Vuelve a dibujar donde vaya la historia.
  */
 export function createFlatStory(
@@ -87,105 +88,131 @@ export function createFlatStory(
   {
     hero,
     open,
+    opening: { frames, path, ...size },
     repaint,
-  }: { hero: HTMLImageElement; open: BoxShot; repaint: () => void }
+  }: {
+    hero: HTMLImageElement;
+    open: BoxImage;
+    opening: BoxOpening;
+    repaint: () => void;
+  }
 ) {
-  const shots = { inPhoto: IN_PHOTO, closed: CLOSED, open };
+  const poses: readonly Pose[] = [
+    IN_PHOTO,
+    ...frames.map((frame) => ({ ...size, ...frame })),
+    { ...open, at: 1 },
+  ];
   const context = canvas.getContext("2d");
-  const opacity = { inPhoto: 0, closed: 0, open: 0 };
-  let images: Partial<Record<Name | "photo", ImageBitmap>> = {};
+  // Hay extensiones de privacidad y equipos de empresa que lo bloquean
+  if (!context) throw new Error("El navegador no deja dibujar en la página");
+  /** La toma que se ve y, mientras se funden, la que había antes. */
+  const shown = { pose: -1, previous: -1, fade: 1 };
+  let photo: ImageBitmap | undefined;
+  let images: (ImageBitmap | undefined)[] = [];
   let controller = new AbortController();
   let scene: Scene | null = null;
   let ratio = 1;
-  let current: Name | undefined;
-  let swap: gsap.core.Timeline | undefined;
+  let lastB = 0;
   let isOpenRequested = false;
 
-  const request = async (name: Name | "photo", url: string) => {
+  /** De las tomas que ya llegaron, la más cercana. Si dos empatan, la última: es la nítida. */
+  const nearest = (b: number) => {
+    const at = elapsed(b, BEATS.open);
+    const gap = (i: number) => Math.abs(poses[i].at - at);
+    return poses.reduce(
+      (best, _, i) =>
+        images[i] && (best < 0 || gap(i) <= gap(best)) ? i : best,
+      -1
+    );
+  };
+
+  const request = async (url: string, keep: (image: ImageBitmap) => void) => {
     const { signal } = controller;
     try {
       const image = await fetchImage(url, signal);
       if (signal.aborted) image.close();
-      else {
-        images[name] = image;
-        repaint();
-      }
+      else keep(image);
     } catch {
-      // Si una imagen no llega, sigue la anterior
+      // Si una imagen no llega, se ve la más cercana
     }
   };
 
-  const requestShot = (name: Name, front: number) => {
-    const shot = shots[name];
-    return request(name, pickVersion(shot, (front / shot.front) * ratio));
+  const requestPose = (index: number, url = poses[index].src) =>
+    request(url, (image) => {
+      images[index] = image;
+      if (nearest(lastB) !== shown.pose) repaint();
+    });
+
+  /** Una toma nítida, en la versión que pide esta pantalla. */
+  const requestSharp = (index: number, b: number) => {
+    if (!scene) return;
+    const width = placeBox(path, scene, b).front / poses[index].front;
+    return requestPose(index, pickVersion(poses[index], width * ratio));
   };
 
-  /** Pide la foto nítida y las dos cajas cerradas. Se cumple cuando llegan, o si fallan. */
-  const load = () => {
-    if (!scene) return Promise.resolve([]);
-    const close = placePhoto(scene, 1, 1).box.front;
-    return Promise.all([
-      request("photo", PHOTO),
-      requestShot("inPhoto", close),
-      requestShot("closed", placeBox(CLOSED, scene, 0).front),
+  /** Pide la foto nítida y la apertura. Se cumple cuando llegan, o si fallan. */
+  const load = () =>
+    Promise.all([
+      request(PHOTO, (image) => {
+        photo = image;
+        repaint();
+      }),
+      requestSharp(0, BEATS.open[0]),
+      ...frames.map((_, i) => requestPose(i + 1)),
     ]);
-  };
 
-  /** Elige la toma de la caja. Una releva a la otra en un momento, no con el scroll. */
+  /** Elige la toma de la caja. */
   const choose = (b: number) => {
-    const wanted = b < RISES_AT ? 0 : b < OPENS_AT ? 1 : 2;
-    const ready = NAMES.filter((name) => images[name]);
-    // Mientras no llega la que toca sigue la anterior y, si tampoco está, la que haya
-    const next =
-      ready.filter((name) => NAMES.indexOf(name) <= wanted).at(-1) ?? ready[0];
-    if (next === current) return;
-    const others = NAMES.filter((name) => name !== next);
-    const hidden = Object.fromEntries(others.map((name) => [name, 0]));
-    const isFirst = !current;
-    current = next;
-    swap?.kill();
-    if (!next || b <= BEATS.wave[0]) {
-      // Antes de la ola la foto tapa la caja: no hay relevo que mostrar
-      Object.assign(opacity, hidden, next && { [next]: 1 });
-      return;
+    const isStill = b === lastB;
+    lastB = b;
+    const next = nearest(b);
+    if (next === shown.pose) return;
+    // Con el scroll, una toma sigue a la otra. Si la caja está quieta y la que toca
+    // llegó tarde, se funden: cuando son muy distintas o cuando llega la nítida.
+    const leap =
+      shown.pose < 0 ? null : Math.abs(poses[next].at - poses[shown.pose].at);
+    const isLate =
+      isStill &&
+      b > BEATS.wave[0] &&
+      leap !== null &&
+      (leap > LEAP || leap === 0);
+    gsap.killTweensOf(shown);
+    shown.previous = isLate ? shown.pose : -1;
+    shown.pose = next;
+    shown.fade = 1;
+    if (isLate) {
+      gsap.from(shown, {
+        fade: 0,
+        duration: 0.2,
+        ease: "none",
+        onUpdate: repaint,
+      });
     }
-    // La que sale espera a que la otra la cubra: así el azul no se trasluce
-    swap = gsap
-      .timeline({ onUpdate: repaint })
-      .to(opacity, { [next]: 1, duration: 0.16 })
-      .to(opacity, { ...hidden, duration: 0.12 }, isFirst ? 0 : 0.12);
   };
 
-  const drawBox = (from: BoxPlace, b: number) => {
-    if (!context || !scene) return;
-    const to = placeBox(CLOSED, scene, 0);
-    const turn = smooth(elapsed(b, BEATS.turn));
-    const turning: BoxPlace = {
-      x: mix(from.x, to.x, turn),
-      y: mix(from.y, to.y, turn),
-      front: mix(from.front, to.front, turn),
-    };
-    for (const name of NAMES) {
-      const image = images[name];
-      if (!image || !opacity[name]) continue;
-      const shot = shots[name];
-      const place = name === "open" ? placeBox(open, scene, 1) : turning;
-      const width = place.front / shot.front;
-      const height = (width * shot.height) / shot.width;
-      context.globalAlpha = opacity[name];
-      context.drawImage(
-        image,
-        place.x - width / 2,
-        place.y - height / 2,
-        width,
-        height
-      );
-    }
+  const drawPose = (index: number, b: number, opacity: number) => {
+    const image = images[index];
+    if (!scene || !image || opacity <= 0) return;
+    const pose = poses[index];
+    const place = placeBox(path, scene, b);
+    const width = place.front / pose.front;
+    const height = (width * pose.height) / pose.width;
+    context.globalAlpha = opacity;
+    context.drawImage(
+      image,
+      place.x - width / 2,
+      place.y - height / 2,
+      width,
+      height
+    );
     context.globalAlpha = 1;
   };
 
   return {
     load,
+
+    /** Si ya llegó alguna toma de la caja. */
+    isReady: () => images.some(Boolean),
 
     /** Ajusta el lienzo. Lo borra: hay que volver a dibujar. */
     measure(next: Scene) {
@@ -204,23 +231,29 @@ export function createFlatStory(
      * @param viewport Lo que la portada deja ver de la foto.
      */
     draw(retreat: number, b: number, [left, top, right, bottom]: Viewport) {
-      if (!context || !scene) return;
-      // Antes de bajar se ve la foto de la portada: el lienzo espera a la nítida
-      if (retreat === 0 && !images.photo) return;
-      const { width, height } = scene;
-      const photo = placePhoto(scene, retreat, b);
-      const wave = elapsed(b, BEATS.wave);
+      if (!scene) return;
       choose(b);
-      if (b > 0 && images.closed && !isOpenRequested) {
+      // Antes de bajar se ve la foto de la portada: el lienzo espera a la nítida
+      if (retreat === 0 && !photo) return;
+      const { width, height } = scene;
+      const wave = elapsed(b, BEATS.wave);
+      if (b >= BEATS.open[1] && !isOpenRequested) {
+        // Ya abierta se queda quieta: si el 3D no ha llegado, que se vea nítida
         isOpenRequested = true;
-        void requestShot("open", placeBox(open, scene, 1).front);
+        void requestSharp(poses.length - 1, 1);
       }
 
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
       context.clearRect(0, 0, width, height);
       context.imageSmoothingQuality = "high";
 
-      if (wave > 0) drawBox(photo.box, b);
+      if (wave > 0) {
+        // Sumadas, la que sale y la que entra dan siempre una caja entera
+        drawPose(shown.previous, b, 1 - shown.fade);
+        context.globalCompositeOperation = "lighter";
+        drawPose(shown.pose, b, shown.fade);
+        context.globalCompositeOperation = "source-over";
+      }
       if (wave === 1) return;
 
       // La ola pasa por delante de la caja: primero su franja celeste y encima la foto
@@ -229,29 +262,39 @@ export function createFlatStory(
         context.fill(wavePath(scene, wave, "sky"));
       }
       const isHeroReady = hero.complete && hero.naturalWidth > 0;
-      const source = images.photo ?? (isHeroReady ? hero : null);
+      const source = photo ?? (isHeroReady ? hero : null);
       if (!source) return;
+      const { x, y, side } = placePhoto(scene, retreat, b);
       context.save();
       context.beginPath();
       context.rect(left, top, right - left, bottom - top);
       context.clip();
       if (wave > 0) context.clip(wavePath(scene, wave, "photo"));
-      context.drawImage(source, photo.x, photo.y, photo.side, photo.side);
+      context.drawImage(source, x, y, side, side);
       context.restore();
     },
 
-    /** Avance en que el 3D dibuja lo mismo que se está viendo aquí. */
-    shownAt: (b: number) =>
-      current === "open" ? 1 : Math.min(b, BEATS.turn[1]),
+    /**
+     * Cuánto se adelanta (o se atrasa, si es negativo) la toma que se ve frente a
+     * donde va la historia. Mientras pasa la ola no cuenta: la caja apenas gira, y
+     * correr la ola sí se notaría.
+     */
+    gapAt(b: number) {
+      if (b < BEATS.wave[1] || shown.pose < 0) return 0;
+      const [from, to] = BEATS.open;
+      return (poses[shown.pose].at - elapsed(b, BEATS.open)) * (to - from);
+    },
 
     /** Suelta las imágenes y el lienzo. Con `load` y `measure` vuelve a empezar. */
     clear() {
       controller.abort();
       controller = new AbortController();
-      swap?.kill();
-      Object.values(images).forEach((image) => image.close());
-      images = {};
-      current = undefined;
+      gsap.killTweensOf(shown);
+      Object.assign(shown, { pose: -1, previous: -1, fade: 1 });
+      photo?.close();
+      photo = undefined;
+      images.forEach((image) => image?.close());
+      images = [];
       isOpenRequested = false;
       canvas.width = 0;
       canvas.height = 0;

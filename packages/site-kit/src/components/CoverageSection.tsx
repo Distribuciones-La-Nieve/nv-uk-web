@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import type { SiteConfig } from "../config/types";
 import { cn } from "../lib/cn";
@@ -10,6 +10,7 @@ import {
   DEPARTMENTS,
   joinDepartments,
 } from "../config/colombiaMap";
+import { useSafeEffect } from "../hooks/useSafeEffect";
 
 interface City {
   name: string;
@@ -101,7 +102,7 @@ export function CoverageSection({ site }: { site: SiteConfig }) {
   const selected = active === null ? null : cities[active];
   const departments = DEPARTMENTS.filter((d) => d[brand] > 0);
 
-  useEffect(() => {
+  useSafeEffect(() => {
     const frame = sceneRef.current;
     if (!frame) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -126,7 +127,7 @@ export function CoverageSection({ site }: { site: SiteConfig }) {
     };
   }, []);
 
-  useEffect(() => {
+  useSafeEffect(() => {
     if (active === null) return;
     const button = namesRef.current?.querySelectorAll("button")[active];
     const onEscape = (event: KeyboardEvent) => {

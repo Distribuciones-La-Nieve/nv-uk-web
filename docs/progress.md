@@ -1254,3 +1254,84 @@ El acercamiento solo existía en 3D. Quien bajaba antes de que llegara veía sub
 ### Pendientes
 
 - Actualizar Next.js a 16.5. Exige cambiar la comprobación de `react-dom/server` en `prepare-hostinger-standalone.mjs`; después, el arreglo de imágenes se puede borrar.
+
+## Sesión: el paso del dibujo al 3D en la historia de la caja (2026-12-28)
+
+- Estado: corregido y probado en la compilación de producción. Sin commit ni despliegue.
+- Pedido: al bajar rápido en el inicio de La Nieve, la caja parecía reiniciarse o cargar apenas cuando llegaba el 3D.
+
+### Causa
+
+El dibujo plano solo tenía tres imágenes de la caja: como en la foto, cerrada y abierta. Quien bajaba antes de que llegara el 3D la veía cerrada casi hasta el final. El 3D entraba también cerrado y corría a alcanzar el scroll: en un computador con 4G llevaba hasta un 78 % de la apertura de atraso, y lo recuperaba en un cuarto de segundo. Las pruebas del 26 de diciembre midieron que los dos coincidieran antes de que la caja girara, no después.
+
+### Qué cambió
+
+- El dibujo plano abre la caja con el scroll, en 24 imágenes tomadas del mismo 3D (286 KB en total). Las saca `fija.mjs`, junto con el recorrido de la caja (`productBoxFrames.json`).
+- El 3D entra con la caja tan abierta como estaba dibujada y aparece en 0,2 segundos. Si falta la imagen que toca, espera a que llegue o falle. El detalle está en `docs/escenas.md`.
+- Los encuadres pasan a `encuadres.js`, con una sola cámara para computador y celular. Antes se diferenciaban hasta en 2°, y unas mismas imágenes no podían coincidir con las dos.
+
+### Ajustes que no se habían pedido
+
+- **La cámara en computador.** Ahora es la de celular, así que la caja se ve hasta 2° más de frente o más desde arriba que antes. El tamaño y el lugar no cambian.
+- **La versión de respaldo, con cartones.** Pasa a `CartonBoxStory.tsx`, con sus propias 24 imágenes. Ningún visitante las descarga.
+- Se borró `box-story/caja-cerrada.webp`, que ya nada usa.
+- Los pedidos de las imágenes salen en una tarea aparte. Junto con el arranque de la página sumaban 33 ms en un celular lento.
+
+### Evidencia de validación
+
+- Bajada rápida con 4G, cuadro por cuadro: el mayor desfase entre la caja y el scroll pasa de 67 a 6 % de la apertura en un portátil, y de 63 a entre 9 y 13 % en un celular. En un celular con el procesador a un cuarto, de 76 a entre 6 y 27 %, según la corrida.
+- Dibujo contra 3D, en doce momentos y ocho tamaños: menos de 0,9 % de píxeles distintos. En tableta, hasta 2,7 %: el dibujo se amplía y se ve algo menos nítido.
+- Cambio con la caja quieta: 0,2 segundos, sin destello.
+- 3D de antes contra el de ahora: idéntico en celular. En computador, los bordes se corren 2 o 3 píxeles.
+- Sin las 24 imágenes, sin poder abrirlas con `createImageBitmap`, sin WebGL 2 y perdiendo el 3D a mitad de camino: la historia sigue hasta el final.
+- 3D que llega con la persona ya en la vitrina o más abajo, recargar, girar el celular, teclado, «menos movimiento», sin JavaScript y ahorro de datos: revisados. El paso de los productos a los aliados sigue igual en computador y en celular.
+- Lighthouse móvil del inicio, cuatro corridas alternadas de cada versión: nota 98, 2,04 s y CLS 0 en las dos.
+- El inicio pesa 245 KB más, que se piden después de que carga la página. Con 4G el 3D entra 0,4 segundos más tarde. Quien empieza a bajar enseguida y no para puede llegar a los aliados antes que él: ve la vitrina normal, sin el paso de los productos.
+- Sin probar en un celular real. El motor de Safari que hay para Windows no abre AVIF: ahí solo se comprobó que el 3D entra bien sin esas imágenes.
+
+## Sesión: que el sitio se vea en cualquier computador (2026-12-28)
+
+- Estado: corregido y probado en las compilaciones de producción. Sin commit ni despliegue.
+- Pedido: validar a fondo el rendimiento para que en ningún computador deje de verse algo. Primero las validaciones y después las correcciones.
+
+### Qué se encontró
+
+| Qué pasaba                                                                            | Dónde                                             | Qué se hizo                                                                                         |
+| ------------------------------------------------------------------------------------- | ------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Si fallaba una sola escena, toda la página se cambiaba por un aviso blanco en inglés  | Cualquiera                                        | La escena se queda quieta (`useSafeEffect`). Si falla la página, sale un aviso propio (`ErrorPage`) |
+| Si el código no llegaba, la historia de la caja quedaba en pantallas azules vacías    | Red inestable, antivirus, publicación a medias    | Recarga una vez y, si no basta, queda la versión sin JavaScript (`LoadGuard`)                       |
+| Si no llegaba ninguna imagen de la caja, los textos quedaban solos sobre el azul      | Red que se cae apenas abre la página              | Queda la versión quieta, con la caja abierta                                                        |
+| La historia de la caja iba a 3 cuadros por segundo                                    | Sin tarjeta gráfica, o con una débil              | Sigue el dibujo plano, a 44 (`graphicsCard.ts`)                                                     |
+| Mapa negro; formulario de proveedores, tarjetas e iconos ilegibles                    | Windows 7 y 8, que se quedaron en Chrome 109      | Colores ya mezclados y un bloque `@supports not` en `globals.css`                                   |
+| Elegir un tipo de negocio en Unimarka daba error                                      | Windows 7 y 8                                     | Otra curva si el navegador no conoce `linear()`                                                     |
+| El código no arrancaba                                                                | iPhone 6s y 7 y Mac viejos, con Safari 15         | `browserslist` en el `package.json` de la raíz                                                      |
+| Al cambiar de página, hasta 8 segundos sin responder                                  | Safari 15 y 16; de 3 a 4 en Safari 17             | `releaseMotion`                                                                                     |
+| Logotipos invisibles                                                                  | Alto contraste oscuro de Windows                  | Cada uno lleva su placa                                                                             |
+| Un proxy podía guardar las páginas un año y, después de publicar, entregar las viejas | Cualquiera, si el hosting o Cloudflare las guarda | `Cache-Control` propio para las páginas                                                             |
+| Textos sin pintar, y fechas de vencimiento borradas en las cajas de leche             | Safari 16 en Linux, y el traductor del navegador  | `position: relative` en `body` y `translate="no"` en la fila                                        |
+
+Las reglas que salen de aquí están en `PROJECT_GUIDE.md`, en «Que se vea en cualquier equipo». Lo de la caja, en `docs/escenas.md`.
+
+### Ajustes que no se habían pedido
+
+- Textos nuevos, solo si algo falla: «Esta página no cargó bien», «Vuelve a cargarla. Si sigue igual, inténtalo más tarde.», «Volver a cargar» e «Ir al inicio».
+- La página se recarga sola, una vez, cuando un archivo de su código no llega.
+- Los formularios llevan `method="post"`: si alguien enviaba uno antes de que cargara el código, sus datos quedaban en la dirección de la página.
+- `eslint` revisa las dependencias de `useSafeEffect` como las de `useEffect`.
+
+### Evidencia de validación
+
+- Las 26 páginas de las dos marcas, de arriba abajo, sin nada oculto ni caído: Edge actual en claro y en oscuro, sin tarjeta gráfica, Chrome 109 en claro y en oscuro, Safari 15 y 16, alto contraste oscuro y con el traductor. Las principales, además, en Firefox 115 y 162, Chrome 119, Safari 17 y 27, con WebGL apagado y en alto contraste claro. Los dos inicios, con el procesador a un sexto y con 3G.
+- Once tamaños de pantalla acostada, de 683 × 312 a 3840 × 2010, y monitores verticales y cuadrados.
+- Todos los controles de 24 páginas responden, también en Chrome 109 y Safari 15.
+- Cada archivo de código bloqueado por separado en cuatro páginas: siempre se lee todo. Publicar con una página abierta no interrumpe a quien navega.
+- Historia de la caja sin 3D, sin sus imágenes, sin poder dibujar, perdiendo la tarjeta gráfica a mitad de camino y con la red caída o colgada: la caja siempre se ve.
+- Equipo normal, antes y después, comparado píxel a píxel con la página en reposo: se ve igual. La caja sigue a 60 cuadros por segundo, y a 55 con el procesador a un sexto.
+- Lighthouse móvil, cuatro corridas alternadas: La Nieve 99 → 98 y 2,04 → 2,11 s; Unimarka 97 y 2,56 s en las dos. Frenando la red y el procesador en el navegador, la foto principal aparece antes: de 1,51 a 1,44 s en La Nieve y de 2,04 a 1,86 s en Unimarka. CLS 0.
+- La portada descarga 4 KB más de código en La Nieve y 3 en Unimarka, sobre unos 300.
+- Son equipos simulados en un solo computador, y Safari es su motor de pruebas para Windows. Sin probar en un computador viejo ni en un celular real.
+
+### Pendientes
+
+- Después de publicar, revisar que el código de producción no tenga `static{`. Si Hostinger reutiliza `.next/cache` entre compilaciones, Safari 15 seguiría con el anterior.
+- Quien apagó los «Efectos de animación» de Windows ve la versión quieta, a propósito. Propuesta sin respuesta: un enlace discreto, «Ver con animación», solo para esas personas.

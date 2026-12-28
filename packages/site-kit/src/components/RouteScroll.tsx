@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { usePathname } from "next/navigation";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useSafeEffect } from "../hooks/useSafeEffect";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -23,7 +24,7 @@ export function RouteScroll() {
   const currentPathname = useRef(pathname);
   const isHistoryNavigation = useRef(false);
 
-  useEffect(() => {
+  useSafeEffect(() => {
     const handlePopState = () => {
       isHistoryNavigation.current =
         window.location.pathname !== currentPathname.current;
@@ -33,7 +34,7 @@ export function RouteScroll() {
     return () => window.removeEventListener("popstate", handlePopState);
   }, []);
 
-  useEffect(() => {
+  useSafeEffect(() => {
     const isNewPage = currentPathname.current !== pathname;
     if (isNewPage && !isHistoryNavigation.current && !window.location.hash) {
       window.scrollTo(0, 0);

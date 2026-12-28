@@ -475,6 +475,7 @@ export function PqrsFilingPage({ site }: { site: SiteConfig }) {
             {PQRS_SUBMISSION_NOTE}
           </p>
           <form
+            method="post"
             onSubmit={handleReview}
             noValidate
             className="space-y-5 sm:space-y-6"

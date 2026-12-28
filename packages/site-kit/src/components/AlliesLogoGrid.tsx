@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import styles from "./AlliesLogoGrid.module.css";
+import { useSafeEffect } from "../hooks/useSafeEffect";
+import { releaseMotion } from "../lib/releaseMotion";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -11,7 +13,7 @@ gsap.registerPlugin(ScrollTrigger);
 export function AlliesLogoGrid({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLUListElement | null>(null);
 
-  useEffect(() => {
+  useSafeEffect(() => {
     const grid = ref.current;
     if (!grid) return;
 
@@ -49,7 +51,7 @@ export function AlliesLogoGrid({ children }: { children: ReactNode }) {
       });
     });
 
-    return () => media.revert();
+    return () => releaseMotion(media, grid);
   }, []);
 
   return (

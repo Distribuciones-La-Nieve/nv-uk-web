@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import gsap from "gsap";
-import { cn } from "@corporativo/site-kit/scenes";
+import { cn, useSafeEffect } from "@corporativo/site-kit/scenes";
 import styles from "./ExpiryQueue.module.css";
 
 /** De la que vence antes a la que vence después: ese es el orden correcto. */
@@ -96,7 +96,7 @@ export function ExpiryQueue({
 
   // Las poses que faltan se piden al acercarse, para que respondan al instante.
   const [near, setNear] = useState(false);
-  useEffect(() => {
+  useSafeEffect(() => {
     if (!sceneRef.current) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -111,7 +111,7 @@ export function ExpiryQueue({
   }, []);
 
   const saleTimeline = useRef<gsap.core.Timeline>(null);
-  useEffect(() => {
+  useSafeEffect(() => {
     const root = sceneRef.current;
     return () => {
       saleTimeline.current?.kill();
@@ -294,6 +294,8 @@ export function ExpiryQueue({
         </div>
 
         <ul
+          // El traductor del navegador borra las fechas dibujadas en las cajas
+          translate="no"
           className={styles.queue}
           aria-label={`Fila de leches, ${done ? "en orden" : "desordenada"}`}
         >

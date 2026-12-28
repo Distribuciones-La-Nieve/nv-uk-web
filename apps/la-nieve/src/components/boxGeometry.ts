@@ -2,7 +2,7 @@
  * Dónde va cada cosa en la historia de la caja. Son las cuentas del 3D
  * (`recorrido.js`, `camara.js` y la ola de `escena.js`, en `assets/caja-3d/web`),
  * para dibujar lo mismo sin él y que uno releve al otro sin que nada se mueva:
- * si cambian allá, cambian aquí.
+ * si cambian allá, cambian aquí. Los encuadres no se repiten: los trae `BoxOpening`.
  */
 
 /** Cómo se acomoda la historia: texto y caja lado a lado, o uno encima del otro. */
@@ -31,8 +31,10 @@ export interface Scene {
   readonly textBottoms: readonly number[];
 }
 
-/** Medidas en proporción, como las del 3D: el tamaño, sobre el ancho útil. */
+/** Un encuadre del 3D. Las medidas van en proporción: el tamaño, sobre el ancho útil. */
 interface Shot {
+  /** Momento de la apertura, de 0 a 1. */
+  readonly at: number;
   /** Ancho del frente de la caja. */
   readonly size: number;
   /** Centro de la caja en la pantalla. */
@@ -42,8 +44,15 @@ interface Shot {
 
 /** En pila la caja se aparta del texto: cuánto ocupa sobre y bajo su centro. */
 interface StackShot extends Shot {
-  readonly above: number;
+  /** Uno por texto; 0 si no se lee en ese momento. */
+  readonly above: readonly number[];
   readonly below: number;
+}
+
+/** Los encuadres por los que pasa la caja mientras se abre. */
+export interface BoxPath {
+  readonly side: readonly Shot[];
+  readonly stack: readonly StackShot[];
 }
 
 /** Una imagen de la caja, con ella en el centro. */
@@ -55,10 +64,13 @@ export interface BoxImage {
   readonly front: number;
 }
 
-/** Una imagen tomada en uno de los encuadres del 3D. */
-export interface BoxShot extends BoxImage {
-  readonly side: Shot;
-  readonly stack: StackShot;
+/**
+ * La apertura en imágenes livianas, para dibujarla sin el 3D. La escribe
+ * `assets/caja-3d/web/fija.mjs`.
+ */
+export interface BoxOpening extends Omit<BoxImage, "src"> {
+  readonly frames: readonly { readonly src: string; readonly at: number }[];
+  readonly path: BoxPath;
 }
 
 /** Centro de la caja y ancho de su frente, en píxeles de la pantalla. */
@@ -74,8 +86,8 @@ export const BEATS = {
   approach: [0, 0.2],
   /** La ola se lleva la foto y deja la caja. */
   wave: [0.1, 0.31],
-  /** La caja gira desde como está en la foto hasta el primer encuadre. */
-  turn: [0.27, 0.356],
+  /** La caja gira desde como está en la foto y se abre. */
+  open: [0.27, 0.93],
 } as const;
 
 /** La foto y la caja que aparece en ella, en píxeles de la foto. */
@@ -156,21 +168,82 @@ export function placePhoto(scene: Scene, retreat: number, b: number) {
   };
 }
 
-/** La caja en uno de los encuadres del 3D, junto al texto que la acompaña. */
-export function placeBox(shot: BoxShot, scene: Scene, text: 0 | 1): BoxPlace {
-  const { layout, width, visible, textBottoms } = scene;
-  if (layout === "side") {
-    const { size, x, y } = shot.side;
-    const front = size * Math.min(width * 0.6, visible * 0.96);
-    return { x: x * width, y: y * visible, front };
-  }
+/** Interpolación cúbica monótona (Fritsch-Carlson): la de la cámara del 3D. */
+function follow(xs: readonly number[], ys: readonly number[], x: number) {
+  const last = xs.length - 1;
+  if (x <= xs[0]) return ys[0];
+  if (x >= xs[last]) return ys[last];
 
-  const { size, x, y, above, below } = shot.stack;
-  const natural = size * Math.min(width, visible * 0.72);
-  const top = textBottoms[text] + AIR.text;
-  const room = (visible - AIR.edge - top) / (above + below);
-  const front = Math.max(natural / 2, Math.min(natural, room));
-  return { x: x * width, y: Math.max(y * visible, top + above * front), front };
+  const steps = xs.slice(1).map((next, i) => next - xs[i]);
+  const slopes = steps.map((step, i) => (ys[i + 1] - ys[i]) / step);
+  const tangents = ys.map((_, i) => {
+    if (i === 0 || i === last || slopes[i - 1] * slopes[i] <= 0) return 0;
+    const before = steps[i - 1];
+    const after = steps[i];
+    return (
+      (3 * (before + after)) /
+      ((2 * after + before) / slopes[i - 1] + (after + 2 * before) / slopes[i])
+    );
+  });
+
+  let i = 0;
+  while (x > xs[i + 1]) i += 1;
+  const step = steps[i];
+  const u = (x - xs[i]) / step;
+  return (
+    (1 + 2 * u) * (1 - u) ** 2 * ys[i] +
+    u * (1 - u) ** 2 * step * tangents[i] +
+    u * u * (3 - 2 * u) * ys[i + 1] +
+    u * u * (u - 1) * step * tangents[i + 1]
+  );
+}
+
+/** En pila la caja usa el espacio que deja el texto: primero baja y, si no alcanza, se encoge hasta la mitad. */
+function fitStack(shot: StackShot, scene: Scene): BoxPlace {
+  const { width, visible, textBottoms } = scene;
+  const natural = shot.size * Math.min(width, visible * 0.72);
+  const texts = textBottoms
+    .map((bottom, i) => ({ top: bottom + AIR.text, above: shot.above[i] }))
+    .filter(({ above }) => above > 0);
+  const room = texts.map(
+    ({ top, above }) => (visible - AIR.edge - top) / (above + shot.below)
+  );
+  const front = Math.max(natural / 2, Math.min(natural, ...room));
+  const lowest = texts.map(({ top, above }) => top + above * front);
+  return {
+    x: shot.x * width,
+    y: Math.max(shot.y * visible, ...lowest),
+    front,
+  };
+}
+
+/**
+ * La caja mientras se abre: sale de donde está en la foto y pasa por los encuadres
+ * del 3D.
+ *
+ * @param b Avance de la historia después de que se retira el azul, de 0 a 1.
+ */
+export function placeBox(path: BoxPath, scene: Scene, b: number): BoxPlace {
+  const { layout, width, visible } = scene;
+  const reach = Math.min(width * 0.6, visible * 0.96);
+  const shots =
+    layout === "side"
+      ? path.side.map(({ size, x, y }) => ({
+          x: x * width,
+          y: y * visible,
+          front: size * reach,
+        }))
+      : path.stack.map((shot) => fitStack(shot, scene));
+  const places = [placePhoto(scene, 1, b).box, ...shots];
+  const moments = [0, ...path[layout].map(({ at }) => at)];
+  const opening = elapsed(b, BEATS.open);
+  const along = (key: keyof BoxPlace) =>
+    follow(
+      moments,
+      places.map((place) => place[key]),
+      opening
+    );
+  return { x: along("x"), y: along("y"), front: along("front") };
 }
 
 /**

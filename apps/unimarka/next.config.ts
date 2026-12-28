@@ -36,7 +36,20 @@ const nextConfig: NextConfig = {
     root: path.resolve(__dirname, "../.."),
   },
   async headers() {
-    return [{ source: "/:path*", headers: [...securityHeaders] }];
+    return [
+      { source: "/:path*", headers: [...securityHeaders] },
+      {
+        // Las páginas, sin los archivos. Next deja que un proxy o un CDN las guarde
+        // un año: después de publicar, entregaría páginas que piden código borrado.
+        source: "/((?!_next/|api/|.*\\.).*)",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=0, must-revalidate",
+          },
+        ],
+      },
+    ];
   },
 };
 

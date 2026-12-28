@@ -58,12 +58,15 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .solid:hover {
-    background: color-mix(in srgb, var(--primary) 84%, #000);
-  }
+  /* Sin la condición, un navegador viejo le quita el fondo y el texto se pierde */
+  @supports (color: color-mix(in srgb, red, red)) {
+    .solid:hover {
+      background: color-mix(in srgb, var(--primary) 84%, #000);
+    }
 
-  :global(.dark) .solid:hover {
-    background: color-mix(in srgb, var(--primary) 82%, #fff);
+    :global(.dark) .solid:hover {
+      background: color-mix(in srgb, var(--primary) 82%, #fff);
+    }
   }
 
   .outline:hover {

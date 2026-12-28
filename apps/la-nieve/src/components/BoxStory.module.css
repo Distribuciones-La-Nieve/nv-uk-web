@@ -21,6 +21,7 @@
   color: #fff;
 }
 
+.canvases,
 .flat,
 .canvas {
   display: none;
@@ -184,6 +185,11 @@
     display: none;
   }
 
+  .story:not([data-mode="static"]) .canvases {
+    display: block;
+    isolation: isolate;
+  }
+
   .story:is([data-mode="flat"], [data-mode="relay"]) .flat,
   .story:is([data-mode="relay"], [data-mode="live"]) .canvas {
     position: absolute;
@@ -193,9 +199,15 @@
     height: 100%;
   }
 
-  /* El 3D aparece encima del dibujo plano; él se va cuando ya no se ve. */
+  /* El 3D aparece lo mismo que el dibujo plano se va. Se suman entre ellos y no con
+     el fondo: así ni la caja se aclara ni su sombra se oscurece por un instante. */
+  .story[data-mode="relay"] .flat {
+    animation: relieve 200ms linear reverse both;
+  }
+
   .story[data-mode="relay"] .canvas {
-    animation: relieve 280ms ease;
+    mix-blend-mode: plus-lighter;
+    animation: relieve 200ms linear both;
   }
 
   @keyframes relieve {

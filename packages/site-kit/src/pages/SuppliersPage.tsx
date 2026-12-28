@@ -154,6 +154,7 @@ export function SuppliersPage({ site }: { site: SiteConfig }) {
 
         <RevealGroup className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
           <form
+            method="post"
             onSubmit={handleSubmit}
             aria-labelledby="suppliers-form-title"
             aria-describedby="suppliers-form-status"

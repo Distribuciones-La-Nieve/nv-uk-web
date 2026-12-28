@@ -9,7 +9,7 @@
 
 .laNieve {
   --backdrop: var(--la-nieve-blue);
-  --map-rest: color-mix(in oklab, var(--backdrop), #fff 13%);
+  --map-rest: #3e4f9a;
   --map-llanos: var(--la-nieve-sky);
   --map-crest: var(--la-nieve-sky);
   --map-today: #fff;

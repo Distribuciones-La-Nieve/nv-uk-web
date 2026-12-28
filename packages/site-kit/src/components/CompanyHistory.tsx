@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  useEffect,
   useId,
   useRef,
   useState,
@@ -15,6 +14,7 @@ import { CurrentYear } from "./CurrentYear";
 import { cn } from "../lib/cn";
 import { COUNTRY_OUTLINE, joinDepartments } from "../config/colombiaMap";
 import styles from "./CompanyHistory.module.css";
+import { useSafeEffect } from "../hooks/useSafeEffect";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -66,7 +66,7 @@ export function CompanyHistory({ site }: { site: SiteConfig }) {
     displayPeriod: milestone.isCurrent ? <CurrentYear /> : milestone.period,
   }));
 
-  useEffect(() => {
+  useSafeEffect(() => {
     const root = sectionRef.current;
     const frame = frameRef.current;
     const camera = cameraRef.current;
@@ -80,6 +80,9 @@ export function CompanyHistory({ site }: { site: SiteConfig }) {
     media.add(
       "(scripting: enabled) and (prefers-reduced-motion: no-preference)",
       () => {
+        // Si el código llegó tarde, `LoadGuard` ya la dejó como sin JavaScript
+        if (!getComputedStyle(frame).getPropertyValue("--landing")) return;
+
         const state = { t: 0 };
         // La toma cercana la compone el CSS; aquí solo se mide.
         let closeShot = { s: 1, x: 0, y: 0 };
@@ -202,7 +205,7 @@ export function CompanyHistory({ site }: { site: SiteConfig }) {
     return () => media.revert();
   }, [isLaNieve]);
 
-  useEffect(() => {
+  useSafeEffect(() => {
     const entry = slider.current;
     if (!entry) return;
 

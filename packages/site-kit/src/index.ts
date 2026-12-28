@@ -71,6 +71,7 @@ export type {
 } from "./config/types";
 
 export { JsonLd } from "./components/JsonLd";
+export { LoadGuard } from "./components/LoadGuard";
 export { SiteChrome } from "./components/SiteChrome";
 export { HomePage, type HomeScenes } from "./pages/HomePage";
 export { AboutPage } from "./pages/AboutPage";

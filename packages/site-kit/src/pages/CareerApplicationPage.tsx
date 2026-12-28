@@ -200,6 +200,7 @@ export function CareerApplicationPage({
         )}
 
         <form
+          method="post"
           onSubmit={handleSubmit}
           className="min-w-0 rounded-3xl border border-border bg-card p-5 shadow-card sm:p-8 lg:p-10"
         >

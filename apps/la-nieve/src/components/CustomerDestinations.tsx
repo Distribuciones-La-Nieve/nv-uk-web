@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -11,6 +11,7 @@ import {
   getPhotoPlaceholder,
   type SiteConfig,
   type SiteIconName,
+  useSafeEffect,
 } from "@corporativo/site-kit/scenes";
 import styles from "./CustomerDestinations.module.css";
 
@@ -47,7 +48,7 @@ export function CustomerDestinations({ site }: { site: SiteConfig }) {
   const [near, setNear] = useState(false);
   const channels = site.channels.items;
 
-  useEffect(() => {
+  useSafeEffect(() => {
     const frame = section.current;
     if (!frame) return;
 
@@ -63,7 +64,7 @@ export function CustomerDestinations({ site }: { site: SiteConfig }) {
     return () => loadObserver.disconnect();
   }, []);
 
-  useEffect(() => {
+  useSafeEffect(() => {
     const frame = section.current;
     if (!frame) return;
 

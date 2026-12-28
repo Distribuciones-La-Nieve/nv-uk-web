@@ -14,6 +14,10 @@ export const TRAMOS = {
   abre: [0.27, 0.93],
 };
 
+/** Junta la cámara de cada momento con el lugar de la caja en la pantalla. */
+export const encuadra = (camara, lugares) =>
+  camara.map((toma, i) => ({ ...toma, ...lugares[i] }));
+
 /** Ancho en que se mide la caja: en pila, el de la pantalla, salvo que sea muy baja. */
 const anchoUtil = (disposicion, w, v) =>
   disposicion === "lado" ? Math.min(w * 0.6, v * 0.96) : Math.min(w, v * 0.72);
@@ -95,8 +99,9 @@ export function densidad(ancho, alto) {
  * - `a`: retiro del azul de la portada (0–1).
  * - `b`: resto de la historia (0–1).
  * - `ventana`: parte de la pantalla donde se ve la foto; la da la portada, que es quien la destapa.
+ * - `toma`: avance con que se ve abierta la caja, si no es `b`. Su lugar en la pantalla no cambia.
  */
-export function cuadro(medidas, puntero, a, b, ventana) {
+export function cuadro(medidas, puntero, a, b, ventana, toma = b) {
   const {
     ancho: w,
     alto: h,
@@ -151,7 +156,8 @@ export function cuadro(medidas, puntero, a, b, ventana) {
   );
 
   // --- cámara: parte de la foto y recorre los encuadres
-  const t = tramo(b, ...TRAMOS.abre);
+  const t = tramo(toma, ...TRAMOS.abre);
+  const lugar = tramo(b, ...TRAMOS.abre);
   const c0 = {
     t: 0,
     giro: FOTO.giro / RAD,
@@ -167,15 +173,15 @@ export function cuadro(medidas, puntero, a, b, ventana) {
   c0.a = (amp0 * 0.45) / util;
   const E = [c0, ...encuadres];
   const xs = E.map((e) => e.t);
-  const en = (k) =>
+  const en = (k, x = t) =>
     curva(
       xs,
       E.map((e) => e[k]),
-      t
+      x
     );
   const suelta = suave(tramo(t, 0, 0.16));
   const dist = en("dist");
-  const f = ((en("a") * util) / 0.45) * dist;
+  const f = ((en("a", lugar) * util) / 0.45) * dist;
   const ex = (FOTO.tx / FOTO.dist) * (1 - suelta);
   const ez = (FOTO.tz / FOTO.dist) * (1 - suelta);
   return {
@@ -185,8 +191,8 @@ export function cuadro(medidas, puntero, a, b, ventana) {
     foto: ola < 1 ? 1 : 0,
     marco: { rect, s, ox, oy, frente, lado },
     f,
-    cx: en("x") * w - f * ex,
-    cy: en("y") * v + f * ez,
+    cx: en("x", lugar) * w - f * ex,
+    cy: en("y", lugar) * v + f * ez,
     cam: {
       giro: (en("giro") + puntero.x * 2.2 * suelta) * RAD,
       alto: (en("alto") - puntero.y * 1.6 * suelta) * RAD,
