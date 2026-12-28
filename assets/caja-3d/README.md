@@ -9,7 +9,7 @@ encuadres:
 
 | Versión            | Qué sale                         | Dónde se ve        | Archivos que genera    | Componente            |
 | ------------------ | -------------------------------- | ------------------ | ---------------------- | --------------------- |
-| Caja de cartones   | Nueve cartones con logotipos     | Respaldo: no se ve | `box-story/`           | `BoxStory.tsx`        |
+| Caja de cartones   | Nueve cartones con logotipos     | Respaldo: no se ve | `box-story/`           | `CartonBoxStory.tsx`  |
 | Caja con productos | Nueve productos de cinco aliados | Inicio de La Nieve | `box-story/productos/` | `ProductBoxStory.tsx` |
 
 Los guiones trabajan sobre la de cartones. Con `CAJA=productos` delante, el mismo
@@ -36,8 +36,9 @@ Blender 5.2 solo hace falta para cambiar la forma de la caja o la luz.
 
 | Quiero cambiar                                  | Edito                                  | Corro                                                                         |
 | ----------------------------------------------- | -------------------------------------- | ----------------------------------------------------------------------------- |
-| Movimiento, encuadres o momentos de la historia | `web/historia.js`                      | `node web/empaqueta.mjs`                                                      |
-| Cómo se abre la caja y cómo salen los cartones  | `web/coreografia.js`                   | `node web/empaqueta.mjs` y, si cambia mucho, la luz completa                  |
+| Desde dónde se ve la caja, su tamaño o su lugar | `web/encuadres.js`                     | `node web/empaqueta.mjs` y `node web/fija.mjs`                                |
+| Los momentos de la historia                     | `TRAMOS` en `web/recorrido.js`         | `node web/empaqueta.mjs`, y los mismos momentos en `BEATS` (`boxGeometry.ts`) |
+| Cómo se abre la caja y cómo salen los cartones  | `web/coreografia.js`                   | `node web/empaqueta.mjs`, `node web/fija.mjs` y, si cambia mucho, la luz      |
 | El logotipo de un aliado                        | `LOGOS` en `tapas.py`                  | `python tapas.py` y `node web/fija.mjs`                                       |
 | Qué aliado va en cada cartón, o su tamaño       | `PAQUETES` en `geometria.py`           | `python tapas.py`, la luz completa y `node web/fija.mjs`                      |
 | El logotipo impreso en la caja                  | `impresion.py`                         | `python impresion.py`                                                         |
@@ -80,7 +81,7 @@ y lo mismo con `frontal`, `lateral`, `trasera` y `mundo`.
 | Quiero cambiar                                     | Edito                               | Corro                                       |
 | -------------------------------------------------- | ----------------------------------- | ------------------------------------------- |
 | La etiqueta de un producto                         | Su imagen en `productos/graficas/`  | Pasos 1 y 6                                 |
-| Encuadres de la cámara                             | `web/productos/historia.js`         | Paso 6                                      |
+| Encuadres de la cámara                             | `web/productos/encuadres.js`        | Paso 6                                      |
 | Cómo salen los productos                           | `web/productos/coreografia.js`      | Pasos 3 y 6; si cambia mucho, también 4 y 5 |
 | El paso de la crema dental y el jabón a la vitrina | `web/productos/vuelo.js`            | Paso 6                                      |
 | La forma o la medida de un producto                | `productos/bolsas.py` o `formas.py` | Todos                                       |
@@ -114,14 +115,19 @@ node web/empaqueta.mjs
 node web/fija.mjs
 ```
 
-`fija.mjs` saca tres imágenes: la caja como está en la foto (`caja-en-la-foto.webp`),
-cerrada (`caja-cerrada.webp`) y abierta. Con ellas se dibuja la historia mientras llega
-el 3D; la abierta es también para quien navega sin animaciones. Si cambian los
-encuadres de la historia, hay que ajustar los de esas imágenes en
-`apps/la-nieve/src/components/` (`flatStory.ts`, `BoxStory.tsx` y
-`ProductBoxStory.tsx`), para que una releve a la otra sin que se note. Si cambian el
-recorrido de la foto o la ola (`recorrido.js`, `escena.js`), hay que cambiarlos también
-en `boxGeometry.ts`.
+Con las imágenes de `fija.mjs` se dibuja la historia mientras llega el 3D:
+
+- `caja-en-la-foto.webp`: la caja como está en la foto.
+- `apertura/`: 24 momentos, desde que empieza a girar hasta que queda abierta. Son
+  livianas porque solo se ven en movimiento.
+- `caja-abierta.webp`: el final, nítido. También la ve quien navega sin animaciones.
+
+El guion escribe además `productBoxFrames.json`, en `apps/la-nieve/src/components/`,
+con el momento de cada imagen y el recorrido de la caja en la pantalla. Para los
+cartones es `cartonBoxFrames.json`. **Hay que correrlo siempre que cambie algo de cómo
+se ve la caja**: si no, se nota cuando el 3D la releva. Si cambian el recorrido de la
+foto o la ola (`recorrido.js`, `escena.js`), hay que cambiarlos también en
+`boxGeometry.ts`.
 
 Si la imagen de una etiqueta cambia de tamaño, haz además el paso 4. El 5 solo hace
 falta si cambian mucho sus colores: la luz lleva el reflejo de unos productos en
@@ -162,6 +168,7 @@ recorte de `.delivered` en `AlliesShowcase.module.css`.
 - `web/escena.js`: dibuja con three.js el modelo, la luz horneada y la foto.
 - `web/coreografia.js`: ángulos de las solapas y salida de los cartones. La usan
   la web y Blender.
+- `web/encuadres.js`: la cámara y el lugar de la caja en cada momento.
 - `web/recorrido.js`, `web/camara.js`, `web/mapa.js` y `web/paquetes.js`: el
   avance del scroll, la cámara, la carga de texturas y los cartones.
 - `web/productos/`: movimiento, encuadres, brillos y vuelo de los productos.

@@ -71,6 +71,14 @@ que el log de build incluya `server.js -> apps/<marca>/server.js` y que el
 identificador de versión corresponda a un despliegue nuevo. Un ajuste de DNS
 en Cloudflare no corrige ese error de arranque.
 
+Las páginas salen con `Cache-Control: public, max-age=0, must-revalidate`. Si
+Cloudflare o el proxy tienen una regla que las guarda de todos modos, hay que
+quitarla: después de publicar entregarían páginas que piden código borrado.
+
+Cuando cambie `browserslist`, en el `package.json` de la raíz, el build debe
+empezar sin `.next/cache`. Webpack no nota ese cambio y reutiliza el código
+compilado para la lista anterior.
+
 ## Variables públicas
 
 Estas variables deben existir durante el build. Cada aplicación usa su propio

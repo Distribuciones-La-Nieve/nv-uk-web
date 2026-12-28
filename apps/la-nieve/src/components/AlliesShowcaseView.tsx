@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import Image, { getImageProps } from "next/image";
 import Link from "next/link";
 import {
   ActionLink,
   AllyMark,
   type HomeAlly,
+  useSafeEffect,
 } from "@corporativo/site-kit/scenes";
 import styles from "./AlliesShowcase.module.css";
 
@@ -36,7 +37,7 @@ function Layer({
   const { advert } = ally;
   const [ready, setReady] = useState(!advert);
 
-  useEffect(() => {
+  useSafeEffect(() => {
     // Con una red lenta la ola pasa igual y la foto aparece después.
     const timer = window.setTimeout(() => setReady(true), 900);
     return () => window.clearTimeout(timer);

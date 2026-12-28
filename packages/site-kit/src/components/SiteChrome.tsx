@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import type { SiteConfig } from "../config/types";
 import { Footer } from "./Footer";
@@ -22,6 +22,11 @@ export function SiteChrome({
 }) {
   const pathname = usePathname();
   const isLegal = pathname === "/legal" || pathname.startsWith("/legal/");
+
+  // Le avisa a `LoadGuard` que el código llegó y la página ya responde
+  useEffect(() => {
+    window.dispatchEvent(new Event("siteready"));
+  }, []);
 
   return (
     <ThemeProvider>

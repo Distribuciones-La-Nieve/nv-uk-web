@@ -5,6 +5,12 @@
   "engines": {
     "node": ">=20.9.0"
   },
+  "browserslist": [
+    "chrome 109",
+    "edge 109",
+    "firefox 115",
+    "safari 15.4"
+  ],
   "workspaces": [
     "apps/*",
     "packages/*"

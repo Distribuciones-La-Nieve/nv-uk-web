@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useRef, useState, type RefObject } from "react";
 import Image from "next/image";
 import { Pause, Play } from "lucide-react";
 import type { CultureTip } from "../config/cultureTips";
@@ -8,6 +8,7 @@ import type { SiteConfig } from "../config/types";
 import { cn } from "../lib/cn";
 import { prefersLessData } from "../lib/connection";
 import styles from "./CultureTips.module.css";
+import { useSafeEffect } from "../hooks/useSafeEffect";
 
 /** Franja de la pantalla, justo bajo el centro, que le da el turno a cada video. */
 const READING_LINE = "-54% 0px -45% 0px";
@@ -42,7 +43,7 @@ function Tip({
   const [open, setOpen] = useState(false);
   const [playing, setPlaying] = useState(false);
 
-  useEffect(() => {
+  useSafeEffect(() => {
     const player = video.current;
     if (!article.current || !viewport.current || !player) return;
 

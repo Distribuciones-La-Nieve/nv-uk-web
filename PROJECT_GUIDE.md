@@ -31,7 +31,7 @@ Mantener dos sitios corporativos espejo —Distribuciones La Nieve y Unimarka—
 3. Aislar en Client Components solo navegación interactiva, tema y animaciones. El desplazamiento es el nativo del navegador: no usar librerías que intercepten la rueda o el dedo.
 4. Mantener accesibilidad, responsive, dark mode, performance y `prefers-reduced-motion`.
 5. Usar `next/image` y `next/link` para imágenes y navegación internas.
-6. Todas las animaciones deben usar GSAP o CSS; cada efecto debe limpiar sus listeners y recursos al desmontarse.
+6. Todas las animaciones deben usar GSAP o CSS; cada efecto debe limpiar sus listeners y recursos al desmontarse. Lo que mueve o mide la página usa `useSafeEffect` en lugar de `useEffect`.
 7. Evitar estilos inline de presentación. Se permiten valores dinámicos imprescindibles para transformaciones o progreso interactivo.
 8. Documentar componentes y hooks exportados con JSDoc.
 9. No eliminar ni alterar assets fuente dentro de `assets/`; las apps usan copias web en su propio `public/`. Los recursos compartidos generados o migrados se gestionan dentro de `packages/site-kit/src/assets/`.
@@ -98,6 +98,33 @@ Toda superficie nueva debe funcionar en los dos temas. El mapa de cobertura se d
 
 Todos los campos usan `FIELD_CLASS` (`lib/fieldClass.ts`): texto de 16 px, porque con menos un iPhone acerca la página al tocarlos, y un borde con contraste de 3:1. Las listas desplegables usan `SELECT_CLASS`, que agrega la misma flecha en todos los navegadores. Los desplazamientos que hace la página, como el que lleva al primer error de una PQRS, usan `lib/scrollToElement.ts`, que respeta el movimiento reducido.
 
+Todos llevan `method="post"`. Sin él, enviar uno antes de que cargue el código dejaría los datos de la persona en la dirección de la página.
+
+## Que se vea en cualquier equipo
+
+Las escenas esconden contenido para mostrarlo en movimiento. Si el movimiento no llega, el contenido se tiene que ver igual.
+
+### Si algo falla
+
+- **Un efecto.** Con `useSafeEffect`, si algo falla en un navegador se anota en la consola y el contenido se queda como llegó. Con `useEffect`, React quitaría la página entera.
+- **Una página.** `error.tsx` y `global-error.tsx`, en cada app, muestran `ErrorPage`: un aviso en español que invita a volver a cargar.
+- **El código.** `LoadGuard` va escrito en el `<head>` y vigila que llegue. Si un archivo falla, recarga una vez. Si vuelve a fallar o tarda más de 15 segundos, voltea las reglas `@media (scripting: …)` y queda la versión sin JavaScript. Por eso esas reglas van siempre en el primer nivel de la hoja de estilos, y una escena que puede arrancar tarde revisa antes que su versión animada siga puesta. Solo actúa en producción.
+- **Al cambiar de página.** Las animaciones de `gsap.matchMedia` terminan con `releaseMotion`, y solo con `media.revert()` si su función devuelve una limpieza propia. Deshacerlas cuando el elemento ya no está dejaba a Safari 15 y 16 hasta 8 segundos sin responder.
+
+### Navegadores
+
+La lista está en `browserslist`, en el `package.json` de la raíz: Chrome y Edge 109, los últimos de Windows 7 y 8; Firefox 115, y Safari 15.4. Si la lista cambia, hay que borrar `apps/*/.next/cache` antes de compilar: webpack no se entera y reutiliza el código anterior.
+
+- **Colores mezclados.** Chrome 109 y Safari 15 no conocen `color-mix`, y Tailwind lo usa en todos sus tintes (`bg-primary/10`): ahí el fondo sale con el color entero y tapa el texto. Un tinte nuevo debajo de un texto se agrega al bloque `@supports not` de `globals.css`. En los estilos de una escena, el color se escribe ya mezclado.
+- **Degradados.** `bg-linear-to-*`, no `bg-gradient-to-*`: el segundo no aparece en esos navegadores.
+- **Curvas con `linear()`.** `element.animate` falla si el navegador no las conoce: se pregunta antes con `CSS.supports`.
+- **Alto contraste de Windows.** Cambia los fondos por los suyos y un logotipo oscuro se pierde. Cada uno lleva su placa en `@media (forced-colors: active)`.
+- **Nombres.** Ningún identificador se llama `publicidad`: los bloqueadores de anuncios lo esconden.
+
+### Lo que se guarda
+
+Las páginas se piden siempre al servidor (`Cache-Control`, en `next.config.ts`). Su código sí se guarda un año, porque cambia de nombre en cada compilación. Si un proxy guardara las páginas, después de publicar entregaría unas que piden código borrado.
+
 ## Navegación y páginas
 
 La navegación compartida usa rutas reales, no anclas, salvo los redirects heredados que apuntan a secciones concretas del Inicio. El estado activo se deriva de `usePathname` y cada página interna genera metadata propia.
@@ -135,7 +162,7 @@ Las redirecciones se mantienen como entradas delgadas en ambas aplicaciones. No 
 La portada usa una única plantilla con configuración por marca y conserva este orden:
 
 1. `Hero`: evolución interna del bloque `Together`. Su composición se eligió entre tres opciones el 2026-12-22: el azul de la marca recorta una sola foto, con una curva del logotipo en La Nieve y con el círculo de la U y sus burbujas en Unimarka. No lleva collages ni líneas decorativas. La frase corta (`home.eyebrow`) abre el párrafo en negrita, el título se parte en las líneas de `home.titleLines` y lo siguen dos acciones: «Quiero ser cliente» (WhatsApp) y «Quiero ser proveedor». En pantallas acostadas la foto va al lado del texto y en las verticales, arriba; el encuadre de cada foto está en `Hero.module.css`.
-2. Entrega, solo en La Nieve (`ProductBoxStory`): la caja de la foto sale de la portada, gira y se abre con nueve productos de los cinco aliados principales. Al final, dos de ellos pasan a la sección siguiente. Envuelve al `Hero` y se ve desde el primer desplazamiento: la empieza un dibujo plano (`flatStory.ts`) y el 3D lo releva cuando llega. La versión anterior, con cartones, queda de respaldo en `BoxStory`.
+2. Entrega, solo en La Nieve (`ProductBoxStory`): la caja de la foto sale de la portada, gira y se abre con nueve productos de los cinco aliados principales. Al final, dos de ellos pasan a la sección siguiente. Envuelve al `Hero` y se ve desde el primer desplazamiento: la empieza un dibujo plano (`flatStory.ts`) y el 3D lo releva cuando llega. La versión anterior, con cartones, queda de respaldo en `CartonBoxStory`.
 3. Aliados (`AlliesShowcase` en La Nieve y `AlliesCluster` en Unimarka): todos los logotipos a la vez. Al elegir uno se ven su pieza, sus marcas y un botón de WhatsApp. El orden de `allies.logos` es el de importancia; el tamaño es igual para todos.
 4. Cobertura (`CoverageSection`, compartida): departamentos, ciudades con bodega y sus fotos, sobre un mapa dibujado en código (`config/colombiaMap.ts`) que siempre muestra el país completo. No muestra porcentajes.
 5. Clientes (`CustomerDestinations` y `BusinessWorlds`): Tiendas; Minimercados y Supermercados; Mayoristas; Institucional; Bares y Licoreras; Otros. Cada negocio tiene su foto, una frase y un botón que abre WhatsApp con un mensaje que ya lo menciona. La Nieve no muestra Institucional.
@@ -207,4 +234,4 @@ npm run build
 
 Además se debe revisar manualmente la navegación por teclado, el submenú Legal, el cambio cromático de la barra, el mapa, los redirects y ambas aplicaciones en `3000` y `3001`.
 
-La matriz responsive mínima es `320`, `375`, `768`, `1024` y `1440` px, siempre con la altura que deja el navegador: 390 × 664 en un celular y 1366 × 625 en un portátil. Además se deben verificar el desbordamiento horizontal, el menú móvil, la proporción de logos, el favicon específico, las escenas al bajar y al subir, y los videos de Cultura. El estado comprobado de la fase se registra en [PROCESO_FASE_1.md](./PROCESO_FASE_1.md); una advertencia de consola o cualquier otra limitación debe documentarse y no darse por superada.
+La matriz responsive mínima es `320`, `375`, `768`, `1024` y `1440` px, siempre con la altura que deja el navegador: 390 × 664 en un celular y 1366 × 625 en un portátil. Además se deben verificar el desbordamiento horizontal, el menú móvil, la proporción de logos, el favicon específico, las escenas al bajar y al subir, y los videos de Cultura. Una escena nueva se prueba además en Chrome 109, sin tarjeta gráfica (`--disable-gpu`), sin sus imágenes y con el código bloqueado. El estado comprobado de la fase se registra en [PROCESO_FASE_1.md](./PROCESO_FASE_1.md); una advertencia de consola o cualquier otra limitación debe documentarse y no darse por superada.

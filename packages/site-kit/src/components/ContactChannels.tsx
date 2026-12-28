@@ -12,7 +12,7 @@ const SOCIAL_NETWORKS = [
     key: "instagram",
     label: "Instagram",
     surfaceClass:
-      "border-transparent bg-gradient-to-r from-[#5851DB] via-[#833AB4] to-[#C13584] text-white",
+      "border-transparent bg-linear-to-r from-[#5851DB] via-[#833AB4] to-[#C13584] text-white",
   },
   {
     key: "facebook",

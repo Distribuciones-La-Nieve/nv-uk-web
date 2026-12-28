@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import gsap from "gsap";
@@ -8,6 +8,7 @@ import {
   ActionLink,
   AllyMark,
   type HomeAlly,
+  useSafeEffect,
 } from "@corporativo/site-kit/scenes";
 import { packCircles, type Frame } from "../lib/circlePacking";
 import styles from "./AlliesCluster.module.css";
@@ -74,7 +75,7 @@ export function AlliesClusterView({
   const [requested, setRequested] = useState<ReadonlySet<number>>(new Set());
   const ally = allies[selected] as ClusterAlly | undefined;
 
-  useEffect(() => {
+  useSafeEffect(() => {
     const frame = clusterRef.current;
     if (!frame) return;
 

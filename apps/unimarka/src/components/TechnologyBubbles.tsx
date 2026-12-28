@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import gsap from "gsap";
 import {
@@ -11,6 +11,7 @@ import {
   type CameraEntry,
   type Point,
   type SiteConfig,
+  useSafeEffect,
 } from "@corporativo/site-kit/scenes";
 import styles from "./TechnologyBubbles.module.css";
 
@@ -69,7 +70,7 @@ export function TechnologyBubbles({ site }: { site: SiteConfig }) {
   const { title, description, items } = site.innovation;
   const next = (topic + 1) % SCENES.length;
 
-  useEffect(() => {
+  useSafeEffect(() => {
     const viewport = viewportRef.current;
     if (!viewport) return;
 

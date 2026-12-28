@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, type RefObject } from "react";
+import { useRef, type RefObject } from "react";
+import { useSafeEffect } from "./useSafeEffect";
 
 export interface UseTiltCardOptions {
   maxTilt?: number;
@@ -19,7 +20,7 @@ export function useTiltCard<T extends HTMLElement>(
   const ref = useRef<T | null>(null);
   const { maxTilt = 8, scale = 1.02, speed = 400 } = options;
 
-  useEffect(() => {
+  useSafeEffect(() => {
     const card = ref.current;
     if (!card) return;
 

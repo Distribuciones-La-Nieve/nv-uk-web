@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  useEffect,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type PointerEvent,
-} from "react";
+import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import Image from "next/image";
 import {
   ActionLink,
@@ -16,6 +10,7 @@ import {
   getPhotoPlaceholder,
   type SiteConfig,
   type SiteIconName,
+  useSafeEffect,
 } from "@corporativo/site-kit/scenes";
 import styles from "./BusinessWorlds.module.css";
 
@@ -69,7 +64,7 @@ export function BusinessWorlds({ site }: { site: SiteConfig }) {
   const [near, setNear] = useState(false);
   const active = places.indexOf(0);
 
-  useEffect(() => {
+  useSafeEffect(() => {
     const frame = scene.current;
     if (!frame) return;
 
@@ -123,13 +118,17 @@ export function BusinessWorlds({ site }: { site: SiteConfig }) {
     setPeek(null);
 
     if (prefersReducedMotion()) return;
+    // Chrome 109 y Safari 16 no conocen `linear()`, y `animate` falla con ella
+    const spring = CSS.supports("animation-timing-function", SPRING)
+      ? SPRING
+      : "ease-in-out";
     circles.current.forEach((circle, j) => {
       if (!circle || j === i || j === active) return;
       const [x, y] = NUDGES[places[j]] ?? [0, 0];
       circle.animate(
         [
           { translate: "0 0", easing: "cubic-bezier(0.23, 1, 0.32, 1)" },
-          { translate: `${x}px ${y}px`, offset: 0.24, easing: SPRING },
+          { translate: `${x}px ${y}px`, offset: 0.24, easing: spring },
           { translate: "0 0" },
         ],
         { duration: 900, delay: 60 + places[j] * 24 }

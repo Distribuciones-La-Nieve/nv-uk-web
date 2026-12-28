@@ -1,3 +1,4 @@
 # Archivos generados: se vuelven a generar, no se formatean.
 apps/la-nieve/public/box-story/**/historia.js
 apps/la-nieve/public/box-story/**/luz.json
+apps/la-nieve/src/components/*BoxFrames.json

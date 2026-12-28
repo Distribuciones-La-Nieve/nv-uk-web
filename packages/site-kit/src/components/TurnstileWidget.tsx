@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { useSafeEffect } from "../hooks/useSafeEffect";
 
 const TURNSTILE_SCRIPT_SRC =
   "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
@@ -46,7 +47,7 @@ export function TurnstileWidget({
   const [token, setToken] = useState("");
   const [widgetError, setWidgetError] = useState(false);
 
-  useEffect(() => {
+  useSafeEffect(() => {
     if (!siteKey) return;
 
     let disposed = false;
@@ -106,7 +107,7 @@ export function TurnstileWidget({
     };
   }, [action, siteKey]);
 
-  useEffect(() => {
+  useSafeEffect(() => {
     if (!resetSignal || !widgetIdRef.current || !window.turnstile) return;
     setToken("");
     setWidgetError(false);

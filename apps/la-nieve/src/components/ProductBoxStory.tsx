@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { BoxStory, loadStory, type BoxContents } from "./BoxStory";
+import opening from "./productBoxFrames.json";
 
 /**
  * Nueve productos de los cinco aliados principales, modelados en
@@ -16,9 +17,8 @@ const PRODUCTS: BoxContents = {
     width: 1440,
     height: 1200,
     front: 0.5375,
-    side: { size: 0.64, x: 0.665, y: 0.58 },
-    stack: { size: 0.72, x: 0.5, y: 0.65, above: 0.6, below: 0.5 },
   },
+  opening,
   landsInShowcase: true,
 };
 

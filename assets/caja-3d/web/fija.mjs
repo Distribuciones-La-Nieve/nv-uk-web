@@ -1,7 +1,8 @@
-// Imágenes fijas de la caja, con el fondo transparente: como está en la foto, cerrada y abierta.
-// Con ellas la historia se dibuja en plano mientras llega el 3D. La abierta es también para quien navega sin animaciones.
-// Con CAJA=productos salen las tres; sin él, solo la abierta de los cartones: las otras dos son iguales en ambas versiones.
-import { readFile } from "node:fs/promises";
+// Imágenes de la caja, con el fondo transparente. Con ellas la historia se dibuja en plano mientras llega el 3D:
+// - nítidas, como está en la foto y abierta. La abierta es también para quien navega sin animaciones.
+// - livianas, los pasos de la apertura: solo se ven mientras la caja se mueve.
+// Con CAJA=productos salen las de los productos; sin él, las de los cartones. La de la foto es la misma en las dos.
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -9,42 +10,73 @@ import { build } from "esbuild";
 import { chromium } from "playwright-core";
 import sharp from "sharp";
 import { FOTO } from "./camara.js";
+import { cuadro, TRAMOS } from "./recorrido.js";
 
 const PUBLICO = fileURLToPath(
   new URL("../../../apps/la-nieve/public/box-story/", import.meta.url)
 );
 const DESTINO = process.env.DESTINO ?? PUBLICO;
 const conProductos = process.env.CAJA === "productos";
+const carpeta = conProductos ? "productos/" : "";
+const { ENCUADRES } = await import(`./${carpeta}encuadres.js`);
+/** Lo que la página necesita saber de los pasos: en qué momento es cada uno y por dónde va la caja. */
+const DATOS =
+  process.env.DATOS ??
+  fileURLToPath(
+    new URL(
+      `../../../apps/la-nieve/src/components/${conProductos ? "product" : "carton"}BoxFrames.json`,
+      import.meta.url
+    )
+  );
 /** Píxeles en los que la sombra del piso se desvanece antes del borde. */
 const DESVANECE = 110;
 const GRADOS = Math.PI / 180;
+
+const pantalla = { x: 0, y: 0, w: 1440, h: 780 };
+/** La cámara de la historia en un momento de la apertura, en grados y metros. */
+const camaraEn = (t) => {
+  const [de, a] = TRAMOS.abre;
+  const { cam, logo } = cuadro(
+    {
+      ancho: pantalla.w,
+      alto: pantalla.h,
+      visible: pantalla.h,
+      disposicion: "lado",
+      hueco: pantalla,
+      encuadre: [0.5, 0.5],
+      encuadres: ENCUADRES.lado,
+    },
+    { x: 0, y: 0 },
+    1,
+    de + (a - de) * t,
+    [0, 0, pantalla.w, pantalla.h]
+  );
+  return {
+    t,
+    logo,
+    cam: {
+      ...cam,
+      giro: cam.giro / GRADOS,
+      alto: cam.alto / GRADOS,
+      mira: cam.mira[2],
+    },
+  };
+};
+
 /**
- * Desde dónde se mira, en grados y metros. `frente` es la parte del ancho de la imagen que ocuparían
- * 45 cm, el frente de la caja: con ella `boxGeometry.ts` pone la imagen donde el 3D dibujaría la caja.
+ * `frente` es la parte del ancho de la imagen que ocuparían 45 cm, el frente de la caja: con ella
+ * `boxGeometry.ts` pone la imagen donde el 3D dibujaría la caja.
  */
-// El último encuadre de la historia; el de celular, que es donde más se ve.
-const ABIERTA = {
-  archivo: conProductos ? "productos/caja-abierta.webp" : "caja-abierta.webp",
+const PASO = {
   ancho: 720,
   alto: 600,
-  t: 1,
-  logo: 1,
   frente: conProductos ? 0.5375 : 0.55,
   centro: 0.5,
-  cam: conProductos
-    ? { giro: 1, alto: 60, dist: 2, mira: 0.17 }
-    : { giro: 4, alto: 70, dist: 2, mira: 0.17 },
 };
-// El primer encuadre de la historia, entre la toma de computador (15°) y la de celular (16°).
-const CERRADA = {
-  archivo: "caja-cerrada.webp",
-  ancho: 720,
-  alto: 580,
-  t: 0.13,
-  logo: 0.377,
-  frente: 0.64,
-  centro: 0.5,
-  cam: { giro: 30, alto: 15.5, dist: 2.9, mira: 0 },
+const ABIERTA = {
+  ...PASO,
+  ...camaraEn(1),
+  archivo: `${carpeta}caja-abierta.webp`,
 };
 // La toma de la fotografía: al pasar la ola, la caja queda donde estaba en la foto.
 const EN_LA_FOTO = {
@@ -62,7 +94,17 @@ const EN_LA_FOTO = {
     mira: 0,
   },
 };
-const VISTAS = conProductos ? [ABIERTA, CERRADA, EN_LA_FOTO] : [ABIERTA];
+const FIJAS = conProductos ? [ABIERTA, EN_LA_FOTO] : [ABIERTA];
+
+/**
+ * Los momentos de la apertura, de 0 a 1. Van más juntos donde giran las solapas, que son lo que más se
+ * mueve. `BoxStory.tsx` cuenta con que no haya más de 0,1 entre uno y otro.
+ */
+const PASOS = [
+  0.04, 0.08, 0.12, 0.15, 0.18, 0.21, 0.24, 0.27, 0.3, 0.34, 0.38, 0.42, 0.45,
+  0.48, 0.51, 0.54, 0.58, 0.62, 0.66, 0.71, 0.76, 0.82, 0.9, 1,
+];
+const nombre = (t) => String(Math.round(t * 100)).padStart(3, "0");
 
 const { outputFiles } = await build({
   stdin: {
@@ -131,7 +173,8 @@ const pagina = await navegador.newPage({ deviceScaleFactor: 2 });
 await pagina.goto(`http://127.0.0.1:${servidor.address().port}/`);
 await pagina.waitForFunction("window.listo", null, { timeout: 30_000 });
 
-for (const vista of VISTAS) {
+/** Una vista de la caja, al doble de su tamaño y sin cortes en la sombra. */
+async function retrata(vista) {
   await pagina.setViewportSize({ width: vista.ancho, height: vista.alto });
   await pagina.evaluate((v) => window.dibuja(v), vista);
   const captura = await pagina.screenshot({ omitBackground: true });
@@ -148,10 +191,65 @@ for (const vista of VISTAS) {
       data[alfa] = Math.round(data[alfa] * k * k * (3 - 2 * k));
     }
   }
-  const { size } = await sharp(data, { raw: info })
+  return sharp(data, { raw: info });
+}
+const kb = (bytes) => `${Math.round(bytes / 1024)} KB`;
+
+for (const vista of FIJAS) {
+  const { size } = await (
+    await retrata(vista)
+  )
     .webp({ quality: 84, alphaQuality: 88, effort: 6 })
     .toFile(join(DESTINO, vista.archivo));
-  console.log(vista.archivo, Math.round(size / 1024), "KB");
+  console.log(vista.archivo, kb(size));
 }
+
+await mkdir(join(DESTINO, carpeta, "apertura"), { recursive: true });
+// Las tomas salen de a una; convertirlas, que es lo que tarda, va en paralelo
+const pasos = [];
+for (const t of PASOS) {
+  const imagen = await retrata({ ...PASO, ...camaraEn(t) });
+  pasos.push(
+    imagen
+      .resize(PASO.ancho)
+      .avif({ quality: 45, effort: 6 })
+      .toFile(join(DESTINO, carpeta, `apertura/${nombre(t)}.avif`))
+  );
+}
+const peso = (await Promise.all(pasos)).reduce((suma, p) => suma + p.size, 0);
+console.log(`${carpeta}apertura/ (${PASOS.length} pasos)`, kb(peso));
+
+await writeFile(
+  DATOS,
+  `${JSON.stringify(
+    {
+      width: PASO.ancho,
+      height: PASO.alto,
+      front: PASO.frente,
+      frames: PASOS.map((t) => ({
+        src: `/box-story/${carpeta}apertura/${nombre(t)}.avif`,
+        at: t,
+      })),
+      path: {
+        side: ENCUADRES.lado.map(({ t, a, x, y }) => ({
+          at: t,
+          size: a,
+          x,
+          y,
+        })),
+        stack: ENCUADRES.pila.map(({ t, a, x, y, sobre, bajo }) => ({
+          at: t,
+          size: a,
+          x,
+          y,
+          above: sobre,
+          below: bajo,
+        })),
+      },
+    },
+    null,
+    2
+  )}\n`
+);
 await navegador.close();
 servidor.close();

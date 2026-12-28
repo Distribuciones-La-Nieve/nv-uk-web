@@ -5,6 +5,15 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  {
+    // Para que revise sus dependencias como las de `useEffect`
+    rules: {
+      "react-hooks/exhaustive-deps": [
+        "warn",
+        { additionalHooks: "useSafeEffect" },
+      ],
+    },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

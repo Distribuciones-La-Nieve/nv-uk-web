@@ -13,3 +13,13 @@
   max-width: none;
   height: calc(100% / var(--ink-height));
 }
+
+/* El alto contraste de Windows pone la página negra y los logos oscuros se
+   pierden: cada uno lleva su placa blanca. */
+@media (forced-colors: active) {
+  .logo {
+    background: #fff;
+    box-shadow: 0 0 0 0.4rem #fff;
+    forced-color-adjust: none;
+  }
+}

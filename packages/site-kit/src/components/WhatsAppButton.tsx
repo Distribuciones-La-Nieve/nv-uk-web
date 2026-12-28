@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import type { SiteConfig } from "../config/types";
@@ -9,6 +9,7 @@ import { readZone, stepAside } from "../lib/stepAside";
 import { getWhatsAppContactUrl } from "../lib/whatsapp";
 import styles from "./WhatsAppButton.module.css";
 import { WhatsAppGlyph } from "./WhatsAppGlyph";
+import { useSafeEffect } from "../hooks/useSafeEffect";
 
 /* El personaje saluda una vez en cada pausa y vuelve el icono. Milisegundos. */
 const GREETS_AFTER = 3000;
@@ -74,7 +75,7 @@ export function WhatsAppButton({ site }: { site: SiteConfig }) {
   const pathname = usePathname();
   const floatRef = useRef<HTMLElement>(null);
 
-  useEffect(() => {
+  useSafeEffect(() => {
     const float = floatRef.current;
     if (!float) return;
     const greeting = createGreeting(float);

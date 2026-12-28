@@ -342,7 +342,8 @@
   padding: 0.75rem 1.6rem;
   place-items: center;
   background: var(--menu-surface);
-  border: 1.5px solid color-mix(in srgb, currentColor 45%, transparent);
+  border: 1.5px solid;
+  border-color: color-mix(in srgb, currentColor 45%, transparent);
   border-radius: var(--shape-action);
   font-size: 1.1875rem;
   font-weight: 700;
@@ -474,6 +475,14 @@
       opacity: 1;
       transform: none;
     }
+  }
+}
+
+/* El logo conserva el color del menú: solo, se pierde en el de Windows. */
+@media (forced-colors: active) {
+  .logo {
+    background: var(--menu-surface);
+    forced-color-adjust: none;
   }
 }
 

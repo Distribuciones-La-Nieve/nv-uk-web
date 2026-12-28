@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, type RefObject } from "react";
+import { useRef, type RefObject } from "react";
+import { useSafeEffect } from "./useSafeEffect";
 
 /**
  * Estira un elemento a lo alto, de 0 a 1, según cuánto se ha bajado de la
@@ -12,7 +13,7 @@ export function useScrollProgress<
 >(): RefObject<T | null> {
   const ref = useRef<T | null>(null);
 
-  useEffect(() => {
+  useSafeEffect(() => {
     const element = ref.current;
     if (!element) return;
 

@@ -51,6 +51,7 @@ Las marcadas con \* viven en `packages/site-kit/src/components` y tienen una ver
 
 - La versión quieta es el CSS de base. La animada vive en `@media (scripting: enabled) and (prefers-reduced-motion: no-preference)` y en la misma consulta de `gsap.matchMedia`, así no hay saltos al cargar.
 - Sin JavaScript o con movimiento reducido se leen los mismos textos y se ven las mismas fotos.
+- Los efectos usan `useSafeEffect`, y una escena que puede arrancar tarde revisa antes que su versión animada siga puesta. Por qué, en la [guía del proyecto](../PROJECT_GUIDE.md#que-se-vea-en-cualquier-equipo).
 - Todo se maneja también con teclado, y ningún contenido depende del cursor.
 - El nombre accesible de un botón incluye el texto que se ve en él, para que también sirva a quien maneja la página con la voz.
 - Un dedo que sube o baja siempre desplaza la página.
@@ -124,23 +125,35 @@ Las cifras son de la primera versión, con cartones; las de los productos están
 
 ### Si la persona baja antes de que el 3D esté listo
 
-Ve la misma historia. La empieza un dibujo plano, sin 3D, que usa la foto que ya está en la portada: el azul se retira, la foto crece hacia las manos, pasa la ola y queda la caja. El 3D lo releva cuando llega. La página mide lo mismo desde el principio, así que nada salta. `data-mode`, en `BoxStory`, dice quién dibuja:
+Ve la misma historia. La empieza un dibujo plano, sin 3D, que usa la foto que ya está en la portada: el azul se retira, la foto crece hacia las manos, pasa la ola y queda la caja, que se abre con el scroll. El 3D lo releva cuando llega. La página mide lo mismo desde el principio, así que nada salta. `data-mode`, en `BoxStory`, dice quién dibuja:
 
-| Estado       | Cuándo                                                         | Qué se ve                                                                                          |
-| ------------ | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| Sin atributo | Antes de que la página responda                                | La portada, sin cambios                                                                            |
-| `flat`       | Mientras llega el 3D; hasta el final si falla o no hay WebGL 2 | El recorrido completo en plano. La caja se ve en tres imágenes: como en la foto, cerrada y abierta |
-| `relay`      | El 3D llegó con la caja ya girando                             | Aparece encima de la imagen, en la misma toma, y se pone al día con el scroll                      |
-| `live`       | El 3D ya relevó al dibujo plano                                | El recorrido completo en 3D, con los productos que van a la vitrina de aliados                     |
-| `static`     | Ahorro de datos o 2G                                           | La versión quieta. Con movimiento reducido o sin JavaScript se ve igual, y el atributo no se pone  |
+| Estado       | Cuándo                                                                                    | Qué se ve                                                                                         |
+| ------------ | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Sin atributo | Antes de que la página responda                                                           | La portada, sin cambios                                                                           |
+| `flat`       | Mientras llega el 3D; hasta el final si falla, si va a saltos o si no hay tarjeta gráfica | El recorrido completo en plano. La caja se abre en 24 imágenes, como en una película              |
+| `relay`      | El 3D llegó y el dibujo plano muestra la imagen que toca                                  | Los dos, durante 0,2 segundos: uno aparece lo mismo que el otro se va                             |
+| `live`       | El 3D ya relevó al dibujo plano                                                           | El recorrido completo en 3D, con los productos que van a la vitrina de aliados                    |
+| `static`     | Ahorro de datos o 2G; si el navegador no deja dibujar, o si no llega nada con qué hacerlo | La versión quieta. Con movimiento reducido o sin JavaScript se ve igual, y el atributo no se pone |
 
-Hasta que la caja empieza a girar, los dos dibujan lo mismo, píxel por píxel, y el cambio es inmediato. `flatStory.ts` hace el dibujo plano y `boxGeometry.ts` tiene las cuentas, que son las de `recorrido.js` y la ola de `escena.js`: si cambian en un lado, cambian en el otro.
+El relevo no se nota porque los dos muestran lo mismo:
 
-La foto nítida y las dos cajas cerradas (unos 200 KB en un celular y 170 en un portátil) se piden apenas carga la página. El 3D (1 MB) sale detrás de ellas, para no quitarles la red. Sus pasos pesados esperan a que la persona haga una pausa o a que la caja empiece a girar: así no frenan el acercamiento a las manos. La caja abierta solo se pide si alguien baja y el 3D no ha llegado.
+- Las imágenes se toman del mismo 3D, con la misma cámara y en el mismo lugar de la pantalla. `flatStory.ts` hace el dibujo plano y `boxGeometry.ts` tiene las cuentas, que son las de `recorrido.js` y la ola de `escena.js`: si cambian en un lado, cambian en el otro.
+- El 3D entra con la caja tan abierta como estaba dibujada, aunque al scroll le falte o le sobre un poco. Esa diferencia se pierde al seguir bajando.
+- Si al dibujo le falta la imagen que toca, el 3D espera a que llegue o falle. También espera si la vitrina de aliados ya está a la vista: ahí los productos no pueden salir de la caja.
 
-Hasta el 26 de diciembre de 2026, quien bajaba antes de que llegara el 3D no veía el acercamiento a las manos: la portada subía y detrás ya estaba la caja cerrada. En `lanieve.co` el 3D tardaba 2 segundos en un computador y casi 11 en un celular con mala señal.
+La foto nítida y la apertura (unos 430 KB) se piden apenas carga la página. El 3D (1 MB) sale detrás, para no quitarles la red. Si un paso de su arranque tarda más de 30 ms, los demás esperan a que la persona haga una pausa, como mucho dos segundos.
+
+Hasta el 26 de diciembre de 2026, quien bajaba antes de que llegara el 3D no veía el acercamiento a las manos. Hasta el 28, sí, pero la caja se quedaba casi cerrada y, al llegar el 3D, corría a alcanzar el scroll: parecía que se reiniciaba.
 
 En celular la caja usa el espacio que deja el texto: primero baja y, si no alcanza, se encoge.
+
+### Equipos sin tarjeta gráfica, o con una débil
+
+Sin tarjeta gráfica, o con su controlador desactivado, el 3D lo dibuja el procesador, a 3 cuadros por segundo. `graphicsCard.ts` lo averigua antes de pedirlo: en esos equipos no se descarga y la historia sigue en plano, a 44.
+
+Una tarjeta débil sí alcanza a mostrarlo. Mientras el 3D se mueve, `BoxStory` suma lo que cada cuadro pasa de 45 ms. Al juntar 600 ms vuelve el dibujo plano, por el resto de la visita. Un tropiezo suelto no alcanza.
+
+Si en 20 segundos no llega ni una imagen de la caja ni el 3D, por ejemplo porque se cayó la red apenas abrió la página, queda la versión quieta. Antes se leían los textos sobre el azul, sin la caja.
 
 Las fuentes, y cómo cambiar un producto o el movimiento, están en [assets/caja-3d](../assets/caja-3d/README.md).
 
@@ -148,7 +161,7 @@ Las fuentes, y cómo cambiar un producto o el movimiento, están en [assets/caja
 
 Son nueve, de los cinco aliados principales: leche y Bon Yurt de Alpina, Electrolit, crema dental Colgate y jabón Protex, Milo y KLIM de Nestlé, Dog Chow y Felix de Purina. No hay licores ni cigarrillos.
 
-Antes salían nueve cartones con logotipos. Esa versión se conserva de respaldo con todos sus archivos: para volver a ella basta usar `BoxStory` como `Opening` en `apps/la-nieve/src/app/page.tsx`. La ruta de laboratorio donde se compararon las dos se retiró.
+Antes salían nueve cartones con logotipos. Esa versión se conserva de respaldo con todos sus archivos: para volver a ella basta usar `CartonBoxStory` como `Opening` en `apps/la-nieve/src/app/page.tsx`. La ruta de laboratorio donde se compararon las dos se retiró.
 
 ### Cómo se hicieron
 
